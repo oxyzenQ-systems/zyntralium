@@ -3,7 +3,7 @@
 
 //! Diff-based render engine for the alt-screen monitors
 //! (NIGHT-improve-2) — zyntralium's line-granularity adaptation of the
-//! cosmic dragon engine (cosmostrix,
+//! oQs-ZADC render engine (cosmostrix,
 //! github.com/oxyzenQ-systems/cosmostrix —
 //! src/engine/cosmic_dragon_engine/terminal/{mod,draw,last_frame}.rs).
 //!
@@ -14,7 +14,7 @@
 //! focus monitor that runs for minutes that is wasted energy, wasted
 //! I/O, and visible flicker.
 //!
-//! Dragon-engine principles ported here:
+//! Render-engine principles ported here:
 //! - **Shadow** (their `LastFrame`): the previous frame's lines are
 //!   kept; only rows that differ are emitted.
 //! - **Idle fast path**: zero dirty rows → zero bytes, zero syscalls
@@ -139,7 +139,7 @@ fn push_decimal(buf: &mut Vec<u8>, n: usize) {
 }
 
 /// The diff-based screen: shadow + emission buffer + dirty flags +
-/// run table, all reused frame to frame (the dragon engine's
+/// run table, all reused frame to frame (the render engine's
 /// allocation-reuse discipline — the Vec capacities survive the
 /// whole session, only lengths churn; NIGHT-blade-16 closed the
 /// last two per-frame allocations, the dirty flags and the run
@@ -158,7 +158,7 @@ pub struct DiffScreen {
     height: usize,
     /// False until the first emit — the physical screen state is
     /// unknown, so the first frame must paint everything (the
-    /// dragon engine's force_full_emit invariant).
+    /// render engine's force_full_emit invariant).
     ever_drawn: bool,
     /// A whole-frame rewrite is pending WITHOUT the screen erase
     /// (NIGHT-hunt-26 — the selection guard's beat): every row goes
@@ -176,7 +176,7 @@ pub struct DiffScreen {
     buf: Vec<u8>,
     /// Per-row dirty flags, reused frame to frame (NIGHT-blade-16):
     /// clear-and-refill, the capacity survives the session — the
-    /// dragon engine's audited-allocation discipline (cosmostrix's
+    /// render engine's audited-allocation discipline (cosmostrix's
     /// `LastFrame::reuse_or_new`, ported to row granularity). The
     /// old per-frame `Vec::collect()` was the pipeline's only heap
     /// churn: two alloc/free pairs every refresh, for a monitor
@@ -331,7 +331,7 @@ impl DiffScreen {
 
         // Maximal runs of consecutive dirty rows (row-major, so a
         // run is emitted with ONE MoveTo and LF-separated rows —
-        // the dragon engine's contiguous-run batching). Same
+        // the render engine's contiguous-run batching). Same
         // clear-and-refill reuse as the flags (NIGHT-blade-16).
         self.runs.clear();
         let mut i = 0;
@@ -350,7 +350,7 @@ impl DiffScreen {
         // Byte-exact crossover. Sequential: home + every row
         // (content + erase-EOL + LF) + tail. Sparse: per run a MoveTo
         // (5 + row digits) + every DIRTY row (content + erase-EOL +
-        // LF) + tail. The dragon engine's 12.5% ratio assumed 1-char
+        // LF) + tail. The render engine's 12.5% ratio assumed 1-char
         // cells; with ~50-80-char rows the exact costs are one
         // integer add each, so no ratio is needed.
         let rows_cost = |range: (usize, usize)| -> usize {

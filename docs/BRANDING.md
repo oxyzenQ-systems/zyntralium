@@ -429,30 +429,32 @@ outside these two families — nothing is excluded from the scan.
 - ~~Oxy~~ (legacy name, do not use for new mentions)
 - ~~zyntraliumX~~ (derivative form)
 
-### 3.3. The engine name — the cosmic dragon
+### 3.3. The architecture and engine name — oQs-ZADC
 
-The engine and architecture name is **the cosmic dragon** — one
-name over two named surfaces of the same lineage (NIGHT-improve-68):
-**the cosmic dragon architecture** (the body: pure eBPF, one
-hooking layer, no daemon) and **the cosmic dragon engine** (the
-heart: the limiter's six-layer verdict path, defined canonically in
-[INNOVATIONS.md](INNOVATIONS.md)); the render lineage is **the
-cosmic dragon render engine** (cosmostrix) — the same
-lowercase convention the name zyntralium carries (NIGHT-audit-2, the
-owner's consistency call): the name `cosmic dragon` is lowercase in
-every context — prose, titles, headings, comments — and in running
-prose it carries the definite article, exactly like the README
-tagline always has ("The cosmic dragon counts every byte that
-leaves the den"). The article is ordinary English: capitalized only
-as the first word of a sentence or heading ("The cosmic dragon
-architecture eliminates..."), never capitalized inside the name
-itself.
+The architecture and engine name is **oQs-ZADC** — **Zenlysium
+Adaptive Dynamic Curiosity** — one name over the named surfaces of
+the same lineage (NIGHT-improve-68 named the engine,
+NIGHT-improve-17 the architecture; night-cybermaster-1 unified the
+family under the one brand): **the oQs-ZADC architecture** (the
+body: pure eBPF, one hooking layer, no daemon), **the oQs-ZADC
+engine** (the heart: the limiter's six-layer verdict path, defined
+canonically in [INNOVATIONS.md](INNOVATIONS.md)), **the oQs-ZADC
+render engine** (the cosmostrix diff-renderer lineage,
+`src/terminal/diff.rs`), **the oQs-ZADC chroma engine** (the OKLab
+color core, `src/output/chroma.rs`), and **the oQs-ZADC arc** (the
+whole stack's banner, [OQS_ZADC_ARC.md](OQS_ZADC_ARC.md)). The
+brand spelling is exact in every context — prose, titles, headings,
+comments: `oQs-ZADC`, lowercase `o`, capital `Qs`, one hyphen,
+capital `ZADC` — and the surface word after it is lowercase in
+running prose ("the oQs-ZADC architecture eliminates..."), exactly
+like the README tagline carries it ("oQs-ZADC counts every byte
+that leaves the estate").
 
 | Context | Format |
 |---|---|
-| Running text / prose | the cosmic dragon engine / the cosmic dragon render engine / the cosmic dragon architecture |
-| Sentence or heading start | The cosmic dragon... |
-| Identifiers | `COSMIC_DRAGON_*` (consts, filenames — e.g. `docs/COSMIC_DRAGON_ARCHITECTURE.md`), `cosmic_dragon_engine` (the cosmostrix module path) |
+| Running text / prose | the oQs-ZADC engine / the oQs-ZADC render engine / the oQs-ZADC architecture / the oQs-ZADC arc |
+| Sentence or heading start | The oQs-ZADC... / oQs-ZADC counts... |
+| Identifiers | `OQS_ZADC_*` (filenames — e.g. `docs/OQS_ZADC_ARCHITECTURE.md`), `cosmic_dragon_engine` / `chroma_dragon_engine` (the cosmostrix module paths, verbatim foreign names) |
 
 Never renamed, never re-cased — verbatim by nature (the audit
 leaves them exactly as their owners wrote them):
@@ -462,17 +464,25 @@ leaves them exactly as their owners wrote them):
   (cosmic dragon) <130107241+oxyzenQ@users.noreply.github.com>` (the
   aka UID) — real-world key data, verbatim
 - cosmostrix's own artifacts quoted verbatim: the workflow name
-  "Cosmic oQs Guard - Release", the retired zyntralium `-V` literal
-  `Architecture: Cosmic Dragon (pure eBPF)` (byte-exact history)
+  "Cosmic oQs Guard - Release", the engine module paths
+  (`cosmic_dragon_engine`, `chroma_dragon_engine`, and the
+  `docs/THREE_DRAGON_ENGINES.md` lineage), the retired zyntralium
+  `-V` literal `Architecture: Cosmic Dragon (pure eBPF)` (byte-exact
+  history)
 - the owner-approved voice fragments ("cold, silent, cosmic dragon"
   in the release-notes generator's aesthetic — the generator itself
   retired in night-simple-1, the fragments stay) — motto fragments,
   not noun phrases
+- the dated record trees (docs/audits/, docs/research/,
+  docs/archive/, the CHANGELOG's released sections) quote the
+  retired `cosmic dragon` family as it was written at the time —
+  history, never re-cased
 
 Since NIGHT-audit-2 the casing law is machine-enforced beside the
 zyntralium law: `scripts/gates/check-name-case.py` fails on any casing
-of `cosmic dragon` outside the lowercase form and the two literal
-families above.
+of `cosmic dragon` outside the lowercase form and the verbatim
+families above, and on any spelling of the oQs-ZADC name outside
+the exact brand form and the `OQS_ZADC_*` identifier family.
 
 ---
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Command handlers for zyntralium CLI (the cosmic dragon architecture — pure eBPF).
+//! Command handlers for zyntralium CLI (the oQs-ZADC architecture — pure eBPF).
 
 #[cfg(feature = "ebpf")]
 pub(crate) mod block;

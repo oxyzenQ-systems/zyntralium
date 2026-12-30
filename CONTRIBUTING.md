@@ -213,7 +213,7 @@ src/
   terminal/
     mod.rs           — alt-screen box mode + the monitor loop
     diff.rs          — diff-based render engine (NIGHT-improve-2, the
-                        cosmic dragon render engine adaptation: shadow,
+                        oQs-ZADC render engine adaptation: shadow,
                         dirty runs, single write syscall, idle zero-emit;
                         NIGHT-improve-6: top-aligned scroll-free tall
                         regime); unit pins in test/terminal/diff_tests.rs
@@ -660,7 +660,7 @@ not asserted.
 The branch table lives once in the
 [README](README.md#branches) — `main`, pure eBPF v11.x, maintenance
 mode (branch history and the retired `intergalaxion` note are in
-[docs/COSMIC_DRAGON_ARCHITECTURE.md](docs/COSMIC_DRAGON_ARCHITECTURE.md)).
+[docs/OQS_ZADC_ARCHITECTURE.md](docs/OQS_ZADC_ARCHITECTURE.md)).
 
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--

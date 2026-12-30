@@ -50,7 +50,7 @@ The Linux-only refusal is the same strategy wearing different
 clothes. Every port doubles the surface, every abstraction layer
 buys compatibility at the price of distance from the substrate,
 and a tool that runs everywhere must be maintained everywhere or
-rots everywhere (see [COSMIC_DRAGON_ARCHITECTURE.md](COSMIC_DRAGON_ARCHITECTURE.md)
+rots everywhere (see [OQS_ZADC_ARCHITECTURE.md](OQS_ZADC_ARCHITECTURE.md)
 for the architecture-side argument). Depth over breadth is not a
 limitation here; it is the survival plan stated as a design rule.
 
@@ -60,7 +60,7 @@ Nothing in this section was built "for longevity" — every choice
 below was made for correctness, and longevity is what correctness
 compounds into when the surface is small:
 
-- **verdict-only, one hooking layer.** the cosmic dragon engine's
+- **verdict-only, one hooking layer.** the oQs-ZADC engine's
   six-layer verdict path ([INNOVATIONS.md](INNOVATIONS.md)) is the
   entire kernel-facing contract. A tiny surface means a tiny
   breakage surface when the kernel moves under it — the next
@@ -170,7 +170,7 @@ mechanism is documented:
 
 | Dimension | Mechanism | Where |
 |-----------|-----------|-------|
-| Substrate | Linux + cgroup v2 + in-tree eBPF | [COSMIC_DRAGON_ARCHITECTURE.md](COSMIC_DRAGON_ARCHITECTURE.md) |
+| Substrate | Linux + cgroup v2 + in-tree eBPF | [OQS_ZADC_ARCHITECTURE.md](OQS_ZADC_ARCHITECTURE.md) |
 | Runtime independence | one binary, embedded prebuilt objects | [STABILITY.md](STABILITY.md) |
 | Reproducibility | prebuilt-parity gate + manifest | [MAINTENANCE.md](MAINTENANCE.md) |
 | Supply chain | minimal deps, deny.toml policy | [DEPENDENCY_AUDIT.md](DEPENDENCY_AUDIT.md) |

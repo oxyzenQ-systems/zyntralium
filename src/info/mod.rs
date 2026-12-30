@@ -239,7 +239,7 @@ fn version_body() -> String {
 /// detail (`eBPF objects:`, NIGHT-ask-2) in `zyntralium doctor`'s Build
 /// line and JSON (`build_flavor` / `ebpf_lane`, NIGHT-dinner-3), the
 /// architecture story in the tagline's "Pure eBPF" and
-/// docs/COSMIC_DRAGON_ARCHITECTURE.md.
+/// docs/OQS_ZADC_ARCHITECTURE.md.
 pub fn print_version_report() {
     let (header, body) = version_report_payload();
     println_safe!("{header}");
@@ -487,7 +487,7 @@ mod tests {
 
     /// NIGHT-dinner-4 contract: the two retired lines stay retired.
     /// `Architecture:` moved its story into the Signature line and
-    /// docs/COSMIC_DRAGON_ARCHITECTURE.md; `eBPF objects:` moved its
+    /// docs/OQS_ZADC_ARCHITECTURE.md; `eBPF objects:` moved its
     /// lane disclosure into `zyntralium doctor`. Either string coming
     /// back is a silent revert of a deliberate owner call and fails
     /// here, not in the wild.

@@ -3,7 +3,7 @@
 
 //! eBPF observer + limiter engine — real kernel-level traffic observation and enforcement.
 //!
-//! The cosmic dragon architecture: pure eBPF, no userspace backend fallback.
+//! The oQs-ZADC architecture: pure eBPF, no userspace backend fallback.
 //! Every command under this module compiles only with the `ebpf`
 //! feature enabled.
 

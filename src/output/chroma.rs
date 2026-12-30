@@ -10,7 +10,7 @@
 // color-math constants).
 #![allow(clippy::excessive_precision)]
 
-//! The chroma dragon engine — zyntralium's port (NIGHT-improve-41).
+//! The oQs-ZADC chroma engine — zyntralium's port (NIGHT-improve-41).
 //!
 //! Ported from the mature sibling (cosmostrix
 //! `src/engine/chroma_dragon_engine/gradient/`, the OKLab polar core
@@ -50,7 +50,7 @@
 //! polar space. A terminal that cannot represent truecolor falls
 //! back to the LEGACY color math (NIGHT-boost-23's linear-light
 //! ramp, quantized or flattened per depth) — the exact bytes those
-//! depths rendered before this port, the same "chroma dragon first
+//! depths rendered before this port, the same "chroma engine first
 //! -> fallback legacy rgb/srgb" ladder cosmostrix's detection carries
 //! (`termdetect`: a truecolor-by-construction terminal keeps the
 //! chroma engine active instead of silently degrading).

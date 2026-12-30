@@ -25,17 +25,17 @@ pinned by rootless unit tests, not by hope.
 ## The engine, named
 
 The core these fourteen compose has a name (NIGHT-improve-68):
-**the cosmic dragon engine** — the zyntralium enforcement core, the
-heart of the cosmic dragon architecture. The architecture is the
+**the oQs-ZADC engine** — the zyntralium enforcement core, the
+heart of the oQs-ZADC architecture. The architecture is the
 body (pure eBPF, one hooking layer, no daemon); the engine is the
 heart (the verdict path that body exists to run). The naming keeps
 the family's one law — one identity, one name, many engines:
-cosmostrix's diff-based renderer is **the cosmic dragon render
-engine** (its `cosmic_dragon_engine` module path, whose discipline
-`src/terminal/diff.rs` ports), and this engine, the family's
+cosmostrix's diff-based renderer (its `cosmic_dragon_engine`
+module path) is the lineage **the oQs-ZADC render engine** ports
+(`src/terminal/diff.rs`), and this engine, the family's
 default, is the one that counts bytes. The canonical definition:
 
-> **the cosmic dragon engine** — the zyntralium enforcement core: the
+> **the oQs-ZADC engine** — the zyntralium enforcement core: the
 > six-layer verdict path that turns a binary allow/drop hook into a
 > smooth shaper. MMSPA resolves which budget owns a packet (subtree
 > truth); the token pool refills with sub-byte precision, SMP-safe,
@@ -62,13 +62,13 @@ The fourteen scales, the heart they beat with (MMSPA and DRR), the
 eyes that watch (the lazy camera and bypass detection), and the
 claws that grip the kernel (the eBPF objects and their loaders)
 compose one whole with its own name (the arc consolidation,
-2026-11-03): **the cosmic dragon arc** — the official umbrella for
+2026-11-03): **the oQs-ZADC arc** — the official umbrella for
 zyntralium's entire architectural stack. Where this page is the
 per-scale ledger and the architecture doc is the body, the arc is
-the whole animal: the canonical index, the estate map (Scales,
+the whole estate: the canonical index, the estate map (Scales,
 Heart, Eyes, Claws), and the owner's quota-saver roadmap all
-live in [COSMIC_DRAGON_ARC.md](COSMIC_DRAGON_ARC.md). When a doc,
-a license, or a roadmap says "the cosmic dragon arc", it means
+live in [OQS_ZADC_ARC.md](OQS_ZADC_ARC.md). When a doc,
+a license, or a roadmap says "the oQs-ZADC arc", it means
 everything the entries below detail.
 
 ## The fourteen, in dependency order
@@ -2615,7 +2615,7 @@ full record lives in
 
 ## night-frontier-Z25 — the engine theorem (D25): the aggregate bound, machine-checked
 
-The estate's own headline — the cosmic dragon engine definition's
+The estate's own headline — the oQs-ZADC engine definition's
 "the aggregate stays exactly `rate × t + burst + 64 KiB` under
 every adversarial shape" — was, before this rung, a CHAIN of
 per-piece theorems: D17 interleaved the budget core (the
@@ -3513,7 +3513,7 @@ the overrunning workload's sender never stops, and the A/B harness
 (`scripts/bench/quota-saver-ab.sh`) now carries the overrunning leg
 that measures the real saving. The deep derivations (the combined-
 ledger granularity concession, the datapath call sites, and the
-EDT booking's retirement record) live in `COSMIC_DRAGON_ARC.md`'s
+EDT booking's retirement record) live in `OQS_ZADC_ARC.md`'s
 Layer 4 section.
 
 ## Retired by verdict

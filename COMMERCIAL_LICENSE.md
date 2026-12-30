@@ -191,9 +191,9 @@ Notes:
 
 Companies that buy the Enterprise Internal or OEM / Redistribution
 tiers are not just getting a bandwidth limiter binary. They are
-licensing the **cosmic dragon arc** — zyntralium's enforcement core,
+licensing the **oQs-ZADC arc** — zyntralium's enforcement core,
 the fourteen kernel scales and the engines, eyes, and claws around
-them (see docs/COSMIC_DRAGON_ARC.md) — summarized by the patterns
+them (see docs/OQS_ZADC_ARC.md) — summarized by the patterns
 below:
 
 1. **The MMSPA subtree law** — limits applied to a cgroup cover every
@@ -230,7 +230,7 @@ verifiable by a stranger, not asserted by the seller.
 
 A buyer who sees `sudo zyntralium s brave 100kb` and thinks "just a
 limiter" is comparing the wrong thing. That one line hides the
-**cosmic dragon arc** — fourteen kernel-level scales composing one
+**oQs-ZADC arc** — fourteen kernel-level scales composing one
 enforcement core: MMSPA subtree law, DRR fair-share, CAKE-shaped
 flow isolation, per-socket buckets, QUIC-aware attribution,
 ECN-first policing, guaranteed floor/ceil, in-kernel time-series

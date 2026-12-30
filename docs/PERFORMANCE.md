@@ -1843,7 +1843,7 @@ NOEXIST-flag construction and the SMP pins the observer twin
 already carries. Both records live in
 docs/audits/NIGHT_THINK_LIKE_LIGHT_YEARS_3_AUDIT_2026-09-30.md.
 
-### NIGHT-improve-41 A/B (the chroma dragon engine — OKLab polar rails, 2026-10-06)
+### NIGHT-improve-41 A/B (the oQs-ZADC chroma engine — OKLab polar rails, 2026-10-06)
 
 The change is a color-engine swap on ONE render surface: the
 eagle-eyes rail gradient rides OKLab polar interpolation at

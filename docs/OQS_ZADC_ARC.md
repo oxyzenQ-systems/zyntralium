@@ -3,38 +3,41 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# The cosmic dragon arc
+# The oQs-ZADC arc
 
-> One name for the whole animal. The fourteen scales, the heart
+> One name for the whole estate. The fourteen scales, the heart
 > that beats them, the eyes that watch, the claws that grip the
 > kernel — the official index of every architectural power zyntralium
 > owns, and the roadmap for the power it is about to grow.
 
 ## The name and the family
 
-**The cosmic dragon arc** is the official name of zyntralium's entire
+**The oQs-ZADC arc** is the official name of zyntralium's entire
 architectural stack — the enforcement core and everything that
-loads, feeds, and watches it. The family already had names for the
-parts (NIGHT-improve-68 named the engine, NIGHT-improve-17 named
-the architecture); the arc names the whole, so docs, licenses, and
-roadmaps can point at one banner instead of re-listing the
-inventory:
+loads, feeds, and watches it. oQs-ZADC — **Zenlysium Adaptive
+Dynamic Curiosity** — is one name over the named surfaces of the
+same lineage, so docs, licenses, and roadmaps can point at one
+banner instead of re-listing the inventory:
 
-- **the cosmic dragon architecture** — the body: pure eBPF, one
+- **the oQs-ZADC architecture** — the body: pure eBPF, one
   hooking layer, no daemon (the architecture doc is the canon:
-  [COSMIC_DRAGON_ARCHITECTURE.md](COSMIC_DRAGON_ARCHITECTURE.md));
-- **the cosmic dragon engine** — the heart: the six-layer verdict
+  [OQS_ZADC_ARCHITECTURE.md](OQS_ZADC_ARCHITECTURE.md));
+- **the oQs-ZADC engine** — the heart: the six-layer verdict
   path, defined canonically in [INNOVATIONS.md](INNOVATIONS.md);
-- **the cosmic dragon render engine** — the sibling's engine
-  (cosmostrix's diff-based renderer, ported by
+- **the oQs-ZADC render engine** — the monitor's diff-based
+  renderer (the cosmostrix lineage, ported by
   `src/terminal/diff.rs`);
-- **the cosmic dragon arc** — the whole animal. One identity, one
+- **the oQs-ZADC chroma engine** — the OKLab color core
+  (`src/output/chroma.rs`, the cosmostrix `chroma_dragon_engine`
+  port);
+- **the oQs-ZADC arc** — the whole estate. One identity, one
   name, many engines; the arc is the name under which the engines
   ship, license, and evolve.
 
-The lowercase law rides along (BRANDING.md 3.1b): the dragon is
-lowercase everywhere and carries the definite article in prose,
-exactly like `zyntralium` itself.
+The brand-spelling law rides along (BRANDING.md 3.3): the name
+renders exactly as `oQs-ZADC` in every context, and the surface
+word after it is lowercase in prose, exactly like `zyntralium`
+itself.
 
 ## The anatomy
 

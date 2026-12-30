@@ -53,7 +53,7 @@
 //!       carries the year) until the sibling rotates to the same
 //!       yearless shape; zejtron's manifest
 //!       is the identity clause only (46 bytes, 9174e0ce08feccba) and
-//!       cosmostrix's carries the cosmic dragon voice (64 bytes,
+//!       cosmostrix's carries its own engine voice (64 bytes,
 //!       fe0d7239f86e7c1b) — differently framed claims, not a
 //!       derivation bug. The authors layer is byte-identical
 //!       estate-wide (43 bytes, the proton contact), hence the authors fingerprint

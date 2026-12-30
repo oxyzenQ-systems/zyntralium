@@ -510,7 +510,7 @@
 //!     ce_marked_bytes. The RECWN lane's saving stays a USERSPACE
 //!     estimate — display.rs recwn_saved_bytes, the window-law
 //!     counterfactual against the documented 128 KiB default-window
-//!     assumption (docs/COSMIC_DRAGON_ARC.md's math section owns the
+//!     assumption (docs/OQS_ZADC_ARC.md's math section owns the
 //!     law) — so the map carries exactly the two lanes the kernel
 //!     can book and the display layer computes the third. Userspace
 //!     mirrors: `status --print-json` limits[] gains the additive

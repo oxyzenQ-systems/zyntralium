@@ -1785,7 +1785,7 @@ top border, grid lines, closing floor — rides the one chroma
 method the rails ride, dark corners, glowing center, one
 continuous wave on all four edges). Since NIGHT-improve-41 the
 sweeps ride the
-chroma dragon engine on truecolor terminals — the OKLab polar
+oQs-ZADC chroma engine on truecolor terminals — the OKLab polar
 interpolation ported from cosmostrix (the perceptual color space
 where midpoints stay clean, lightness steps read even, and the
 ramp's floor is 42% of the brand's perceived LIGHTNESS — the same

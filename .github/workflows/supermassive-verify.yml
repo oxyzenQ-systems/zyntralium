@@ -53,7 +53,7 @@ permissions:
 concurrency:
   # This lane's own group: a push run and a manual
   # dispatch serialize instead of racing two privileged verifications.
-  group: Dragon-Guard-Supermassive-Verify-${{ github.ref }}
+  group: oQs-Guard-Supermassive-Verify-${{ github.ref }}
   cancel-in-progress: false
 
 defaults:

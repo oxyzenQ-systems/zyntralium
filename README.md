@@ -28,7 +28,7 @@
 <div align="center">
 
 > Run anything you like. Launch whatever you want.
-> The cosmic dragon counts every byte that leaves the den — and the ledger never lies.
+> oQs-ZADC counts every byte that leaves the estate — and the ledger never lies.
 
 </div>
 
@@ -87,9 +87,9 @@ Every claim below maps to a mechanism that verifies it — the full
 ledger (live proof harness, rootless pins, CI surfaces, and the
 honest residuals) lives in
 [docs/CLAIMS_VERIFICATION.md](docs/CLAIMS_VERIFICATION.md). The
-rows are the scales of the **cosmic dragon arc** — the official
+rows are the scales of the **oQs-ZADC arc** — the official
 name for zyntralium's entire architectural stack, indexed in
-[docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md).
+[docs/OQS_ZADC_ARC.md](docs/OQS_ZADC_ARC.md).
 
 | Edge | Detail |
 |------|--------|
@@ -98,7 +98,7 @@ name for zyntralium's entire architectural stack, indexed in
 | **Guaranteed fair share** | `--floor 100kb` / `--ceil 300kb`: every subprocess under the target is guaranteed a minimum and capped at a maximum — the floor a PRIORITY (an idle subprocess lends its share back; the pool itself is the lender), the ceiling binding even a lone subprocess. HTB's rate/ceil idiom in a pure eBPF policer (improve-40, schema v24). Per-direction spellings for the asymmetric link: `--floor-download` / `--ceil-upload` bracket one direction's rows only, one spelling per side (improve-40-b). |
 | **Self-expiring limits** | `--during 20d` — a duration from the apply instant (units s, m, h, d, mn, y; bounds 1s..5y): the KERNEL expires the row, no daemon, no cron, drift-free monotonic spans (NIGHT-during, schema v23; the window and date forms are gone — the owner's duration-only revision, rows written by older builds keep their promises). |
 | **RECWN receive-window control** | A policed cgroup's own sockets advertise a rate-shaped receive window (rate x max(measured srtt, 200 ms) — the 200 ms cadence floor extended by the socket's own measured RTT, clamped [2 x MSS, 1 MiB]) — remote TCP senders hold their in-flight bytes down BEFORE the link bills them, the quota saver's Layer 1 (night-spark-2, schema v25; the measured-RTT retune night-T-3, schema v31; the owner's coined name, deliberately not "RWND"; the wire-volume bound machine-checked as the clamp conservation theorem, night-frontier-Z26). |
-| **Quota Saved telemetry — the workload-conditional quota saver** | The quota-saver lanes' work is BOOKED, not just enforced: `status --print-json` names `bytes_saved_total` with the `bytes_saved_by_edt` / `bytes_saved_by_ecn` / `bytes_saved_by_recwn` split (schema v28, night-spark-7; the EDT booking retired in v29 and the RECWN estimate retired in v30 — both words read zero, the sole live booking is the ECN one-for-one with the delivered marks; the math and the retirement records: docs/COSMIC_DRAGON_ARC.md's Layer 4 section), and the human table's `Quota Saved: X (counterfactual estimate — the bytes the rate limit prevented; wire-measured savings: run scripts/bench/quota-saver-ab.sh)` line renders it, the layer split on the subordinate `(est.; EDT: Y, ECN: Z, RECWN: W)` line. |
+| **Quota Saved telemetry — the workload-conditional quota saver** | The quota-saver lanes' work is BOOKED, not just enforced: `status --print-json` names `bytes_saved_total` with the `bytes_saved_by_edt` / `bytes_saved_by_ecn` / `bytes_saved_by_recwn` split (schema v28, night-spark-7; the EDT booking retired in v29 and the RECWN estimate retired in v30 — both words read zero, the sole live booking is the ECN one-for-one with the delivered marks; the math and the retirement records: docs/OQS_ZADC_ARC.md's Layer 4 section), and the human table's `Quota Saved: X (counterfactual estimate — the bytes the rate limit prevented; wire-measured savings: run scripts/bench/quota-saver-ab.sh)` line renders it, the layer split on the subordinate `(est.; EDT: Y, ECN: Z, RECWN: W)` line. |
 | **Pinned bpf_links** | Enforcement survives process exit — no daemon, no battery drain (RAM/CPU/IO measured live, not asserted: the proof harness's footprint claim). |
 | **Fractional precision** | 0.00% measured rate error, sub-byte token accumulation (reproduce: `sudo ./scripts/bench/proof-claims.sh`; math pins: test/ebpf/limiter/math_tests.rs). |
 | **Schema migration** | BPF struct changes auto-detected + auto-cleaned on upgrade. |
@@ -556,7 +556,7 @@ the feature table above; the full audit trail is
 
 ## Architecture
 
-**The cosmic dragon architecture** — pure eBPF, no intermediaries:
+**The oQs-ZADC architecture** — pure eBPF, no intermediaries:
 
 ```
 ┌───────────────────────────────────────────────────┐
@@ -576,7 +576,7 @@ the feature table above; the full audit trail is
 
 The arc living in that diagram — the fourteen scales, the heart,
 the eyes, the claws — is indexed in
-[docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md).
+[docs/OQS_ZADC_ARC.md](docs/OQS_ZADC_ARC.md).
 
 ## Philosophy
 
@@ -694,7 +694,7 @@ as "latest".
 
 | Branch | Purpose | Status |
 |--------|---------|--------|
-| `main` | Pure eBPF (the cosmic dragon architecture) | Maintenance mode |
+| `main` | Pure eBPF (the oQs-ZADC architecture) | Maintenance mode |
 
 ## Contributing
 
@@ -720,8 +720,8 @@ policy, supported versions, and what counts as a vulnerability live in
 - [Complete Usage Guide](docs/USAGE.md) — every command, workflows, honest limitations, troubleshooting (the flagship reference)
 - [Security Policy](SECURITY.md) — reporting, scope, supported versions
 - [Threat Model](docs/THREAT_MODEL.md) — the honest boundary: what the enforcement resists (application-layer bypass, per-process spoofing, connection escapes) and what it concedes (root, kernel, hardware); root is assumed trustworthy
-- [the cosmic dragon arc](docs/COSMIC_DRAGON_ARC.md) — the canonical index of the enforcement core: the fourteen scales, the estate map, the quota-saver roadmap
-- [the cosmic dragon architecture](docs/COSMIC_DRAGON_ARCHITECTURE.md) — design + principles
+- [the oQs-ZADC arc](docs/OQS_ZADC_ARC.md) — the canonical index of the enforcement core: the fourteen scales, the estate map, the quota-saver roadmap
+- [the oQs-ZADC architecture](docs/OQS_ZADC_ARCHITECTURE.md) — design + principles
 - [Kernel Compatibility](docs/KERNEL_COMPATIBILITY.md) — requirements + distro matrix
 - [Performance Metrics](docs/PERFORMANCE.md) — deep benchmark results + targets
 - [Cross-Distro Results](docs/CROSS_DISTRO_RESULTS.md) — the 6-distro validation record
@@ -841,17 +841,17 @@ gpg --verify zyntralium-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc
 rationale live in [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md),
 told once there.
 
-## The cosmic dragon arc — the enforcement core of zyntralium
+## The oQs-ZADC arc — the enforcement core of zyntralium
 
 The mechanisms in the table above are not a feature
-list — they are the **cosmic dragon arc**, the official name for
+list — they are the **oQs-ZADC arc**, the official name for
 zyntralium's entire architectural stack: the fourteen kernel scales
 (MMSPA through RECWN receive-window control), the heart (the MMSPA and DRR
 engines), the eyes (the lazy camera and bypass detection), and
 the claws (the pure-Rust eBPF objects and their userspace
 loaders). The canonical index — the estate map, the 2026-11-03
 depth audit, and the owner's quota-saver roadmap — lives in
-[docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md).
+[docs/OQS_ZADC_ARC.md](docs/OQS_ZADC_ARC.md).
 
 The arc is the reason zyntralium can evolve from a rate limiter into
 a **quota saver**. A dropped download does not save quota — the
@@ -899,7 +899,7 @@ the metered rates the lane exists for — the receive-window clamp
 holds a sender to the policy's bandwidth-delay product (the window
 counterfactual prices ~85% at the 100 kb rung on the conservative
 128 KiB default-window assumption, named in
-[docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md)'s math
+[docs/OQS_ZADC_ARC.md](docs/OQS_ZADC_ARC.md)'s math
 section; the estimate is retired from the ledger since schema v30), the CE mark converts would-be losses into backoffs
 without a lost datagram, and the pacer spaces the egress so the
 drop verdict never speaks — so quota a sender WOULD have burned
@@ -1000,7 +1000,7 @@ RECWN clamps what the sender CAN send, the ECN CE mark makes the
 sender back off, the EDT pacer spaces the departure — and Layer 4
 books each lane's saving by the physics it actually owns (schema
 v28; the EDT and RECWN bookings are retired since — v29 and v30,
-the records live below and in docs/COSMIC_DRAGON_ARC.md — the sole
+the records live below and in docs/OQS_ZADC_ARC.md — the sole
 live booking is ECN's one-for-one). The formulas are the empirical
 math the telemetry fills; every one is pinned by rootless unit tests
 and read live by the probes.
@@ -1094,7 +1094,7 @@ overrunning workload's sender never stops, and the harness's
 overrunning leg is where the real saving gets measured. The deep
 derivations (the per-packet EDT accrual form, the combined-ledger
 granularity concession, the datapath call sites) live in
-[docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md)'s Layer 4
+[docs/OQS_ZADC_ARC.md](docs/OQS_ZADC_ARC.md)'s Layer 4
 section.
 
 ## Support
@@ -1153,8 +1153,8 @@ once.
 
 Companies that buy the Enterprise Internal or OEM / Redistribution
 tiers are not just getting a bandwidth limiter binary. They are
-licensing the **cosmic dragon arc** — zyntralium's enforcement core
-(see [docs/COSMIC_DRAGON_ARC.md](docs/COSMIC_DRAGON_ARC.md)) —
+licensing the **oQs-ZADC arc** — zyntralium's enforcement core
+(see [docs/OQS_ZADC_ARC.md](docs/OQS_ZADC_ARC.md)) —
 summarized by the patterns below:
 
 1. **The MMSPA subtree law** — limits applied to a cgroup cover every

@@ -299,7 +299,7 @@ kernel itself cannot be talked out of.
 ## Q7 — How does the technical architecture actually work, layer 0 to 4? How does the eBPF datapath achieve per-app attribution, and how do limits survive process exit?
 
 Five layers, one boundary each
-(docs/COSMIC_DRAGON_ARCHITECTURE.md, the canonical map; the module
+(docs/OQS_ZADC_ARCHITECTURE.md, the canonical map; the module
 tree enforces the shape via test/integration/architecture_pins.rs):
 
 - **Layer 0 — BPF programs (kernel)**: two pure-Rust aya-ebpf
@@ -376,16 +376,18 @@ regression cannot corrupt a physics invariant and an ambient scene
 swap cannot touch the diff buffer. Each engine is independently
 testable and independently lockable.
 
-**What zyntralium inherited**: the cosmic dragon render engine's diff
-discipline, scaled down to a utility — `src/terminal/diff.rs` is the
-cosmic dragon render engine adaptation (NIGHT-improve-2): the renderer
+**What zyntralium inherited**: the render engine's diff
+discipline, scaled down to a utility — `src/terminal/diff.rs` is
+the oQs-ZADC render engine (NIGHT-improve-2, the cosmostrix
+`cosmic_dragon_engine` lineage): the renderer
 builds logical lines, the engine diffs against the previous frame's
 shadow and emits only changed rows in ONE write syscall; idle
-frames emit nothing. The purple brand and the dragon register
-(docs/BRANDING.md, the GPG identity, the `dragonzen` persona) are
+frames emit nothing. The purple brand and the GPG signing identity
+(docs/BRANDING.md 3.3) are
 the same lineage. Since NIGHT-improve-41 zyntralium also carries the
-chroma dragon's gradient discipline — `src/output/chroma.rs` is
-the OKLab polar core ported from cosmostrix's
+chroma engine's gradient discipline — `src/output/chroma.rs` is
+the oQs-ZADC chroma engine, the OKLab polar core ported from
+cosmostrix's
 `chroma_dragon_engine/` (the space where midpoints stay clean and
 lightness steps read even): the eagle-eyes rail gradient rides it
 FIRST, with the legacy color ladder (NIGHT-boost-23's linear-light
@@ -514,7 +516,7 @@ the actual answer to "how is it all managed":
 The legacy stack answered this by existing badly: zyntralium v10 and
 earlier coordinated `tc` + `nft` + `systemd-run` — three config
 formats, three failure modes, three counters that never agreed
-(docs/COSMIC_DRAGON_ARCHITECTURE.md §Why). The rewrite chose eBPF
+(docs/OQS_ZADC_ARCHITECTURE.md §Why). The rewrite chose eBPF
 against the two alternatives deliberately:
 
 - **vs. a kernel module**: a kmod is a portability and safety
@@ -575,7 +577,7 @@ cadence is "when needed"). The honest answer has three parts:
   because the roadmap stopped growing and started deepening.
 - **What a v81 would have to be**: not a feature dump. The
   architecture's own unscheduled ideas list
-  (COSMIC_DRAGON_ARCHITECTURE.md §Future ideas) names the honest
+  (OQS_ZADC_ARCHITECTURE.md §Future ideas) names the honest
   candidates — a DSCP policer program, an XDP ingress counter,
   systemd-unit-name resolution — and each one would have to clear
   the same bar v80 did: one hooking layer, fail-safe, verified

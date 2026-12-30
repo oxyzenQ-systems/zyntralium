@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# The cosmic dragon architecture
+# The oQs-ZADC architecture
 
 > Pure eBPF. Single hooking layer. No combined tools. Linux-only.
 
@@ -24,7 +24,7 @@ rule applied to `wlp1s0` survives a WiFi reconnect and silently shapes the
 wrong interface. An `nft` chain survives a service restart and blocks traffic
 to a process that no longer exists.
 
-**The cosmic dragon architecture eliminates the coordination problem by using exactly one
+**The oQs-ZADC architecture eliminates the coordination problem by using exactly one
 mechanism: eBPF.** The kernel already knows which cgroup sent each packet. BPF
 lets us observe, count, and (future) shape that traffic in-kernel — no
 userspace tool coordination, no format mismatches, no leaked state.
@@ -155,8 +155,8 @@ CLI output (`src/ebpf/render.rs`, the responsive monitor engine, NIGHT-hunt-7),
 JSON output (`--print-json`).
 This layer never touches BPF directly — it consumes `CounterSummary` +
 `IdentityMap` and renders. Monitor frames flow through the diff-based
-engine (`terminal/diff.rs`, NIGHT-improve-2 — the cosmic dragon
-render engine adaptation from cosmostrix): the renderer builds
+engine (`terminal/diff.rs`, NIGHT-improve-2 — the oQs-ZADC
+render engine, the cosmostrix lineage adaptation): the renderer builds
 logical lines, the
 engine diffs them against the previous frame's shadow, and emits only
 the changed rows in one write syscall — idle frames emit nothing and
@@ -169,7 +169,7 @@ height.
 
 ## Roadmap
 
-The cosmic dragon architecture is the mainline: `main` carries the pure-eBPF v11
+The oQs-ZADC architecture is the mainline: `main` carries the pure-eBPF v11
 line.
 
 ### Done
@@ -225,9 +225,9 @@ line.
 
 ## Branch Strategy
 
-- `main` — pure eBPF v11.x (the cosmic dragon architecture). Maintenance mode.
+- `main` — pure eBPF v11.x (the oQs-ZADC architecture). Maintenance mode.
 - `intergalaxion` — **deleted** (was 44 commits of planning docs, 0 BPF
-  programs). Superseded by the cosmic dragon architecture rewrite which ships
+  programs). Superseded by the oQs-ZADC architecture rewrite which ships
   real code.
 
 ## Architecture audit (NIGHT-improve-17, 2026-09-22)
@@ -277,21 +277,24 @@ audits that touched every layer this session:
 
 ## Naming
 
-"The cosmic dragon architecture" (renamed from "Dragon Architecture",
-NIGHT-improve-17 — the name rides the project's lowercase law,
-BRANDING.md 3.1b: the dragon is lowercase everywhere and carries
-the definite article in prose, exactly like the name zyntralium
-itself) — because a dragon pack operates with clear layering:
-scouts (observer), hunters (limiter), alpha (policy). Each role is distinct,
-each contributes to the pack's survival. No member tries to do everything
-alone. The pack was raised to the cosmic register the project
-already lives in: the GPG signing identity is the cosmic dragon,
-the enforcement core is the cosmic dragon engine (zyntralium —
-NIGHT-improve-68, the six-layer verdict path defined canonically in
-[INNOVATIONS.md](INNOVATIONS.md); the architecture is the body, the
-engine is its heart), the render lineage is the cosmic dragon
-render engine (cosmostrix), and the agent persona behind this work
-is `dragonzen` — one identity, one name, many engines.
+"The oQs-ZADC architecture" — oQs-ZADC is **Zenlysium Adaptive
+Dynamic Curiosity** (the name rides the project's brand-spelling
+law, BRANDING.md 3.3: the name renders exactly as `oQs-ZADC`
+everywhere, and the surface word after it is lowercase in prose,
+exactly like the name zyntralium itself). The words name the
+behavior: **adaptive** because the budgets follow the cgroup
+subtree (MMSPA resolves which budget owns a packet, DRR shares it
+fair), **dynamic** because policies live in time windows and rate
+rings, **curiosity** because the lazy camera watches every packet
+without waking anyone. The estate operates with clear layering:
+scouts (observer), hunters (limiter), alpha (policy). Each role is
+distinct, each contributes to the estate's survival. No member
+tries to do everything alone. One identity, one name, many
+engines: the enforcement core is the oQs-ZADC engine (the
+six-layer verdict path defined canonically in
+[INNOVATIONS.md](INNOVATIONS.md); the architecture is the body,
+the engine is its heart), and the render lineage is the oQs-ZADC
+render engine (the cosmostrix adaptation, `src/terminal/diff.rs`).
 
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--

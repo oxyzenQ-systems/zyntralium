@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Capability detection (the cosmic dragon architecture — eBPF only).
+//! Capability detection (the oQs-ZADC architecture — eBPF only).
 //!
 //! Detects the eBPF facts that matter: cgroup v2, BPF filesystem,
 //! kernel version, root privileges.

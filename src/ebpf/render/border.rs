@@ -35,7 +35,7 @@
 //! cosmostrix), and the cost is two powf per channel per row — the
 //! frame duty at the 1s cadence is unmoved.
 //!
-//! NIGHT-improve-41 (the chroma dragon engine): the linear-light
+//! NIGHT-improve-41 (the oQs-ZADC chroma engine): the linear-light
 //! ramp is now the LEGACY rung. TrueColor frames ride the chroma
 //! dragon engine ported from cosmostrix
 //! (crate::output::chroma) — OKLab polar interpolation, the
@@ -230,7 +230,7 @@ fn lerp(a: (u8, u8, u8), b: (u8, u8, u8), t: f32) -> (u8, u8, u8) {
 /// point. The `pos`/`span` names say position along a span, not
 /// row down a frame.
 ///
-/// NIGHT-improve-41: the ramp rides the chroma dragon engine at
+/// NIGHT-improve-41: the ramp rides the oQs-ZADC chroma engine at
 /// TrueColor — the dark anchor is the brand scaled to 42% OKLab
 /// LIGHTNESS (hue preserved at the gamut boundary) and the sweep
 /// blends in the perceptual space (crate::output::chroma,

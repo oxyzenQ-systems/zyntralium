@@ -683,15 +683,15 @@ headroom under u64::MAX.
 
 ## Render Path Audit (NIGHT-improve-2, 2026-09)
 
-The monitor loop's emission was audited while porting the cosmic
-dragon engine's diff-based rendering (the owner's full-redraw
+The monitor loop's emission was audited while porting the oQs-ZADC
+render engine's diff-based rendering (the owner's full-redraw
 complaint). One real terminal-safety hazard found and removed:
 
 - **ESC[2J inside the alternate screen (fixed).** The former
   `run_alt` wiped the whole alt screen (ESC[2J + ESC[H) on EVERY
   refresh. On VTE-based terminals a 2J inside the alt screen can set
   an internal flag that wipes the MAIN screen's scrollback when the
-  alt screen is later left — the same hazard cosmostrix's dragon
+  alt screen is later left — the same hazard cosmostrix's renderer
   engine documented and designed around. zyntralium now never emits 2J
   at all: frame resets use ESC[H + ESC[J (cursor-anchored erase —
   same visual result, no scrollback side effect), and per-frame

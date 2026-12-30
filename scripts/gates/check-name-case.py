@@ -27,18 +27,25 @@ self-clean by construction: the all-caps form is built at runtime
 from the lowercase name, so this file carries no literal it would
 flag itself on.
 
-NIGHT-audit-2 extends the same law to the engine name
+NIGHT-audit-2 extends the same law to the retired engine name
 (docs/BRANDING.md 3.3): `cosmic dragon` is lowercase in every
 context, the definite article in prose. The scan is line-based on
 the space-separated two-word phrase, so the identifier families
-(`COSMIC_DRAGON_*` underscored, `cosmic-dragon-engine` hyphenated)
-never match it by construction. Two verbatim literal families are
-recorded exceptions (BRANDING 3.3): cosmostrix's own quoted
-artifacts and the retired zyntralium `-V` output literal — byte-exact
-history and foreign names, never re-cased. Like the zyntralium half,
-the checker is self-clean: the literal exceptions are built at
-runtime from the lowercase phrase via .title(), so this file
-carries no literal it would flag itself on.
+(`cosmic_dragon_engine` underscored, `cosmic-dragon-engine`
+hyphenated) never match it by construction. Two verbatim literal
+families are recorded exceptions (BRANDING 3.3): cosmostrix's own
+quoted artifacts and the retired zyntralium `-V` output literal —
+byte-exact history and foreign names, never re-cased. Like the
+zyntralium half, the checker is self-clean: the literal exceptions
+are built at runtime from the lowercase phrase via .title(), so
+this file carries no literal it would flag itself on.
+
+night-cybermaster-1 adds the oQs-ZADC brand-spelling law (BRANDING
+3.3): the architecture/engine name renders exactly as `oQs-ZADC`
+in prose and under the `OQS_ZADC` identifier family (filenames,
+consts). Every other spelling of the phrase fails. The wrong
+spellings are built at runtime from the canonical forms, so this
+file stays self-clean here too.
 """
 
 from __future__ import annotations
@@ -71,6 +78,18 @@ DRAGON_LITERALS = (
     f"{DRAGON_TITLE} Guard",
     f"{DRAGON_TITLE} (pure eBPF)",
 )
+
+# night-cybermaster-1: the oQs-ZADC brand-spelling law (BRANDING
+# 3.3). The architecture/engine name renders exactly as `oQs-ZADC`
+# in prose and under the `OQS_ZADC` identifier family (filenames,
+# consts, e.g. docs/OQS_ZADC_ARC.md). Every other spelling of the
+# phrase is a violation. Self-clean: the wrong spellings are BUILT
+# at runtime from the canonical forms, so this file carries no
+# literal it would flag itself on.
+ZADC = "oQs-ZADC"
+ZADC_ID = "OQS_ZADC"
+ZADC_NEEDLES = (ZADC.lower(), ZADC_ID.lower())
+ZADC_LEGAL = {ZADC.lower(): ZADC, ZADC_ID.lower(): ZADC_ID}
 
 
 def dragon_literal_spans(line: str) -> list[tuple[int, int]]:
@@ -130,6 +149,8 @@ def main() -> int:
     family = 0
     dragon_tokens = 0
     dragon_lowercase = 0
+    zadc_tokens = 0
+    zadc_legal = 0
 
     for path in tracked_paths():
         files += 1
@@ -189,6 +210,25 @@ def main() -> int:
                     )
                 pos = lowered.find(DRAGON, end)
 
+            # night-cybermaster-1: the oQs-ZADC brand-spelling law
+            # (BRANDING 3.3) on the same line discipline.
+            for needle in ZADC_NEEDLES:
+                pos = lowered.find(needle)
+                while pos != -1:
+                    end = pos + len(needle)
+                    token = line[pos:end]
+                    zadc_tokens += 1
+                    if token == ZADC_LEGAL[needle]:
+                        zadc_legal += 1
+                    else:
+                        failures.append(
+                            f"FAIL ZADC    {path}:{lineno} '{token}' — "
+                            "the brand spelling is exact in every context: "
+                            "`oQs-ZADC` in prose, `OQS_ZADC_*` identifiers "
+                            "(docs/BRANDING.md 3.3)"
+                        )
+                    pos = lowered.find(needle, end)
+
     print("zyntralium name-case check: " + ("FAIL" if failures else "PASS"))
     for failure in failures[:MAX_REPORTED]:
         print(failure)
@@ -198,14 +238,16 @@ def main() -> int:
         f"Checked {files} tracked file(s) and path(s), {tokens} name token(s): "
         f"{lowercase} lowercase, {family} identifier/banner family, "
         f"{len(failures)} violation(s); engine name: {dragon_tokens} token(s), "
-        f"{dragon_lowercase} lowercase."
+        f"{dragon_lowercase} lowercase; oQs-ZADC: {zadc_tokens} token(s), "
+        f"{zadc_legal} brand-exact."
     )
     if failures:
         print("The rules (docs/BRANDING.md 3.1 and 3.3): the name is lowercase in")
         print("every context; the ZYNTRALIUM_* / ZYNTRALIUM-DISCLAIMER identifiers and the")
-        print("scripts/ banner titles are the only uppercase survivors; the engine")
-        print("name cosmic dragon is lowercase the same way, the verbatim literal")
-        print("families BRANDING 3.3 records excepted.")
+        print("scripts/ banner titles are the only uppercase survivors; the retired")
+        print("engine name cosmic dragon is lowercase the same way, the verbatim literal")
+        print("families BRANDING 3.3 records excepted; the oQs-ZADC name is exact:")
+        print("oQs-ZADC in prose, OQS_ZADC_* identifiers, no other spelling.")
         return 1
     return 0
 
