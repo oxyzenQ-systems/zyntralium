@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# Dragon Guard - Supermassive Server E2E (night-server-1)
+# oQs Guard - Supermassive Server E2E (night-server-1)
 # =============================================================================
 #
 # The owner's honest-server ask: the existing supermassive pair proves
@@ -55,7 +55,7 @@
 # (night-dragon-maintenance-6), executing under KVM's -cpu host on the
 # same silicon that built it, exactly like the container lane.
 
-name: Dragon Guard - Supermassive Server
+name: oQs Guard - Supermassive Server
 
 on:
   # The estate's blind posture (night-dragon-maintenance-2): any push,

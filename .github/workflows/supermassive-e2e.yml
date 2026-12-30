@@ -124,7 +124,7 @@
 # staggering ~25 micro jobs, which no further split can shrink. The
 # stage is already the payload's own minimum; splitting it would add an
 # artifact relay to a queue-bound lane for zero wall gain.
-name: Dragon Guard - Supermassive E2E
+name: oQs Guard - Supermassive E2E
 
 "on":
   push:
@@ -1143,7 +1143,7 @@ jobs:
         run: |
           cd /tmp/kfloor 2>/dev/null || exit 0
           {
-            echo "## Dragon Guard watch - ${{ matrix.title }}"
+            echo "## oQs Guard watch - ${{ matrix.title }}"
             echo
             echo "- trigger: ${{ github.event_name }}"
             echo "- run: ${{ github.run_id }} (attempt ${{ github.run_attempt }})"

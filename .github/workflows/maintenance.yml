@@ -27,10 +27,10 @@
 # artifact, the commit) is skipped whole.
 #
 # NIGHT-improve-22 (cosmostrix naming lineage, codeql.yml precedent):
-# the Dragon Guard prefix stays; the sentinel name joins it so the
+# the oQs Guard prefix stays; the sentinel name joins it so the
 # run list reads like a watcher on watch — the banners, annotations,
 # and step summary all sign as AXP1-ZnQ.
-name: Dragon Guard - AXP1-ZnQ Supply-Chain Sentinel
+name: oQs Guard - AXP1-ZnQ Supply-Chain Sentinel
 
 on:
   schedule:

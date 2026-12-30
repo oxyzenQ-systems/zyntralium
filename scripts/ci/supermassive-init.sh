@@ -465,7 +465,7 @@ survival | all)
 	# and a dropped uid cannot pass the root gate, so no v4 case ever
 	# makes an enforcement attempt (only a host without setpriv keeps
 	# the honest SKIP — this rootfs ships util-linux, so the drop runs).
-	# The rootless Dragon Guard - CI leg still runs all rows on every
+	# The rootless oQs Guard - CI leg still runs all rows on every
 	# push that touches the Rust/scripts surface (ci.yml is
 	# paths-filtered — NIGHT-hunt-32 corrected the unqualified "every
 	# push").

@@ -26,7 +26,7 @@
 # scan is retired by the night-fly-1 law (no schedule on test lanes —
 # the scan rides the commits it scans).
 
-name: Dragon Guard - CodeQL
+name: oQs Guard - CodeQL
 
 'on':
   # Unfiltered: any push and any pull request burns this scan. The
@@ -57,7 +57,7 @@ env:
 
 jobs:
   analyze:
-    name: Dragon Guard - CodeQL Analyze
+    name: oQs Guard - CodeQL Analyze
     # Runner pinned to ubuntu-26.04, never a floating ubuntu-latest:
     # the label migrated to Ubuntu 26 across 2026-10-19 -> 2026-11-19
     # (actions/runner-images#14748); this fleet moved first, matrix-

@@ -1033,7 +1033,7 @@ sudo ./scripts/bench/resource-contract.sh \
     --binary /opt/zyntralium/zyntralium --json /tmp/rrc/report.json
 ```
 
-The CI lane (`Dragon Guard - realtime resource contract test`) rides
+The CI lane (`oQs Guard - realtime resource contract test`) rides
 the Container E2E runner pattern — the same toolchain pins, the same
 release-tier v3 payload, `zyntralium doctor` green on the runner kernel
 before anything is measured — split into the supermassive

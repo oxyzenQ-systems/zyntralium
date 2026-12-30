@@ -401,7 +401,7 @@ compiling a payload's build script:
   deserializer, caught live by `cargo deny check` before the commit),
   and the add-a-dependency policy makes any future need a documented
   justification that revisits the list first. Enforced by the ci.yml
-  build.sh check-all lane (every push) and the per-push Dragon Guard
+  build.sh check-all lane (every push) and the per-push oQs Guard
   audit lane.
 - `.github/workflows/audit.yml`: the advisory scan widens from the
   root workspace to **all four lockfiles** (`cargo audit --file`

@@ -228,7 +228,7 @@ moments (NIGHT-dinner-1):
   in gate-keepers.sh) recomputes the sha256 over the sorted
   git-tracked `ebpf/` file hashes and fails every push where it
   differs from `ebpf-prebuilt/manifest.toml`'s pin — the wholesale
-  Dragon Guard workflow runs it unfiltered on every push and PR.
+  oQs Guard workflow runs it unfiltered on every push and PR.
 - **Ship time**: the crates.io publish waits for BOTH the ci.yml run
   AND the wholesale gate-keepers.yml run on the exact tagged SHA,
   then runs the parity check directly in the publish job before the
@@ -426,7 +426,7 @@ The recipe is fully pinned and committed:
   stamp)
 
 Two independent CI hosts run the same recipe against the same commit
-and their outputs are compared byte-for-byte by `cmp` — the Dragon
+and their outputs are compared byte-for-byte by `cmp` — the oQs
 Guard - Reproducible Release (D4) lane
 (`.github/workflows/reproducible.yml`), triggered on every `v*` tag,
 on a weekly drift-watch clock, and on demand. A green run means the

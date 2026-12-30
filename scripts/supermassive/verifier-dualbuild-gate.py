@@ -285,7 +285,7 @@ def firmware_matrix() -> int:
         "          cargo build --release --locked --features ebpf\n"
     )
     dual_clean = (
-        "name: Dragon Guard - Dual-Builder Bit-Identity Witness (D28)\n"
+        "name: oQs Guard - Dual-Builder Bit-Identity Witness (D28)\n"
         "jobs:\n"
         "  build-a:\n"
         "    runs-on: ubuntu-26.04\n"

@@ -85,9 +85,9 @@
 # (the pre-split incident: shellcheck had never executed anywhere
 # until the wholesale job's first local preflight).
 
-# NIGHT-improve-22 (cosmostrix naming lineage): the Dragon Guard
+# NIGHT-improve-22 (cosmostrix naming lineage): the oQs Guard
 # name matches the codeql.yml precedent and the renamed estate.
-name: Dragon Guard - Gate-keepers
+name: oQs Guard - Gate-keepers
 
 'on':
   # Unfiltered: every push (any branch, any tag) and every pull

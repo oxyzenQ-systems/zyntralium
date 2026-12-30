@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 # NIGHT-improve-22 (cosmostrix naming lineage — its release twin is
-# "Cosmic Dragon Guard - Release"; codeql.yml set zyntralium's
-# precedent): the Dragon Guard name replaces the plain "Release".
-name: Dragon Guard - Release
+# "Cosmic oQs Guard - Release"; codeql.yml set zyntralium's
+# precedent): the oQs Guard name replaces the plain "Release".
+name: oQs Guard - Release
 
 on:
   push:

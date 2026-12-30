@@ -34,7 +34,7 @@
 # what "the inputs" are, and independence is the proof's whole point.
 # The v4 package shape is one matrix row away when the owner wants it.
 
-name: Dragon Guard - Reproducible Release (D4)
+name: oQs Guard - Reproducible Release (D4)
 
 on:
   push:

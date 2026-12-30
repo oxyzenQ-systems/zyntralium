@@ -38,7 +38,7 @@ on any machine, forever.
 - The corpus is executable. `cargo test --locked golden_vectors`
   walks every vector and refuses any drift — no root, no eBPF, no
   network, any host, offline.
-- Every CI run re-ratifies. The same battery rides the Dragon Guard
+- Every CI run re-ratifies. The same battery rides the oQs Guard
   CI workflow on every commit and every release tag, so a tagged
   release can never ship whose pure layer disagrees with this
   appendix.

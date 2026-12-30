@@ -47,7 +47,7 @@
 #
 # =============================================================================
 
-name: Dragon Guard - realtime resource contract test
+name: oQs Guard - realtime resource contract test
 
 on:
   # The estate's unfiltered-CI posture (night-dragon-maintenance-2):

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# Dragon Guard - Miri — undefined-behavior verification of the pure-Rust core
+# oQs Guard - Miri — undefined-behavior verification of the pure-Rust core
 # =============================================================================
 #
 # NIGHT-improve-75 (cosmostrix miri lineage): the mature shape ported
@@ -41,7 +41,7 @@
 # its own pinned toolchain below, so a missing component must fail
 # loudly rather than silently download a moving nightly.
 
-name: Dragon Guard - Miri
+name: oQs Guard - Miri
 
 on:
   # The owner's unfiltered-CI simplification
@@ -75,7 +75,7 @@ env:
 
 jobs:
   miri:
-    name: Dragon Guard - Miri UB verification (8 pure-Rust families, both lanes)
+    name: oQs Guard - Miri UB verification (8 pure-Rust families, both lanes)
     runs-on: ubuntu-26.04
     # The fail-fast cap (night-dragon-maintenance-1, the sibling
     # zejtron night-dinner-6 containment law): sized against the

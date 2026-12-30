@@ -462,7 +462,7 @@ leaves them exactly as their owners wrote them):
   (cosmic dragon) <130107241+oxyzenQ@users.noreply.github.com>` (the
   aka UID) — real-world key data, verbatim
 - cosmostrix's own artifacts quoted verbatim: the workflow name
-  "Cosmic Dragon Guard - Release", the retired zyntralium `-V` literal
+  "Cosmic oQs Guard - Release", the retired zyntralium `-V` literal
   `Architecture: Cosmic Dragon (pure eBPF)` (byte-exact history)
 - the owner-approved voice fragments ("cold, silent, cosmic dragon"
   in the release-notes generator's aesthetic — the generator itself

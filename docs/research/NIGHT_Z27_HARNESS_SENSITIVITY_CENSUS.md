@@ -133,7 +133,7 @@ killer is the instrument CI actually runs.
   firmware matrix (kill, survivor, anchor, baseline, timeout,
   kill attribution),
   rootless, seconds.
-- **The ship lane:** the job rides `Dragon Guard - Supermassive`
+- **The ship lane:** the job rides `oQs Guard - Supermassive`
   on every push to a `night-*` slot branch, so pr-ship's floor
   check waits for it like every other lane — a vacuous battery
   can never merge a red past the census again.

@@ -255,7 +255,7 @@
 # sharded inside, only scheduled") — sharding it would break the
 # baseline-through-every-stage contract, so the job-level micro-run law
 # holds and the wall stays honest.
-name: Dragon Guard - Supermassive
+name: oQs Guard - Supermassive
 
 on:
   # The owner's unfiltered-CI simplification
@@ -1334,7 +1334,7 @@ jobs:
         run: |
           cd /tmp/kfloor
           {
-            echo "## Dragon Guard watch — ${{ matrix.title }}"
+            echo "## oQs Guard watch — ${{ matrix.title }}"
             echo
             echo "- trigger: ${{ github.event_name }}"
             echo "- run: ${{ github.run_id }} (attempt ${{ github.run_attempt }})"
@@ -1479,7 +1479,7 @@ jobs:
         run: |
           cd /tmp/kfloor
           {
-            echo "## Dragon Guard watch — ${{ matrix.title }}"
+            echo "## oQs Guard watch — ${{ matrix.title }}"
             echo
             echo "- trigger: ${{ github.event_name }}"
             echo "- run: ${{ github.run_id }} (attempt ${{ github.run_attempt }})"

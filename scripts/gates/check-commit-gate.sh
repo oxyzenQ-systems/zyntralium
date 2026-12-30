@@ -12,7 +12,7 @@
 #   - commit time: THIS gate, wired into git via .githooks/pre-commit
 #     (core.hooksPath=.githooks, self-installed by gate-keepers.sh)
 #   - push time:   gate-keepers.sh section 18 and the wholesale
-#     Dragon Guard workflow, unfiltered on every push
+#     oQs Guard workflow, unfiltered on every push
 #   - ship time:   the parity steps in crates-io.yml and release.yml,
 #     the last line of defense before the registry upload and the
 #     release binaries

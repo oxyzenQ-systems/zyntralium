@@ -36,7 +36,7 @@
 # logs its verdict (keep reason or expired age), the close comment
 # names the law and the keep signals, and a refused close reds the
 # lane — the decay law fails loudly, never silently green.
-name: Dragon Guard - Task PR Expiry
+name: oQs Guard - Task PR Expiry
 
 on:
   schedule:

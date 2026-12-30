@@ -101,7 +101,7 @@
 # Shipping the weekly commit is maintenance-critical work, so
 # pr-ship.yml rides the night-fly-1 exempt set (check-timeout-caps.py)
 # beside release.yml and maintenance.yml, at a 75-minute cap.
-name: Dragon Guard - Task Ship
+name: oQs Guard - Task Ship
 
 on:
   push:
@@ -325,7 +325,7 @@ jobs:
             parked="$(gh api \
               "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha0&per_page=100" \
               --jq '[.workflow_runs[]
-                     | select(.name != "Dragon Guard - Task Ship")
+                     | select(.name != "oQs Guard - Task Ship")
                      | select(.conclusion == "action_required")] | length' \
               || echo 0)"
             if [ "${parked:-0}" -gt 0 ]; then
@@ -383,17 +383,17 @@ jobs:
               # lane that is not completed-green, so an unproven run
               # can never ride into the merge.
               verdict="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
-                ([.workflow_runs[] | select(.name != "Dragon Guard - Task Ship")]) as $runs |
-                (["Dragon Guard - CI", "Dragon Guard - Gate-keepers",
-                  "Dragon Guard - CodeQL", "zyntralium - Fuzz",
-                  "Dragon Guard - Miri", "zyntralium - Proofs",
-                  "Dragon Guard - Supermassive",
-                  "Dragon Guard - Supermassive Container E2E",
-                  "Dragon Guard - Supermassive E2E",
-                  "Dragon Guard - Supermassive Server",
-                  "Dragon Guard - Supermassive Verify",
-                  "Dragon Guard - Security Audit",
-                  "Dragon Guard - realtime resource contract test",
+                ([.workflow_runs[] | select(.name != "oQs Guard - Task Ship")]) as $runs |
+                (["oQs Guard - CI", "oQs Guard - Gate-keepers",
+                  "oQs Guard - CodeQL", "zyntralium - Fuzz",
+                  "oQs Guard - Miri", "zyntralium - Proofs",
+                  "oQs Guard - Supermassive",
+                  "oQs Guard - Supermassive Container E2E",
+                  "oQs Guard - Supermassive E2E",
+                  "oQs Guard - Supermassive Server",
+                  "oQs Guard - Supermassive Verify",
+                  "oQs Guard - Security Audit",
+                  "oQs Guard - realtime resource contract test",
                   "netrunner-night-C77"]) as $lanes |
                 if any($runs[]; .conclusion == "failure" or .conclusion == "timed_out"
                        or .conclusion == "startup_failure") then "FAIL"
@@ -409,7 +409,7 @@ jobs:
                   echo "::error::a workflow run failed - the lane never merges red:"
                   gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                     .workflow_runs[]
-                    | select(.name != "Dragon Guard - Task Ship")
+                    | select(.name != "oQs Guard - Task Ship")
                     | select(.conclusion == "failure" or .conclusion == "timed_out" or
                              .conclusion == "startup_failure")
                     | "  - \(.name): \(.conclusion) (run \(.id))"' || true
@@ -433,7 +433,7 @@ jobs:
                     requeued=0
                     rerun_ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                       .workflow_runs[]
-                      | select(.name != "Dragon Guard - Task Ship")
+                      | select(.name != "oQs Guard - Task Ship")
                       | select(.conclusion == "failure" or .conclusion == "timed_out" or
                                .conclusion == "startup_failure")
                       | .id')"
@@ -478,7 +478,7 @@ jobs:
                   if [ "${AUTO_CLOSE:-false}" = "true" ]; then
                     lanes_red="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                       .workflow_runs[]
-                      | select(.name != "Dragon Guard - Task Ship")
+                      | select(.name != "oQs Guard - Task Ship")
                       | select(.conclusion == "failure" or .conclusion == "timed_out" or
                                .conclusion == "startup_failure")
                       | "- \(.name): \(.conclusion) (run \(.id))"' || true)"

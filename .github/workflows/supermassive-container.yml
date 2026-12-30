@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# Dragon Guard - Supermassive Container E2E (NIGHT-improve-37)
+# oQs Guard - Supermassive Container E2E (NIGHT-improve-37)
 # =============================================================================
 #
 # The owner's honest-container ask: the v3 container depth battery's
@@ -67,7 +67,7 @@
 # kernel — a green docker-e2e leg is a real docker resolve + a real
 # enforce on a real kernel, not a skip.
 
-name: Dragon Guard - Supermassive Container E2E
+name: oQs Guard - Supermassive Container E2E
 
 on:
   # The owner's unfiltered-CI simplification

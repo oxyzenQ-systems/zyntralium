@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # =============================================================================
-# Dragon Guard - crates.io publish
+# oQs Guard - crates.io publish
 # =============================================================================
 #
 # NIGHT-ask-1 (cosmostrix crates-io.yml lineage): publishes zyntralium to
@@ -76,7 +76,7 @@
 # rust-toolchain.toml (single source of truth; check-rust-version-sync
 # keeps the RUST_VERSION env below in sync with it).
 
-name: Dragon Guard - crates.io publish
+name: oQs Guard - crates.io publish
 
 on:
   push:

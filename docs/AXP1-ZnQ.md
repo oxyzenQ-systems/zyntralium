@@ -179,7 +179,7 @@ per client on a server that serves one and 403s the other).
 
 ## The wiring (the Sunday cadence)
 
-The maintenance lane (`Dragon Guard - AXP1-ZnQ Supply-Chain
+The maintenance lane (`oQs Guard - AXP1-ZnQ Supply-Chain
 Sentinel`, cron `0 3 * * 0` — Sunday 03:00 UTC = 10:00 WIB) runs the
 refresher as the step directly after `Update dependencies` and before
 the supply-chain verdict, gated on `scan_only != true` like every

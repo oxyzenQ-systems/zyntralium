@@ -2956,7 +2956,7 @@ the ci.yml musl lane's own toolchain recipe plus pyelftools,
 cap 15, the musl cache restored via restore-keys so the battery
 tier builds on the musl lane's warm target dir; the engine's
 own laws self-test beside the v1..v4 rows in ci.yml's check
-job; and the job rides `Dragon Guard - Supermassive` on every
+job; and the job rides `oQs Guard - Supermassive` on every
 `night-*` slot branch, so the ship lane's floor check waits for
 the census like every other lane — a toothless battery can
 never quietly merge again.

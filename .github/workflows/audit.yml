@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 # NIGHT-improve-22 (cosmostrix naming lineage, codeql.yml
-# precedent): the Dragon Guard name replaces the plain "Audit".
-name: Dragon Guard - Security Audit
+# precedent): the oQs Guard name replaces the plain "Audit".
+name: oQs Guard - Security Audit
 
 on:
   # The owner's unfiltered-CI simplification
