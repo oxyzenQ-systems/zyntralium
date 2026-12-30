@@ -587,6 +587,13 @@ doing serious work underneath. The interface rarely changes. Features don't
 balloon. Every release makes it slightly more stable, slightly faster,
 slightly easier to maintain.
 
+**Natural growth, No marketing, No hype.**
+
+zyntralium is not a toy and not a campaign. It grows the way
+infrastructure does: by being useful enough to keep, found by people who
+were looking for exactly this, and passed on by the people who run it
+daily. There are no campaigns, no growth tricks, no inflated claims.
+
 ### What zyntralium IS
 
 - **Single CLI binary** — no daemon, no service, no config file
