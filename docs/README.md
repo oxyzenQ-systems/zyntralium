@@ -272,7 +272,7 @@ readable in every checkout, never rewritten.
 
 | Doc | Covers |
 |-----|--------|
-| [BRANDING.md](BRANDING.md) | Visual identity: the purple, the dragon, the tone; section 4.3 holds the immutable-master governance (one frozen master, no redesign for the project's lifetime, the archive is git history, the scope law keeps branding out of the kernel and eBPF) |
+| [BRANDING.md](BRANDING.md) | Visual identity: the purple, the oQs-ZADC name laws, the tone; section 4.3 holds the immutable-master governance (one frozen master, no redesign for the project's lifetime, the archive is git history, the scope law keeps branding out of the kernel and eBPF) |
 | [../assets/signature-assets.md](../assets/signature-assets.md) | The asset evidence protocol: three hash lanes (BLAKE3 primary, SHA-512 classical, SHAKE256 algorithm-diversity) over the eight tracked asset bytes including the D5 GPG trust anchors — the check commands, the extend ritual that regenerates all three sidecars in one commit, and the disagreeing-lanes rule |
 | [LONGEVITY.md](LONGEVITY.md) | The 100+ year survival strategy: the substrate bet, the rent-paying design, the funded economics, the knowledge that outlives the author, the refusals |
 | [../QA.md](../QA.md) | Owner question ledger — questions asked and answered, with dates |
