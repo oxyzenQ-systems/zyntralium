@@ -1731,12 +1731,12 @@ uses), the
 actionable line (`limit target with 'sudo zyntralium s curl 100kb'` —
 the owner's engrave-4 wording: since NIGHT-engrave-7 the quoted
 command rides the ACTIVE theme's brand tier (purple under
-netrunner, each theme's own accent under itself — the owner's call),
+oQs, each theme's own accent under itself — the owner's call),
 the `s` short alias the CLI already carries, and
 the engraved default rate — a named, documented constant, the one
 fixed suggestion value on a line whose every other fact is derived
 live), one blank of air, the status line — the frame's legend `1s
-realtime - theme netrunner - q quit - t theme - ↑↓ scroll - ←→ section` (NIGHT-engrave-2, completed by night-improve-58),
+realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section` (NIGHT-engrave-2, completed by night-improve-58),
 grey, riding every compression tier — the owner's NIGHT-engrave-3
 gap, and the signature copyright as the frame's last row. The
 census, the consumer autodetect, and the limit suggestion retired
@@ -1809,14 +1809,14 @@ every theme, and the uniform grey ramp for subordinates.
 Theme cycling (NIGHT-boost-18, improve-27): `t` cycles the frame's
 palette forward (the uppercase `T` twin was retired by
 NIGHT-engrave-2 — one simple key, modulo wraparound at the catalog
-edge) — twelve themes in total (`netrunner` the default, then
-`night_cyber`, `forest`, `spaceflight`, `carbon`, `atomic`, the
-NIGHT-engrave-7 frontier five: `cafe`, `server`, `moonlight`,
-`hacker`, `depth_sea`, and the NIGHT-dinner-30 deep neon
-masterclass purple `curiosity`), the
+edge) — six themes in total (night-cybermaster-2's whitelist: `oQs`
+the default — netrunner until the rename — then `z_cyber_blade`,
+`codename_storm`, `laser`, `carbon`, and `aurora_borealis`, the
+three zenictra ports beside the fusion blade and the estate's own
+purple), the
 cosmostrix cycle contract. A theme change repaints within the same
 50ms wake and the footer's status line names the active theme
-(`1s realtime - theme atomic - q quit - t theme - ↑↓ scroll - ←→ section`, NIGHT-engrave-2's
+(`1s realtime - theme laser - q quit - t theme - ↑↓ scroll - ←→ section`, NIGHT-engrave-2's
 relocated legend — and since NIGHT-engrave-3 the title bar's
 top-right hint is retired, so the status line is the legend's ONLY
 home); the theme lives
@@ -2004,7 +2004,7 @@ with what the renderer draws.
 │  avg arrival dl | ul = 2.9 MB/s | 143.6 KB/s                                 │
 │  limit target with 'sudo zyntralium s brave 100kb'                              │
 │                                                                              │
-│  1s realtime - theme netrunner - q quit - t theme - ↑↓ scroll - ←→ section   │
+│  1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section        │
 │                                                                              │
 │  v50.0.0-rc.1 (a1b2c3d) by oxyzenQ                                           │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -2042,7 +2042,7 @@ order. Every figure names its horizon and scope:
 | `peak arrival dl | ul = 24.6 MB/s \| 1.2 MB/s` | The session's PEAK per-direction ARRIVAL rate: running maxima of the per-frame watched-set rates, each peak divided by the span IT was measured over at fold time (NIGHT-hunt-38 — a historical peak renders at its own span forever; a later frame's span jitter can never restate it) — never reset, the session horizon. Arrival means pre-verdict: what REACHED the interface, including what a limit then dropped — a peak above the policy is the demand the limit absorbed, not a bypass (night-private-research-7 relabeled the line for exactly that read). Honest zeroes at rest (`0 B/s`). |
 | `avg arrival dl | ul = 2.9 MB/s \| 143.6 KB/s` | The session's average per-direction arrival rate: the same per-direction totals the grand sums, divided by the SAME uptime the total row renders — the three lines of the paragraph share their legs and their clock, so they can never disagree. |
 | `limit target with 'sudo zyntralium s brave 100kb'` | The action: a ready-to-paste command for the consumer the headline just named — the `s` short alias, and the `100kb` engraved default (the one fixed suggestion value on a line whose every other fact is derived live). The command rides the ACTIVE theme's brand tier — the frame's two living accents, the thing to read and the thing to act on. |
-| status line | The legend: `1s realtime - theme netrunner - q quit - t theme - ↑↓ scroll - ←→ section` — the poll interval, the active theme's name, and the whole six-key map (night-improve-58): quit, theme, the scroll arrows, the section arrows. Rides every compression tier. |
+| status line | The legend: `1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section` — the poll interval, the active theme's name, and the whole six-key map (night-improve-58): quit, theme, the scroll arrows, the section arrows. Rides every compression tier. |
 | Build stamp | `v50.0.0-rc.1 (a1b2c3d) by oxyzenQ` — version, git hash, author, brand purple: the frame's quiet closing paragraph. |
 | `(identities unresolved — labels show raw cgroup IDs)` | The rare honesty note: the /proc walk found no identities this frame, so labels render raw IDs. It rides only when true. |
 

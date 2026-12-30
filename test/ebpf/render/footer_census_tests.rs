@@ -111,7 +111,7 @@ fn footer_census_packets_ride_the_si_compact_ladder() {
 }
 
 /// NIGHT-engrave-7: the limit line's command rides the ACTIVE
-/// theme's brand tier — purple under netrunner, each theme's own
+/// theme's brand tier — purple under oQs, each theme's own
 /// accent under itself (the owner's call). A source-scan pin (the
 /// mouse-contract precedent — process-wide capability forcing is
 /// OnceLock-poisoned in the shared test binary, so composition pins

@@ -13,7 +13,7 @@ use crate::ebpf::limiter::types::{
 };
 use crate::ebpf::limiter::{LimiterStatsRaw, monotonic_ns, terminal_width, wall_now_ns};
 use crate::ebpf::render::{close_bar, grid_line, title_bar};
-use crate::output::{grey, signature_footer, suggestion, warn};
+use crate::output::{grey, signature_footer_into, suggestion, warn};
 
 /// The status table's column titles (NIGHT-engrave-5): lowercase —
 /// the eagle-eyes table contract (engrave-1 lowercased the monitor's
@@ -222,7 +222,12 @@ pub(crate) fn status_clean_lines(width: usize) -> Vec<String> {
     vec![
         title_bar("zyntralium status", width),
         grey("  no active limits"),
-        format!("  {}", signature_footer()),
+        {
+            let mut stamp = String::with_capacity(72);
+            stamp.push_str("  ");
+            signature_footer_into(&mut stamp);
+            stamp
+        },
         close_bar(width),
     ]
 }
@@ -243,7 +248,12 @@ pub(crate) fn status_stale_lines(width: usize) -> Vec<String> {
             suggestion("'zyntralium recover'"),
             grey("to clean up, then re-apply limits")
         ),
-        format!("  {}", signature_footer()),
+        {
+            let mut stamp = String::with_capacity(72);
+            stamp.push_str("  ");
+            signature_footer_into(&mut stamp);
+            stamp
+        },
         close_bar(width),
     ]
 }
@@ -453,10 +463,12 @@ pub fn print_status(
     // flush with the last row — under the frame at the left, not
     // part of the table (its width rides the composition; it never
     // truncates).
-    below.push((
-        StatusLineKind::Protected,
-        format!("  {}", signature_footer()),
-    ));
+    below.push((StatusLineKind::Protected, {
+        let mut stamp = String::with_capacity(72);
+        stamp.push_str("  ");
+        signature_footer_into(&mut stamp);
+        stamp
+    }));
 
     // The Shape B frame: cut, measure, pad — then the chrome sizes
     // to the same width (the title bar above the upper flank, the

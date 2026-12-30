@@ -21,7 +21,7 @@
 //!   avg arrival dl | ul = 10.2 GB/s | 1.1 MB/s <- grey (engrave-6: total / uptime)
 //!   limit target with 'sudo zyntralium s curl 100kb'  <- grey + brand command (engrave-7)
 //!
-//!   1s realtime - theme netrunner - q quit - t theme  <- grey (engrave-2)
+//!   1s realtime - theme oQs - q quit - t theme  <- grey (engrave-2)
 //!
 //!   v11.0.0 (a1b2c3d) by <authors>            <- the build stamp (engrave-3;
 //!                                                   the authors materialize
@@ -345,7 +345,7 @@ impl FooterCensus {
 /// The monitor's status line (NIGHT-engrave-2): the frame's legend,
 /// relocated from the title bar to the footer, below the limit
 /// suggestion — the owner's exact wording `1s realtime - theme
-/// netrunner - q quit - t theme`, grey like the rest of the
+/// oQs - q quit - t theme`, grey like the rest of the
 /// subordinate block. Rides every tier: it carries the quit key and
 /// the active theme's name, and the theme slot makes every `t`
 /// press readable — one grey row repaints through the diff engine.

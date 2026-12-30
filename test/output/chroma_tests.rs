@@ -12,7 +12,7 @@
 
 use super::*;
 
-/// The brand purple (netrunner's #A855F7) — the pin fixture every
+/// The brand purple (oQs's #A855F7) — the pin fixture every
 /// rail-shaped law below sweeps, so the pins test the exact pair the
 /// monitor renders.
 const BRAND: (u8, u8, u8) = (168, 85, 247);

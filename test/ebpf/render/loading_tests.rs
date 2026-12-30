@@ -25,7 +25,7 @@ use crate::ebpf::render::title_bar;
 fn with_theme_pinned(
     frames: impl FnOnce() -> (Vec<String>, Vec<String>),
 ) -> (Vec<String>, Vec<String>) {
-    crate::output::theme::set(crate::output::theme::Theme::Netrunner);
+    crate::output::theme::set(crate::output::theme::Theme::Oqs);
     frames()
 }
 

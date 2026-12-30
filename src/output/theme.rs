@@ -6,19 +6,25 @@
 //! cycle contract (modulo wraparound), one key, zero config
 //! (NIGHT-engrave-2 retired the uppercase `T` twin: forward-only).
 //!
-//! NIGHT-engrave-7 grew the catalog from six to eleven — cafe,
-//! server, moonlight, hacker, depth_sea — five realism-grade
-//! palettes (documented in BRANDING.md 2.2).
-//!
-//! NIGHT-dinner-30 grew it to twelve — curiosity, the owner's deep
-//! neon masterclass purple (an electric violet on the cosmostrix
-//! brand-purple format, documented in BRANDING.md 2.2).
+//! night-cybermaster-2 re-cut the catalog to the owner's whitelist
+//! six (documented in BRANDING.md 2.2): the default renamed
+//! netrunner -> `oQs` (the estate's own brand spelling, encodings
+//! byte-identical to the pre-theme constants — the CLI's output
+//! cannot change), `z_cyber_blade` (the sci-fi fusion of electric
+//! blue and violet purple), and the three palettes ported from
+//! zenictra's measured pairs — `codename_storm` (darkviolet),
+//! `laser` (the He-Ne line), `aurora_borealis` (the aurora's own
+//! green line and its violet fringe) — beside `carbon`, the
+//! near-mono industrial silver both estates already shared. The
+//! retired eleven (night_cyber, forest, spaceflight, atomic, cafe,
+//! server, moonlight, hacker, depth_sea, curiosity) live on in git
+//! history, never in this table.
 //!
 //! Scope: themes live INSIDE the eagle-eyes monitoring mode — the
 //! theme state is a process-global atomic NOTHING outside the
 //! monitor's key handler ever writes, so every other surface (help,
 //! errors, status, list-apps) always renders the default and the
-//! CLI's byte output is unchanged. `netrunner` IS that default, its
+//! CLI's byte output is unchanged. `oQs` IS that default, its
 //! encodings byte-identical to the pre-theme constants (pinned in
 //! test/output/theme_tests.rs).
 //!
@@ -30,31 +36,34 @@
 //!
 //! NIGHT-boost-23 (the masterclass audit of the five non-default
 //! themes) pinned the fallback contract the table follows, and
-//! NIGHT-lts-9 audited it COMPUTED across all eleven palettes (the
-//! nearest-match pin: test/output/theme_palette_tests.rs):
+//! NIGHT-lts-9 audited it COMPUTED (the nearest-match pin:
+//! test/output/theme_palette_tests.rs — night-cybermaster-2
+//! re-verified every new seat under the same metric before it
+//! landed):
 //!
 //! - **Nearest-match where hue must read true**: the 256-depth
 //!   indices for brand/ok slots are the nearest xterm cube matches
-//!   (forest's leaf-green brand had rendered olive; carbon's pale
-//!   mint ok had rendered saturated spring green at 28x the error;
-//!   carbon's silver brand had dimmed below its own 16-color
-//!   fallback's hierarchy — the one documented tier override;
-//!   night_cyber's brand sat on the pure-cyan corner 51 at 3.4x
-//!   the nearest error until lts-9 moved it to its true 45).
+//!   by squared RGB distance (carbon's silver brand is the one
+//!   documented tier override — it rides the white corner so the
+//!   256 tier never dims below its own 16-color fallback).
 //!   Warn/hot keep the visibility precedent: the saturated corner
-//!   wins over the exact match when the hue family holds.
+//!   or the family rung wins over the exact match when the hue
+//!   family holds.
 //! - **The grey slot rides the neutral ramp (245 / bright black 90)
 //!   in every theme** — subordinate text stays subordinate whatever
-//!   the accent becomes, a uniform tier that outranks nearest.
+//!   the accent becomes, a uniform tier that outranks nearest (the
+//!   TrueColor grey may carry the theme's tint, the depth indices
+//!   stay uniform).
 //! - **16-color distinctness within a theme is absolute**: no two
-//!   slots share an SGR (forest and atomic brands take the bright
-//!   slot so the frame's identity outranks its data on legacy
-//!   terminals).
+//!   slots share an SGR (the identity slot takes the bright rung
+//!   where the theme's voice demands it — oQs's magenta brand,
+//!   codename_storm's bright magenta, laser's bright red,
+//!   aurora_borealis's bright green — so the frame's identity
+//!   outranks its data on legacy terminals).
 //!
 //! Catalog order is the cycle order:
-//! netrunner (default) -> night_cyber -> forest -> spaceflight ->
-//! carbon -> atomic -> cafe -> server -> moonlight -> hacker ->
-//! depth_sea -> curiosity -> netrunner.
+//! oQs (default) -> z_cyber_blade -> codename_storm -> laser ->
+//! carbon -> aurora_borealis -> oQs.
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
@@ -63,55 +72,39 @@ use super::color::{ColorCapability, capability};
 /// The monitor's themes, in cycle order. Index 0 is the default.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum Theme {
-    /// The default: purple brand #A855F7, the pre-theme constants.
-    Netrunner,
-    /// Neon night city: cyan brand #00E5FF, magenta-red champion.
-    NightCyber,
-    /// Deep woodland: leaf-green brand #7CB342, burnt-orange heat.
-    Forest,
-    /// Cool altitude: pale-sky brand #4FC3F7, teal-green status.
-    Spaceflight,
+    /// The default (the renamed netrunner): purple brand #A855F7,
+    /// the pre-theme constants, the estate's own brand spelling.
+    Oqs,
+    /// The sci-fi fusion (night-cybermaster-2): electric blue
+    /// #00C8FF brand x violet purple #A838FF champion — zenictra's
+    /// z-cyber-blade cyan on the blade's own hot edge.
+    ZCyberBlade,
+    /// The storm violet (zenictra's codename-storm pair): CSS
+    /// darkviolet #9400D3 brand, neon-mint status, crimson heat.
+    CodenameStorm,
+    /// The measured He-Ne line (zenictra's laser pair): rose-red
+    /// #FF0048 brand — 632.8 nm read at the gamut's edge — with
+    /// the deep crimson housing as its champion tier.
+    Laser,
     /// Near-mono industrial: silver brand #D6D6D6, minimal accents.
     Carbon,
-    /// Retro lab bench: atomic orange #FF6D00, vivid status green.
-    Atomic,
-    /// Warm coffee-house: caramel brand #C68B59, honey amber,
-    /// burnt-sienna heat (NIGHT-engrave-7).
-    Cafe,
-    /// Datacenter rack: steel-blue brand #6E9BC5, LED green,
-    /// amber warn, alarm-red heat (NIGHT-engrave-7).
-    Server,
-    /// Pale cool night: moonlit-blue brand #B8CCE8, mist green,
-    /// dusk-rose heat (NIGHT-engrave-7).
-    Moonlight,
-    /// Phosphor terminal: P1-green brand #33FF33, mint status,
-    /// alert-red heat (NIGHT-engrave-7).
-    Hacker,
-    /// Deep ocean: bioluminescent teal brand #1FBFAD, kelp green,
-    /// coral heat (NIGHT-engrave-7).
-    DepthSea,
-    /// Deep neon curiosity: electric violet brand #A020F0, neon
-    /// mint, golden amber, crimson heat (NIGHT-dinner-30).
-    Curiosity,
+    /// The real aurora, measured (zenictra's aurora-borealis pair):
+    /// the green line #92FF00 brand, its violet fringe on the
+    /// subordinate tiers.
+    AuroraBorealis,
 }
 
 /// The whole catalog, in cycle order. The cycle surface is
 /// monitor-only (ebpf) plus the catalog pins (test): a build without
 /// the monitoring feature renders the default and never cycles.
 #[cfg(any(feature = "ebpf", test))]
-pub(crate) const THEMES: [Theme; 12] = [
-    Theme::Netrunner,
-    Theme::NightCyber,
-    Theme::Forest,
-    Theme::Spaceflight,
+pub(crate) const THEMES: [Theme; 6] = [
+    Theme::Oqs,
+    Theme::ZCyberBlade,
+    Theme::CodenameStorm,
+    Theme::Laser,
     Theme::Carbon,
-    Theme::Atomic,
-    Theme::Cafe,
-    Theme::Server,
-    Theme::Moonlight,
-    Theme::Hacker,
-    Theme::DepthSea,
-    Theme::Curiosity,
+    Theme::AuroraBorealis,
 ];
 
 impl Theme {
@@ -119,39 +112,27 @@ impl Theme {
     #[cfg(any(feature = "ebpf", test))]
     const fn index(self) -> u8 {
         match self {
-            Theme::Netrunner => 0,
-            Theme::NightCyber => 1,
-            Theme::Forest => 2,
-            Theme::Spaceflight => 3,
+            Theme::Oqs => 0,
+            Theme::ZCyberBlade => 1,
+            Theme::CodenameStorm => 2,
+            Theme::Laser => 3,
             Theme::Carbon => 4,
-            Theme::Atomic => 5,
-            Theme::Cafe => 6,
-            Theme::Server => 7,
-            Theme::Moonlight => 8,
-            Theme::Hacker => 9,
-            Theme::DepthSea => 10,
-            Theme::Curiosity => 11,
+            Theme::AuroraBorealis => 5,
         }
     }
 
-    /// Catalog name (lowercase, the BRANDING.md spelling) — rendered
-    /// by the footer's status line (`theme netrunner`, NIGHT-engrave-2)
+    /// Catalog name (the BRANDING.md spelling) — rendered
+    /// by the footer's status line (`theme oQs`, NIGHT-engrave-2)
     /// so every `t` press names what the frame now wears.
     #[cfg(any(feature = "ebpf", test))]
     pub(crate) const fn name(self) -> &'static str {
         match self {
-            Theme::Netrunner => "netrunner",
-            Theme::NightCyber => "night_cyber",
-            Theme::Forest => "forest",
-            Theme::Spaceflight => "spaceflight",
+            Theme::Oqs => "oQs",
+            Theme::ZCyberBlade => "z_cyber_blade",
+            Theme::CodenameStorm => "codename_storm",
+            Theme::Laser => "laser",
             Theme::Carbon => "carbon",
-            Theme::Atomic => "atomic",
-            Theme::Cafe => "cafe",
-            Theme::Server => "server",
-            Theme::Moonlight => "moonlight",
-            Theme::Hacker => "hacker",
-            Theme::DepthSea => "depth_sea",
-            Theme::Curiosity => "curiosity",
+            Theme::AuroraBorealis => "aurora_borealis",
         }
     }
 
@@ -162,18 +143,12 @@ impl Theme {
     #[cfg(any(feature = "ebpf", test))]
     pub(crate) const fn brand_rgb(self) -> (u8, u8, u8) {
         match self {
-            Theme::Netrunner => (168, 85, 247),
-            Theme::NightCyber => (0, 229, 255),
-            Theme::Forest => (124, 179, 66),
-            Theme::Spaceflight => (79, 195, 247),
+            Theme::Oqs => (168, 85, 247),
+            Theme::ZCyberBlade => (0, 200, 255),
+            Theme::CodenameStorm => (148, 0, 211),
+            Theme::Laser => (255, 0, 72),
             Theme::Carbon => (214, 214, 214),
-            Theme::Atomic => (255, 109, 0),
-            Theme::Cafe => (198, 139, 89),
-            Theme::Server => (110, 155, 197),
-            Theme::Moonlight => (184, 204, 232),
-            Theme::Hacker => (51, 255, 51),
-            Theme::DepthSea => (31, 191, 173),
-            Theme::Curiosity => (160, 32, 240),
+            Theme::AuroraBorealis => (146, 255, 0),
         }
     }
 }
@@ -238,88 +213,67 @@ macro_rules! slot {
 
 const fn table(theme: Theme, slot: Slot) -> SlotEncodings {
     match (theme, slot) {
-        (Theme::Netrunner, Slot::Brand) => slot!(168, 85, 247, 135, 35),
-        (Theme::Netrunner, Slot::Ok) => slot!(80, 250, 123, 84, 32),
-        (Theme::Netrunner, Slot::Warn) => slot!(255, 235, 60, 220, 33),
+        (Theme::Oqs, Slot::Brand) => slot!(168, 85, 247, 135, 35),
+        (Theme::Oqs, Slot::Ok) => slot!(80, 250, 123, 84, 32),
+        (Theme::Oqs, Slot::Warn) => slot!(255, 235, 60, 220, 33),
         #[cfg(any(feature = "ebpf", test))]
-        (Theme::Netrunner, Slot::Hot) => slot!(255, 59, 48, 196, 91),
-        (Theme::Netrunner, Slot::Grey) => slot!(139, 139, 139, 245, 90),
-        (Theme::NightCyber, Slot::Brand) => slot!(0, 229, 255, 45, 36),
-        (Theme::NightCyber, Slot::Ok) => slot!(0, 255, 159, 49, 32),
-        (Theme::NightCyber, Slot::Warn) => slot!(255, 200, 87, 221, 33),
+        (Theme::Oqs, Slot::Hot) => slot!(255, 59, 48, 196, 91),
+        (Theme::Oqs, Slot::Grey) => slot!(139, 139, 139, 245, 90),
+        // night-cybermaster-2 additions — brand/ok on their NEAREST
+        // cube cell (computed under the lts-9 squared-RGB metric,
+        // re-verified before landing); warn/hot on the documented
+        // visibility precedents (the khaki rung 221 where the amber
+        // does not earn the pure gold corner, the crimson family
+        // corner where it does); grey rides the uniform neutral
+        // ramp, its TrueColor cell free to carry the theme's tint.
+        // z_cyber_blade: the fusion — electric blue brand, violet
+        // purple champion (the two named colors on the two loudest
+        // tiers), the blue-steel grey the cyber city always wore.
+        (Theme::ZCyberBlade, Slot::Brand) => slot!(0, 200, 255, 45, 36),
+        (Theme::ZCyberBlade, Slot::Ok) => slot!(0, 255, 170, 49, 32),
+        (Theme::ZCyberBlade, Slot::Warn) => slot!(255, 200, 80, 221, 33),
         #[cfg(any(feature = "ebpf", test))]
-        (Theme::NightCyber, Slot::Hot) => slot!(255, 46, 99, 197, 91),
-        (Theme::NightCyber, Slot::Grey) => slot!(107, 122, 143, 245, 90),
-        (Theme::Forest, Slot::Brand) => slot!(124, 179, 66, 107, 92),
-        (Theme::Forest, Slot::Ok) => slot!(105, 240, 174, 85, 32),
-        (Theme::Forest, Slot::Warn) => slot!(253, 216, 53, 220, 33),
+        (Theme::ZCyberBlade, Slot::Hot) => slot!(168, 56, 255, 135, 35),
+        (Theme::ZCyberBlade, Slot::Grey) => slot!(107, 122, 143, 245, 90),
+        // codename_storm (zenictra's pair): darkviolet brand on its
+        // nearest cell 92, the neon-mint ok on 84, the curiosity
+        // lineage's khaki warn and true-crimson hot, the violet
+        // tint on the grey.
+        (Theme::CodenameStorm, Slot::Brand) => slot!(148, 0, 211, 92, 95),
+        (Theme::CodenameStorm, Slot::Ok) => slot!(72, 240, 140, 84, 32),
+        (Theme::CodenameStorm, Slot::Warn) => slot!(255, 196, 66, 221, 33),
         #[cfg(any(feature = "ebpf", test))]
-        (Theme::Forest, Slot::Hot) => slot!(216, 67, 21, 166, 91),
-        (Theme::Forest, Slot::Grey) => slot!(125, 139, 110, 245, 90),
-        (Theme::Spaceflight, Slot::Brand) => slot!(79, 195, 247, 81, 36),
-        (Theme::Spaceflight, Slot::Ok) => slot!(100, 255, 218, 86, 32),
-        (Theme::Spaceflight, Slot::Warn) => slot!(255, 215, 64, 220, 33),
+        (Theme::CodenameStorm, Slot::Hot) => slot!(255, 42, 85, 197, 91),
+        (Theme::CodenameStorm, Slot::Grey) => slot!(148, 132, 168, 245, 90),
+        // laser (zenictra's pair, the He-Ne line measured): the
+        // rose-red beam on its nearest cell 197 with the BRIGHT red
+        // 16-color identity rung; the champion tier the beam's own
+        // housing — deep crimson, the dark rung 31 at 16 colors so
+        // identity outranks danger exactly as the beam reads.
+        (Theme::Laser, Slot::Brand) => slot!(255, 0, 72, 197, 91),
+        (Theme::Laser, Slot::Ok) => slot!(0, 230, 118, 42, 32),
+        (Theme::Laser, Slot::Warn) => slot!(255, 234, 0, 220, 33),
         #[cfg(any(feature = "ebpf", test))]
-        (Theme::Spaceflight, Slot::Hot) => slot!(255, 82, 82, 203, 91),
-        (Theme::Spaceflight, Slot::Grey) => slot!(144, 164, 174, 245, 90),
+        (Theme::Laser, Slot::Hot) => slot!(220, 20, 60, 161, 31),
+        (Theme::Laser, Slot::Grey) => slot!(139, 139, 139, 245, 90),
         (Theme::Carbon, Slot::Brand) => slot!(214, 214, 214, 231, 37),
         (Theme::Carbon, Slot::Ok) => slot!(170, 255, 178, 157, 32),
         (Theme::Carbon, Slot::Warn) => slot!(245, 197, 24, 220, 33),
         #[cfg(any(feature = "ebpf", test))]
         (Theme::Carbon, Slot::Hot) => slot!(255, 77, 77, 203, 91),
         (Theme::Carbon, Slot::Grey) => slot!(158, 158, 158, 245, 90),
-        (Theme::Atomic, Slot::Brand) => slot!(255, 109, 0, 202, 93),
-        (Theme::Atomic, Slot::Ok) => slot!(0, 230, 118, 42, 32),
-        (Theme::Atomic, Slot::Warn) => slot!(255, 234, 0, 220, 33),
+        // aurora_borealis (zenictra's pair, the real sky measured):
+        // the green line on its nearest cell 118 with the BRIGHT
+        // green identity rung; the ok an emerald distinct from the
+        // brand's chartreuse; the warn the pale-gold band; the hot
+        // the nitrogen fringe's pink; the grey carries the violet
+        // fringe the pair ends at.
+        (Theme::AuroraBorealis, Slot::Brand) => slot!(146, 255, 0, 118, 92),
+        (Theme::AuroraBorealis, Slot::Ok) => slot!(0, 230, 118, 42, 32),
+        (Theme::AuroraBorealis, Slot::Warn) => slot!(255, 214, 90, 221, 33),
         #[cfg(any(feature = "ebpf", test))]
-        (Theme::Atomic, Slot::Hot) => slot!(255, 23, 68, 197, 91),
-        (Theme::Atomic, Slot::Grey) => slot!(176, 190, 197, 245, 90),
-        // NIGHT-engrave-7 additions — brand/ok on their NEAREST cube
-        // match; warn/hot on the documented visibility precedents
-        // (corner where the hue family holds, hue-truth rung where
-        // earned); grey rides the uniform neutral ramp.
-        (Theme::Cafe, Slot::Brand) => slot!(198, 139, 89, 173, 93),
-        (Theme::Cafe, Slot::Ok) => slot!(168, 198, 134, 150, 32),
-        (Theme::Cafe, Slot::Warn) => slot!(232, 181, 77, 221, 33),
-        #[cfg(any(feature = "ebpf", test))]
-        (Theme::Cafe, Slot::Hot) => slot!(192, 57, 43, 196, 31),
-        (Theme::Cafe, Slot::Grey) => slot!(181, 168, 156, 245, 90),
-        (Theme::Server, Slot::Brand) => slot!(110, 155, 197, 68, 94),
-        (Theme::Server, Slot::Ok) => slot!(51, 209, 122, 78, 92),
-        (Theme::Server, Slot::Warn) => slot!(242, 163, 60, 215, 33),
-        #[cfg(any(feature = "ebpf", test))]
-        (Theme::Server, Slot::Hot) => slot!(229, 72, 77, 167, 91),
-        (Theme::Server, Slot::Grey) => slot!(154, 165, 177, 245, 90),
-        (Theme::Moonlight, Slot::Brand) => slot!(184, 204, 232, 152, 94),
-        (Theme::Moonlight, Slot::Ok) => slot!(159, 216, 181, 151, 32),
-        (Theme::Moonlight, Slot::Warn) => slot!(232, 212, 139, 186, 33),
-        #[cfg(any(feature = "ebpf", test))]
-        (Theme::Moonlight, Slot::Hot) => slot!(217, 138, 138, 174, 31),
-        (Theme::Moonlight, Slot::Grey) => slot!(166, 176, 194, 245, 90),
-        (Theme::Hacker, Slot::Brand) => slot!(51, 255, 51, 83, 92),
-        (Theme::Hacker, Slot::Ok) => slot!(0, 229, 168, 43, 36),
-        (Theme::Hacker, Slot::Warn) => slot!(255, 225, 77, 220, 33),
-        #[cfg(any(feature = "ebpf", test))]
-        (Theme::Hacker, Slot::Hot) => slot!(255, 71, 87, 197, 91),
-        (Theme::Hacker, Slot::Grey) => slot!(143, 168, 143, 245, 90),
-        (Theme::DepthSea, Slot::Brand) => slot!(31, 191, 173, 37, 36),
-        (Theme::DepthSea, Slot::Ok) => slot!(95, 215, 138, 78, 32),
-        (Theme::DepthSea, Slot::Warn) => slot!(232, 197, 106, 185, 33),
-        #[cfg(any(feature = "ebpf", test))]
-        (Theme::DepthSea, Slot::Hot) => slot!(255, 107, 107, 203, 31),
-        (Theme::DepthSea, Slot::Grey) => slot!(126, 154, 166, 245, 90),
-        // NIGHT-dinner-30 addition — brand/ok on their NEAREST cube
-        // match (129/85, the computed contract); warn on the khaki
-        // rung 221 (the night_cyber/cafe precedent — the amber's
-        // b=66 does not earn the pure gold corner); hot on its true
-        // crimson corner 197 (nearest AND the visibility family);
-        // grey rides the uniform neutral ramp with a violet tint.
-        (Theme::Curiosity, Slot::Brand) => slot!(160, 32, 240, 129, 95),
-        (Theme::Curiosity, Slot::Ok) => slot!(61, 255, 160, 85, 32),
-        (Theme::Curiosity, Slot::Warn) => slot!(255, 196, 66, 221, 33),
-        #[cfg(any(feature = "ebpf", test))]
-        (Theme::Curiosity, Slot::Hot) => slot!(255, 42, 85, 197, 91),
-        (Theme::Curiosity, Slot::Grey) => slot!(148, 132, 168, 245, 90),
+        (Theme::AuroraBorealis, Slot::Hot) => slot!(255, 82, 150, 204, 91),
+        (Theme::AuroraBorealis, Slot::Grey) => slot!(148, 132, 168, 245, 90),
     }
 }
 
@@ -331,18 +285,12 @@ static ACTIVE: AtomicU8 = AtomicU8::new(0);
 /// The active theme.
 pub(crate) fn active() -> Theme {
     match ACTIVE.load(Ordering::Relaxed) {
-        1 => Theme::NightCyber,
-        2 => Theme::Forest,
-        3 => Theme::Spaceflight,
+        1 => Theme::ZCyberBlade,
+        2 => Theme::CodenameStorm,
+        3 => Theme::Laser,
         4 => Theme::Carbon,
-        5 => Theme::Atomic,
-        6 => Theme::Cafe,
-        7 => Theme::Server,
-        8 => Theme::Moonlight,
-        9 => Theme::Hacker,
-        10 => Theme::DepthSea,
-        11 => Theme::Curiosity,
-        _ => Theme::Netrunner,
+        5 => Theme::AuroraBorealis,
+        _ => Theme::Oqs,
     }
 }
 

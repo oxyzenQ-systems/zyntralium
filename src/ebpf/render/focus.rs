@@ -30,7 +30,7 @@ use crate::ebpf::identity::IdentityMap;
 use crate::ebpf::limiter::format_bytes_into;
 use crate::ebpf::limiter::format_count_into;
 use crate::ebpf::loader::CounterSummary;
-use crate::output::{grey_open, reset, signature_footer};
+use crate::output::{grey_open, reset, signature_footer_into};
 
 /// The window's active cgroup ids — the movers, and only the
 /// movers (a zero-delta id is absent by construction). Built
@@ -296,7 +296,7 @@ pub fn render_eagle_focus(
         // wrap were the two heap events this line paid per frame).
         let mut line = pooled_line();
         line.push_str("  ");
-        line.push_str(signature_footer());
+        signature_footer_into(&mut line);
         lines.push(line);
         // The uptime row composes in place (stage 5b): the grey wrap
         // is the open/reset pair around the SAME bytes the format!
@@ -547,7 +547,7 @@ mod tests {
         assert!(lines.iter().any(|l| l.contains("no traffic for cg:73386")));
         assert_eq!(
             lines[19],
-            " │  1s realtime - theme netrunner - q quit - t theme - ↑↓ scroll - ←→ section │"
+            " │  1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section       │"
                 .to_string(),
             "status line above the focus copyright (NIGHT-engrave-2, \
              engrave-8 inset): {}",

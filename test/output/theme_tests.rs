@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Theme catalog pins (NIGHT-boost-18 / improve-27): the netrunner
+//! Theme catalog pins (NIGHT-boost-18 / improve-27): the oQs
 //! regression row (the default's encodings are byte-identical to the
-//! pre-theme constants — the CLI's output cannot change), the cycle
+//! pre-theme constants — the CLI's output cannot change; the default
+//! was netrunner until night-cybermaster-2 renamed it), the cycle
 //! wraparound in both directions (the cosmostrix modulo contract),
 //! and the integrity walk over every theme x slot x capability.
 //! The catalog's public face (names + brand RGBs) is pinned against
@@ -15,13 +16,13 @@
 use super::{Slot, THEMES, Theme, active, cycle_from, escape_for, set};
 use crate::output::color::ColorCapability;
 
-/// The netrunner regression row: every cell of the default table is
+/// The oQs regression row: every cell of the default table is
 /// byte-identical to the constants the pre-theme color layer carried
 /// — the pinned strings from src/output/color.rs's own tests. The
 /// theme engine must be invisible until the monitor cycles it.
 #[test]
-fn netrunner_default_is_byte_identical_to_the_pre_theme_constants() {
-    let t = Theme::Netrunner;
+fn oqs_default_is_byte_identical_to_the_pre_theme_constants() {
+    let t = Theme::Oqs;
     // Brand: purple #A855F7, 256-index 135, 16-color magenta 35.
     assert_eq!(
         escape_for(t, Slot::Brand, false, ColorCapability::TrueColor),
@@ -105,47 +106,34 @@ fn netrunner_default_is_byte_identical_to_the_pre_theme_constants() {
 /// The cycle contract (cosmostrix modulo pattern): `t` steps
 /// forward with wraparound; the pure math keeps both directions
 /// (NIGHT-engrave-2 retired the `T` key, not the wraparound).
-/// NIGHT-engrave-7 grew the lap to eleven — the five new palettes
-/// (cafe, server, moonlight, hacker, depth_sea); NIGHT-dinner-30
-/// grew it to twelve — curiosity closes the ring.
+/// night-cybermaster-2 re-cut the ring to the owner's whitelist six.
 #[test]
 fn cycle_wraps_in_both_directions() {
     // Forward walk over the whole catalog, wrapping to the default.
-    assert_eq!(cycle_from(Theme::Netrunner, 1), Theme::NightCyber);
-    assert_eq!(cycle_from(Theme::NightCyber, 1), Theme::Forest);
-    assert_eq!(cycle_from(Theme::Forest, 1), Theme::Spaceflight);
-    assert_eq!(cycle_from(Theme::Spaceflight, 1), Theme::Carbon);
-    assert_eq!(cycle_from(Theme::Carbon, 1), Theme::Atomic);
-    assert_eq!(cycle_from(Theme::Atomic, 1), Theme::Cafe);
-    assert_eq!(cycle_from(Theme::Cafe, 1), Theme::Server);
-    assert_eq!(cycle_from(Theme::Server, 1), Theme::Moonlight);
-    assert_eq!(cycle_from(Theme::Moonlight, 1), Theme::Hacker);
-    assert_eq!(cycle_from(Theme::Hacker, 1), Theme::DepthSea);
-    assert_eq!(cycle_from(Theme::DepthSea, 1), Theme::Curiosity);
+    assert_eq!(cycle_from(Theme::Oqs, 1), Theme::ZCyberBlade);
+    assert_eq!(cycle_from(Theme::ZCyberBlade, 1), Theme::CodenameStorm);
+    assert_eq!(cycle_from(Theme::CodenameStorm, 1), Theme::Laser);
+    assert_eq!(cycle_from(Theme::Laser, 1), Theme::Carbon);
+    assert_eq!(cycle_from(Theme::Carbon, 1), Theme::AuroraBorealis);
     assert_eq!(
-        cycle_from(Theme::Curiosity, 1),
-        Theme::Netrunner,
+        cycle_from(Theme::AuroraBorealis, 1),
+        Theme::Oqs,
         "forward wraps"
     );
     // Reverse walk: pinned math, unbound key (engrave-2).
     assert_eq!(
-        cycle_from(Theme::Netrunner, -1),
-        Theme::Curiosity,
+        cycle_from(Theme::Oqs, -1),
+        Theme::AuroraBorealis,
         "reverse wraps"
     );
-    assert_eq!(cycle_from(Theme::NightCyber, -1), Theme::Netrunner);
-    assert_eq!(cycle_from(Theme::Atomic, -1), Theme::Carbon);
-    assert_eq!(cycle_from(Theme::Cafe, -1), Theme::Atomic);
-    assert_eq!(cycle_from(Theme::DepthSea, -1), Theme::Hacker);
-    assert_eq!(cycle_from(Theme::Curiosity, -1), Theme::DepthSea);
+    assert_eq!(cycle_from(Theme::ZCyberBlade, -1), Theme::Oqs);
+    assert_eq!(cycle_from(Theme::Laser, -1), Theme::CodenameStorm);
+    assert_eq!(cycle_from(Theme::Carbon, -1), Theme::Laser);
+    assert_eq!(cycle_from(Theme::AuroraBorealis, -1), Theme::Carbon);
     // Multi-step and the modulo math hold for larger jumps.
-    assert_eq!(
-        cycle_from(Theme::Netrunner, 12),
-        Theme::Netrunner,
-        "full lap"
-    );
-    assert_eq!(cycle_from(Theme::Netrunner, 13), Theme::NightCyber);
-    assert_eq!(cycle_from(Theme::Netrunner, -13), Theme::Curiosity);
+    assert_eq!(cycle_from(Theme::Oqs, 6), Theme::Oqs, "full lap");
+    assert_eq!(cycle_from(Theme::Oqs, 7), Theme::ZCyberBlade);
+    assert_eq!(cycle_from(Theme::Oqs, -7), Theme::AuroraBorealis);
 }
 
 /// Integrity walk: every theme x slot x capability produces a valid
@@ -175,14 +163,9 @@ fn catalog_integrity_walk() {
         // Distinctness: every NON-default theme's brand escape
         // differs from the default's (a cycle that changes nothing is
         // a broken cycle); the default equals itself, trivially.
-        let default_brand = escape_for(
-            Theme::Netrunner,
-            Slot::Brand,
-            false,
-            ColorCapability::TrueColor,
-        );
+        let default_brand = escape_for(Theme::Oqs, Slot::Brand, false, ColorCapability::TrueColor);
         let theme_brand = escape_for(theme, Slot::Brand, false, ColorCapability::TrueColor);
-        if theme == Theme::Netrunner {
+        if theme == Theme::Oqs {
             assert_eq!(theme_brand, default_brand, "the default is itself");
         } else {
             assert_ne!(
@@ -194,7 +177,7 @@ fn catalog_integrity_walk() {
 }
 
 /// The global state: set/cycle/active round-trip, and the default is
-/// netrunner before anything writes it. Restores the default on the
+/// oQs before anything writes it. Restores the default on the
 /// way out — the color-layer shape tests run in parallel and read
 /// through this global (their assertions are shape-based, so any
 /// theme passes them, but hygiene is cheap).
@@ -203,29 +186,29 @@ fn global_state_round_trips_and_restores() {
     struct Restore;
     impl Drop for Restore {
         fn drop(&mut self) {
-            set(Theme::Netrunner);
+            set(Theme::Oqs);
         }
     }
     let _guard = Restore;
-    assert_eq!(active(), Theme::Netrunner, "the process default");
-    set(Theme::Atomic);
-    assert_eq!(active(), Theme::Atomic);
+    assert_eq!(active(), Theme::Oqs, "the process default");
+    set(Theme::Laser);
+    assert_eq!(active(), Theme::Laser);
     assert_eq!(
         super::cycle(1),
-        Theme::Cafe,
-        "cycle returns what it became (engrave-7: atomic's neighbor is cafe)"
+        Theme::Carbon,
+        "cycle returns what it became (laser's neighbor is carbon)"
     );
-    assert_eq!(active(), Theme::Cafe);
-    assert_eq!(super::cycle(-1), Theme::Atomic);
-    assert_eq!(active(), Theme::Atomic);
-    // The catalog's wraparound (dinner-30's twelve-wide ring: the
+    assert_eq!(active(), Theme::Carbon);
+    assert_eq!(super::cycle(-1), Theme::Laser);
+    assert_eq!(active(), Theme::Laser);
+    // The catalog's wraparound (cybermaster-2's six-wide ring: the
     // last theme steps forward into the default, and the default
     // steps back into the last).
-    set(Theme::Curiosity);
-    assert_eq!(super::cycle(1), Theme::Netrunner, "forward wraps");
-    assert_eq!(active(), Theme::Netrunner);
-    assert_eq!(super::cycle(-1), Theme::Curiosity, "reverse wraps");
-    assert_eq!(active(), Theme::Curiosity);
+    set(Theme::AuroraBorealis);
+    assert_eq!(super::cycle(1), Theme::Oqs, "forward wraps");
+    assert_eq!(active(), Theme::Oqs);
+    assert_eq!(super::cycle(-1), Theme::AuroraBorealis, "reverse wraps");
+    assert_eq!(active(), Theme::AuroraBorealis);
 }
 
 /// The catalog's public face, pinned against BRANDING.md 2.2: every
@@ -238,24 +221,18 @@ fn global_state_round_trips_and_restores() {
 /// reddened CI for six commits (`-D dead-code` on the default
 /// featureless test build after engrave-2 retired the title-suffix
 /// pin; a test-only gap, the shipped binary was never wrong).
-/// NIGHT-engrave-7: the catalog grew to eleven (the owner's frontier
-/// five: cafe, server, moonlight, hacker, depth_sea); NIGHT-dinner-30
-/// grew it to twelve (curiosity, the deep neon masterclass purple).
+/// night-cybermaster-2: the catalog re-cut to the owner's whitelist
+/// six (the default renamed netrunner -> oQs, the retired eleven
+/// living on in git history, never in this table).
 #[test]
 fn catalog_names_and_brand_rgbs_match_the_branding_docs() {
-    let pinned: [(Theme, &str, (u8, u8, u8)); 12] = [
-        (Theme::Netrunner, "netrunner", (168, 85, 247)),
-        (Theme::NightCyber, "night_cyber", (0, 229, 255)),
-        (Theme::Forest, "forest", (124, 179, 66)),
-        (Theme::Spaceflight, "spaceflight", (79, 195, 247)),
+    let pinned: [(Theme, &str, (u8, u8, u8)); 6] = [
+        (Theme::Oqs, "oQs", (168, 85, 247)),
+        (Theme::ZCyberBlade, "z_cyber_blade", (0, 200, 255)),
+        (Theme::CodenameStorm, "codename_storm", (148, 0, 211)),
+        (Theme::Laser, "laser", (255, 0, 72)),
         (Theme::Carbon, "carbon", (214, 214, 214)),
-        (Theme::Atomic, "atomic", (255, 109, 0)),
-        (Theme::Cafe, "cafe", (198, 139, 89)),
-        (Theme::Server, "server", (110, 155, 197)),
-        (Theme::Moonlight, "moonlight", (184, 204, 232)),
-        (Theme::Hacker, "hacker", (51, 255, 51)),
-        (Theme::DepthSea, "depth_sea", (31, 191, 173)),
-        (Theme::Curiosity, "curiosity", (160, 32, 240)),
+        (Theme::AuroraBorealis, "aurora_borealis", (146, 255, 0)),
     ];
     assert_eq!(
         THEMES.len(),
@@ -282,153 +259,70 @@ fn catalog_names_and_brand_rgbs_match_the_branding_docs() {
             format!("\x1b[38;2;{r};{g};{b}m"),
             "{theme:?} truecolor brand escape derives from brand_rgb()"
         );
-        // The engraved lowercase contract: the status line renders
-        // `theme {name}` in the all-lowercase frame.
+        // The engraved spelling contract: the status line renders
+        // `theme {name}` — every name lowercase except the default's
+        // exact oQs brand spelling (BRANDING.md 3.3's law).
         assert!(
-            name.chars().all(|c| c.is_ascii_lowercase() || c == '_'),
-            "{theme:?} name is lowercase"
+            name == "oQs" || name.chars().all(|c| c.is_ascii_lowercase() || c == '_'),
+            "{theme:?} name is the BRANDING spelling"
         );
     }
 }
 
-/// The NIGHT-boost-23 masterclass audit pins (the five non-default
-/// themes): the corrected 256-depth indices — nearest-cube for the
-/// brand/ok slots (hue reads true), the documented visibility corners
-/// where hue holds — and the absolute 16-color distinctness contract
-/// (no two slots of one theme share an SGR; the brand takes the
-/// bright slot on the two themes whose brand collided with data).
+/// The night-cybermaster-2 catalog pins (the owner's whitelist
+/// six): the new seats' 256-depth indices — nearest-cube for the
+/// brand/ok slots (hue reads true, computed under the lts-9
+/// squared-RGB metric and re-verified before landing), the
+/// documented visibility corners where hue holds — and the 16-color
+/// picks that keep every theme's slots pairwise distinct.
 #[test]
-fn boost23_audit_fixes_the_fallback_table() {
-    let idx256 = |t: Theme, s: Slot| escape_for(t, s, false, ColorCapability::Color256);
-    let sgr16 = |t: Theme, s: Slot| escape_for(t, s, false, ColorCapability::Color16);
-
-    // Nearest-cube corrections (brand/ok slots — hue must read true):
-    // forest's leaf-green brand 71 (olive) -> 107; carbon's silver
-    // brand 250 (the 188 grey rung, BELOW its own 16-color fallback)
-    // -> 231; carbon's pale-mint ok 48 (saturated spring green, 28x
-    // the nearest error) -> 157; night_cyber's mint ok 48 -> 49;
-    // atomic's vivid-green ok 46 -> 42.
-    assert_eq!(idx256(Theme::Forest, Slot::Brand), "\x1b[38;5;107m");
-    assert_eq!(idx256(Theme::Carbon, Slot::Brand), "\x1b[38;5;231m");
-    assert_eq!(idx256(Theme::Carbon, Slot::Ok), "\x1b[38;5;157m");
-    assert_eq!(idx256(Theme::NightCyber, Slot::Ok), "\x1b[38;5;49m");
-    assert_eq!(idx256(Theme::Atomic, Slot::Ok), "\x1b[38;5;42m");
-
-    // Per-theme hue-truth corrections for warn/hot: night_cyber's
-    // soft-amber warn lands on the khaki rung 221 (not the pure gold
-    // 220 its b=87 does not earn); atomic's near-pure yellow warn
-    // joins the 220 family (226 retired); forest's burnt-orange hot
-    // renders its true 166 (202 was a brighter orange than the
-    // palette's own crown); carbon's soft red hot takes 203; atomic's
-    // pink-leaning hot takes 197.
-    assert_eq!(idx256(Theme::NightCyber, Slot::Warn), "\x1b[38;5;221m");
-    assert_eq!(idx256(Theme::Atomic, Slot::Warn), "\x1b[38;5;220m");
-    assert_eq!(idx256(Theme::Forest, Slot::Hot), "\x1b[38;5;166m");
-    assert_eq!(idx256(Theme::Carbon, Slot::Hot), "\x1b[38;5;203m");
-    assert_eq!(idx256(Theme::Atomic, Slot::Hot), "\x1b[38;5;197m");
-
-    // The 16-color collision fixes: forest brand shares no SGR with
-    // its ok (brand takes BRIGHT green 92, ok keeps green 32);
-    // atomic brand takes BRIGHT yellow 93, clear of warn's 33.
-    assert_eq!(sgr16(Theme::Forest, Slot::Brand), "\x1b[92m");
-    assert_eq!(sgr16(Theme::Forest, Slot::Ok), "\x1b[32m");
-    assert_eq!(sgr16(Theme::Atomic, Slot::Brand), "\x1b[93m");
-    assert_eq!(sgr16(Theme::Atomic, Slot::Warn), "\x1b[33m");
-}
-
-/// The audit's standing contract, walked live over the whole catalog:
-/// within every theme, the five slots' 16-color SGRs are pairwise
-/// DISTINCT (a legacy terminal must never merge the frame's identity,
-/// data tiers, warning, crown, and subordinates into one color), and
-/// every theme's grey slot rides the uniform ramp 245 / bright black
-/// 90 (subordination outranks nearest-match).
-#[test]
-fn sixteen_color_slots_stay_distinct_per_theme() {
-    for theme in THEMES {
-        let slots = [Slot::Brand, Slot::Ok, Slot::Warn, Slot::Hot, Slot::Grey];
-        let mut seen: Vec<&str> = Vec::new();
-        for slot in slots {
-            let esc = escape_for(theme, slot, false, ColorCapability::Color16);
-            assert!(
-                !seen.contains(&esc),
-                "{theme:?} slot {slot:?} repeats 16-color SGR {esc:?} — legacy terminals would merge slots"
-            );
-            seen.push(esc);
-        }
-        // The uniform grey tier (the documented contract).
-        assert_eq!(
-            escape_for(theme, Slot::Grey, false, ColorCapability::Color256),
-            "\x1b[38;5;245m",
-            "{theme:?} grey rides the neutral ramp"
-        );
-        assert_eq!(
-            escape_for(theme, Slot::Grey, false, ColorCapability::Color16),
-            "\x1b[90m",
-            "{theme:?} grey rides bright black at 16 depth"
-        );
-    }
-}
-
-/// The NIGHT-engrave-7 frontier five (cafe, server, moonlight,
-/// hacker, depth_sea): the same boost-23 fallback contract, pinned
-/// per theme — brand/ok on their computed NEAREST cube indices (the
-/// quantization was computed, not eyeballed), warn/hot on the
-/// documented visibility precedents (the saturated corner where the
-/// hue family holds, per-theme hue-truth rungs where the palette
-/// earns them), and the 16-color picks that keep every theme's five
-/// slots pairwise distinct.
-#[test]
-fn engrave7_frontier_five_follow_the_fallback_contract() {
+fn cybermaster2_whitelist_follows_the_fallback_contract() {
     let idx256 = |t: Theme, s: Slot| escape_for(t, s, false, ColorCapability::Color256);
     let sgr16 = |t: Theme, s: Slot| escape_for(t, s, false, ColorCapability::Color16);
 
     // Nearest-cube brand/ok (hue must read true):
-    // cafe: caramel brand 173 (215,135,95), pistachio ok 150.
-    assert_eq!(idx256(Theme::Cafe, Slot::Brand), "\x1b[38;5;173m");
-    assert_eq!(idx256(Theme::Cafe, Slot::Ok), "\x1b[38;5;150m");
-    // server: rack steel brand 68 (95,135,215), LED green ok 78.
-    assert_eq!(idx256(Theme::Server, Slot::Brand), "\x1b[38;5;68m");
-    assert_eq!(idx256(Theme::Server, Slot::Ok), "\x1b[38;5;78m");
-    // moonlight: moonlit blue brand 152 (175,215,215), mist ok 151.
-    assert_eq!(idx256(Theme::Moonlight, Slot::Brand), "\x1b[38;5;152m");
-    assert_eq!(idx256(Theme::Moonlight, Slot::Ok), "\x1b[38;5;151m");
-    // hacker: phosphor brand 83 (95,255,95), mint ok 43 (0,215,175).
-    assert_eq!(idx256(Theme::Hacker, Slot::Brand), "\x1b[38;5;83m");
-    assert_eq!(idx256(Theme::Hacker, Slot::Ok), "\x1b[38;5;43m");
-    // depth_sea: bioluminescent teal brand 37 (0,175,175), kelp ok 78.
-    assert_eq!(idx256(Theme::DepthSea, Slot::Brand), "\x1b[38;5;37m");
-    assert_eq!(idx256(Theme::DepthSea, Slot::Ok), "\x1b[38;5;78m");
+    // z_cyber_blade: electric blue brand 45 (0,215,255), mint ok 49.
+    assert_eq!(idx256(Theme::ZCyberBlade, Slot::Brand), "\x1b[38;5;45m");
+    assert_eq!(idx256(Theme::ZCyberBlade, Slot::Ok), "\x1b[38;5;49m");
+    // codename_storm: darkviolet brand 92 (135,0,215), mint ok 84.
+    assert_eq!(idx256(Theme::CodenameStorm, Slot::Brand), "\x1b[38;5;92m");
+    assert_eq!(idx256(Theme::CodenameStorm, Slot::Ok), "\x1b[38;5;84m");
+    // laser: the He-Ne beam brand 197 (255,0,95), vivid-green ok 42.
+    assert_eq!(idx256(Theme::Laser, Slot::Brand), "\x1b[38;5;197m");
+    assert_eq!(idx256(Theme::Laser, Slot::Ok), "\x1b[38;5;42m");
+    // aurora_borealis: the green line brand 118 (135,255,0),
+    // emerald ok 42 — distinct from the brand's chartreuse.
+    assert_eq!(idx256(Theme::AuroraBorealis, Slot::Brand), "\x1b[38;5;118m");
+    assert_eq!(idx256(Theme::AuroraBorealis, Slot::Ok), "\x1b[38;5;42m");
 
     // Warn/hot: the corner where the family holds, the rung where
-    // the palette earns it. cafe's honey amber joins the khaki 221
-    // (night_cyber's precedent); its burnt-sienna crown keeps the
-    // pure red corner 196 (the hue family holds — 6 degrees).
-    // server's amber LED takes its true 215 (255,175,95), the alarm
-    // red its nearest 167 (215,95,95) — carbon's soft-red lineage one
-    // rung darker. moonlight's pale gold and dusk rose ride their
-    // nearest rungs 186/174 (a pale palette must not scream).
-    // hacker's terminal yellow takes the saturated corner 220, its
-    // pink-leaning alert red the 197 atomic precedent. depth_sea's
-    // sand gold takes 185, its coral 203 (carbon's precedent).
-    assert_eq!(idx256(Theme::Cafe, Slot::Warn), "\x1b[38;5;221m");
-    assert_eq!(idx256(Theme::Cafe, Slot::Hot), "\x1b[38;5;196m");
-    assert_eq!(idx256(Theme::Server, Slot::Warn), "\x1b[38;5;215m");
-    assert_eq!(idx256(Theme::Server, Slot::Hot), "\x1b[38;5;167m");
-    assert_eq!(idx256(Theme::Moonlight, Slot::Warn), "\x1b[38;5;186m");
-    assert_eq!(idx256(Theme::Moonlight, Slot::Hot), "\x1b[38;5;174m");
-    assert_eq!(idx256(Theme::Hacker, Slot::Warn), "\x1b[38;5;220m");
-    assert_eq!(idx256(Theme::Hacker, Slot::Hot), "\x1b[38;5;197m");
-    assert_eq!(idx256(Theme::DepthSea, Slot::Warn), "\x1b[38;5;185m");
-    assert_eq!(idx256(Theme::DepthSea, Slot::Hot), "\x1b[38;5;203m");
+    // the palette earns it. z_cyber_blade's soft amber joins the
+    // khaki rung 221 (the retired night_cyber precedent) and its
+    // violet champion rides its true 135; codename_storm keeps the
+    // curiosity lineage's khaki 221 and crimson corner 197; laser's
+    // near-pure yellow warn takes the gold corner 220, its deep
+    // crimson housing the 161 rung; aurora's pale gold takes 221,
+    // its nitrogen-pink fringe the 204 corner.
+    assert_eq!(idx256(Theme::ZCyberBlade, Slot::Warn), "\x1b[38;5;221m");
+    assert_eq!(idx256(Theme::ZCyberBlade, Slot::Hot), "\x1b[38;5;135m");
+    assert_eq!(idx256(Theme::CodenameStorm, Slot::Warn), "\x1b[38;5;221m");
+    assert_eq!(idx256(Theme::CodenameStorm, Slot::Hot), "\x1b[38;5;197m");
+    assert_eq!(idx256(Theme::Laser, Slot::Warn), "\x1b[38;5;220m");
+    assert_eq!(idx256(Theme::Laser, Slot::Hot), "\x1b[38;5;161m");
+    assert_eq!(idx256(Theme::AuroraBorealis, Slot::Warn), "\x1b[38;5;221m");
+    assert_eq!(idx256(Theme::AuroraBorealis, Slot::Hot), "\x1b[38;5;204m");
 
-    // 16-color picks: the brand takes a bright slot where the
-    // identity must outrank data (cafe 93, server 94, moonlight 94,
-    // hacker 92); depth_sea's cyan brand needs no bright escape
-    // (its ok is green, no collision). All five stay pairwise
-    // distinct per the standing walk below.
-    assert_eq!(sgr16(Theme::Cafe, Slot::Brand), "\x1b[93m");
-    assert_eq!(sgr16(Theme::Server, Slot::Brand), "\x1b[94m");
-    assert_eq!(sgr16(Theme::Moonlight, Slot::Brand), "\x1b[94m");
-    assert_eq!(sgr16(Theme::Hacker, Slot::Brand), "\x1b[92m");
-    assert_eq!(sgr16(Theme::DepthSea, Slot::Brand), "\x1b[36m");
+    // 16-color picks: the identity takes the bright rung where the
+    // voice demands it — codename_storm's darkviolet brand the
+    // BRIGHT magenta 95 (the curiosity lineage), laser's rose beam
+    // the BRIGHT red 91 with its champion on the dark red 31 so
+    // identity outranks danger, aurora's green line the BRIGHT
+    // green 92; z_cyber_blade's cyan needs no bright escape (its
+    // violet champion takes magenta 35, no collision).
+    assert_eq!(sgr16(Theme::ZCyberBlade, Slot::Brand), "\x1b[36m");
+    assert_eq!(sgr16(Theme::ZCyberBlade, Slot::Hot), "\x1b[35m");
+    assert_eq!(sgr16(Theme::CodenameStorm, Slot::Brand), "\x1b[95m");
+    assert_eq!(sgr16(Theme::Laser, Slot::Brand), "\x1b[91m");
+    assert_eq!(sgr16(Theme::Laser, Slot::Hot), "\x1b[31m");
+    assert_eq!(sgr16(Theme::AuroraBorealis, Slot::Brand), "\x1b[92m");
 }

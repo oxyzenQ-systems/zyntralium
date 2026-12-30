@@ -11,7 +11,7 @@ use super::FrameGeometry;
 use super::footer::{FooterCensus, FooterTier, SUGGESTED_LIMIT, grid_line_into, status_line_into};
 use super::{pooled_line, rate_bps_wide};
 use crate::ebpf::limiter::format_count_into;
-use crate::output::{brand_open, grey_open, reset, signature_footer};
+use crate::output::{brand_open, grey_open, reset, signature_footer_into};
 use std::time::Duration;
 
 /// The push-form of the session-rate line (night-frontier-Z11): the
@@ -206,7 +206,7 @@ pub(super) fn build_grip_footer_into(
     // The actionable line (Full/Compact): the owner's exact
     // engrave-4 wording — `limit target with 'sudo zyntralium s x
     // 100kb'` — the command riding the ACTIVE theme's brand color
-    // (NIGHT-engrave-7, the owner's call: purple under netrunner,
+    // (NIGHT-engrave-7, the owner's call: purple under oQs,
     // each theme's own accent under itself) beside the grey lead,
     // the `s` short alias the CLI already carries, the name the
     // headline just introduced. The command joins the consumer's
@@ -267,6 +267,6 @@ pub(super) fn build_grip_footer_into(
     // their own later stage).
     let mut line = pooled_line();
     line.push_str("  ");
-    line.push_str(signature_footer());
+    signature_footer_into(&mut line);
     footer.push(line);
 }

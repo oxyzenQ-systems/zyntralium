@@ -182,7 +182,7 @@ numerics, and no per-cell noise (values are never packed as
   rest),
   `limit target with 'sudo zyntralium ss curl 100kb'` (grey prefix,
   the quoted command in the ACTIVE theme's brand tier since
-  NIGHT-engrave-7 — purple under netrunner, the theme's own accent
+  NIGHT-engrave-7 — purple under oQs, the theme's own accent
   under itself: the frame's two living accents, the consumer's name
   and the command to act on it), the status line, and the build stamp
   (purple). Purple grid and stamp, brand-tier consumer name and
@@ -254,72 +254,64 @@ answer (or the shallow 16-color/Mono depths) render exactly as
 before: no background escape, the terminal's own default showing
 through.
 
-The eagle-eyes monitor cycles twelve palettes with `t` (forward,
+The eagle-eyes monitor cycles six palettes with `t` (forward,
 modulo wraparound — the uppercase `T` twin was retired by
 NIGHT-engrave-2 at the owner's "better only simple 't'" call).
 Themes are SCOPED to the live monitor: nothing outside the
 alt-screen key handler ever writes the theme state, so every other
 surface (help, errors, status, list-apps) always renders the default
-and the CLI's byte output is unchanged. The default is `netrunner`,
-whose encodings are byte-identical to the constants the color layer
-carried before themes existed.
+and the CLI's byte output is unchanged. The default is `oQs` —
+netrunner until night-cybermaster-2 renamed it at the owner's
+whitelist call — whose encodings are byte-identical to the constants
+the color layer carried before themes existed.
 
 Cycle order and palettes (source of truth:
 `src/output/theme.rs`, the `slot!` table):
 
 | # | Theme | Brand | Ok | Warn | Hot | Grey |
 |---|---|---|---|---|---|---|
-| 1 | `netrunner` (default) | `#A855F7` | `#50FA7B` | `#FFEB3C` | `#FF3B30` | `#8B8B8B` |
-| 2 | `night_cyber` | `#00E5FF` | `#00FF9F` | `#FFC857` | `#FF2E63` | `#6B7A8F` |
-| 3 | `forest` | `#7CB342` | `#69F0AE` | `#FDD835` | `#D84315` | `#7D8B6E` |
-| 4 | `spaceflight` | `#4FC3F7` | `#64FFDA` | `#FFD740` | `#FF5252` | `#90A4AE` |
+| 1 | `oQs` (default) | `#A855F7` | `#50FA7B` | `#FFEB3C` | `#FF3B30` | `#8B8B8B` |
+| 2 | `z_cyber_blade` | `#00C8FF` | `#00FFAA` | `#FFC850` | `#A838FF` | `#6B7A8F` |
+| 3 | `codename_storm` | `#9400D3` | `#48F08C` | `#FFC442` | `#FF2A55` | `#9484A8` |
+| 4 | `laser` | `#FF0048` | `#00E676` | `#FFEA00` | `#DC143C` | `#8B8B8B` |
 | 5 | `carbon` | `#D6D6D6` | `#AAFFB2` | `#F5C518` | `#FF4D4D` | `#9E9E9E` |
-| 6 | `atomic` | `#FF6D00` | `#00E676` | `#FFEA00` | `#FF1744` | `#B0BEC5` |
-| 7 | `cafe` | `#C68B59` | `#A8C686` | `#E8B54D` | `#C0392B` | `#B5A89C` |
-| 8 | `server` | `#6E9BC5` | `#33D17A` | `#F2A33C` | `#E5484D` | `#9AA5B1` |
-| 9 | `moonlight` | `#B8CCE8` | `#9FD8B5` | `#E8D48B` | `#D98A8A` | `#A6B0C2` |
-| 10 | `hacker` | `#33FF33` | `#00E5A8` | `#FFE14D` | `#FF4757` | `#8FA88F` |
-| 11 | `depth_sea` | `#1FBFAD` | `#5FD78A` | `#E8C56A` | `#FF6B6B` | `#7E9AA6` |
-| 12 | `curiosity` | `#A020F0` | `#3DFFA0` | `#FFC442` | `#FF2A55` | `#9484A8` |
+| 6 | `aurora_borealis` | `#92FF00` | `#00E676` | `#FFD65A` | `#FF5296` | `#9484A8` |
 
-The NIGHT-engrave-7 frontier five (the owner's realism mandate —
-scene-accurate, not toy): `cafe` is the warm coffee-house (roasted
-caramel brand, honey amber, burnt-sienna heat, taupe
-subordinates); `server` is the datacenter rack (steel-blue brand,
-LED-green status, amber warning LED, alarm-red heat, brushed-steel
-subordinates); `moonlight` is the pale cool night (moonlit blue,
-mist green, pale gold, dusk-rose heat — a pale palette that never
-screams); `hacker` is the phosphor terminal (P1-green brand on
-black, mint status, terminal yellow, alert red); `depth_sea` is
-the deep ocean (bioluminescent teal, kelp green, sand gold, coral
-heat). Their 256-depth fallbacks follow the same computed
-contract: brand/ok on the NEAREST xterm cube match (cafe 173/150,
-server 68/78, moonlight 152/151, hacker 83/43, depth_sea 37/78),
-warn/hot on the visibility precedents (cafe's honey amber joins
-night_cyber's khaki 221 and its burnt sienna keeps the pure red
-corner 196; server's amber LED rides its true 215 with the alarm
-red one rung under carbon's at 167; moonlight's pale gold and dusk
-rose take their nearest rungs 186/174; hacker's terminal yellow
-takes the saturated corner 220 and its pink-leaning alert red the
-197 atomic precedent; depth_sea's sand gold and coral take 185/203),
-and the 16-color picks keep the pairwise-distinct contract with the
-brand on a bright slot where the identity must outrank data (cafe
-93, server 94, moonlight 94, hacker 92; depth_sea's cyan needs no
-bright escape — its ok is green, no collision).
+night-cybermaster-2 re-cut the catalog to the owner's whitelist
+six (the retired eleven — night_cyber, forest, spaceflight,
+atomic, cafe, server, moonlight, hacker, depth_sea, curiosity —
+live on in git history, never in the table). `oQs` is the estate's
+own brand purple. `z_cyber_blade` is the sci-fi fusion the owner
+named: electric blue `#00C8FF` brand x violet purple `#A838FF`
+champion — the two named colors on the two loudest tiers, the
+blue-steel grey the cyber city always wore. `codename_storm`
+ports zenictra's storm violet — CSS darkviolet `#9400D3` brand,
+neon-mint status, the curiosity lineage's khaki warn and crimson
+heat, violet-tinted grey. `laser` ports zenictra's measured pair —
+the He-Ne line `#FF0048` (632.8 nm read at the gamut's edge) with
+the deep crimson housing `#DC143C` as its champion tier.
+`carbon` is unchanged — the near-mono industrial silver both
+estates already shared. `aurora_borealis` ports zenictra's
+measured sky — the green line `#92FF00`, an emerald status green
+distinct from the brand's chartreuse, the pale-gold band, the
+nitrogen fringe's pink `#FF5296` as heat, the violet fringe on
+the grey subordinates.
 
-NIGHT-dinner-30 grew the catalog to twelve: `curiosity`, the
-owner's deep neon masterclass purple — an electric violet brand
-`#A020F0` (deeper and more blue-core than netrunner's orchid, the
-same cosmostrix brand-purple format), neon mint status, golden
-amber warn, neon crimson heat, violet-tinted grey subordinates.
-Its 256-depth fallbacks follow the same computed contract:
-brand/ok on the NEAREST xterm cube match (129/85), warn on the
-khaki rung 221 (the night_cyber/cafe precedent — the amber's blue
-channel does not earn the pure gold corner), hot on its true
-crimson corner 197 (nearest and the visibility family), grey on
-the uniform 245/90 ramp; the 16-color brand takes bright magenta
-95 so the frame's identity stays a tier above the data on legacy
-terminals.
+The new seats' 256-depth fallbacks follow the same computed
+contract (every index computed under the lts-9 squared-RGB metric
+before it landed, never eyeballed): brand/ok on the NEAREST xterm
+cube match (z_cyber_blade 45/49, codename_storm 92/84, laser
+197/42, aurora_borealis 118/42), warn/hot on the visibility
+precedents (the khaki rung 221 where the amber does not earn the
+pure gold corner — z_cyber_blade, codename_storm, aurora_borealis
+— the gold corner 220 for laser's near-pure yellow; the violet
+champion 135, the crimson corners 197/161, the pink corner 204),
+and the 16-color picks keep the pairwise-distinct contract with
+the brand on a bright rung where the identity must outrank data
+(codename_storm's bright magenta 95, laser's bright red 91 with
+its champion on the dark red 31, aurora_borealis's bright green
+92; z_cyber_blade's cyan needs no bright escape — its violet
+champion takes magenta 35, no collision).
 
 Each slot of every theme carries all three capability encodings
 (TrueColor RGB, xterm-256 index, 16-color SGR) plus their bold
@@ -327,47 +319,28 @@ twins, generated by the `slot!` macro from the same numbers this
 table documents — the table and the docs cannot drift apart
 silently (the catalog pins hold the lockstep).
 
-The NIGHT-boost-23 masterclass audit pinned the fallback contract
-the table now follows: the brand/ok slots take the NEAREST xterm
-cube match (hue must read true — forest's leaf-green brand had
-rendered olive 71, carbon's pale-mint ok had rendered saturated
-spring green 48 at 28x the nearest error, carbon's silver brand had
-dimmed onto the grey ramp's 188 rung 250, below its own 16-color
-fallback's hierarchy); warn/hot keep the visibility precedent — the
-saturated corner wins while the hue family holds, and per-theme hue
-truths land where the palette earns them (night_cyber's soft-amber
-warn on the khaki rung 221, forest's burnt-orange crown on its true
-166, carbon's soft red on 203, atomic's pink-leaning crown on 197);
-16-color distinctness within a theme is absolute (no two slots share
-an SGR — forest's brand takes bright green 92 clear of ok's 32,
-atomic's brand takes bright yellow 93 clear of warn's 33, the brand
-always the bright slot so the frame's identity outranks its data);
-the grey slot degrades to the neutral grey ramp (245 / bright black
-90) in every theme — subordinate text stays subordinate whatever the
-accent becomes.
-
-NIGHT-lts-9 made that contract COMPUTED (the "aim to high
-accurate" audit): the xterm cube is rebuilt inside the pin
-(`test/output/theme_palette_tests.rs`), every theme's brand/ok
-index is graded against the nearest cube cell of its own TrueColor
-RGB (parsed from the table's rendered escapes, never duplicated
-literals), and the whole 11 x 5 matrix was walked under both the
-RGB metric and a CIE Lab cross-check. The walk found exactly ONE
-wrong seat: night_cyber's brand #00E5FF had ridden the pure-cyan
-corner 51 (0,255,255) at 676 squared error — 3.4x its true nearest
-cell 45 (0,215,255) at 196, an oversaturated green-ward hue on
-every 256-color terminal; it rides 45 now (pinned, with the retired
-corner asserted strictly farther). Everything else is
-metric-nearest, a legal tie (spaceflight's brand has two
-equidistant cells), or a documented override: carbon's brand keeps
-the cube's white corner 231 — the ONE tier-hierarchy exception,
-pinned with its rationale (the metric-nearest 188 would render the
-256 tier dimmer than the theme's own 16-color white fallback); the
-grey slot keeps the uniform 245 ramp; and the warn/hot visibility
-corners keep their documented precedents (the Lab view disagrees
-with a few RGB-metric seats by small margins; the RGB cube metric
-is the documented contract and the pin enforces exactly that — one
-metric, one truth).
+The fallback contract the table follows (the NIGHT-boost-23
+masterclass audit, made COMPUTED by NIGHT-lts-9): the brand/ok
+slots take the NEAREST xterm cube match by squared RGB distance
+(hue must read true); warn/hot keep the visibility precedent — the
+saturated corner or the family rung wins while the hue family
+holds; 16-color distinctness within a theme is absolute (no two
+slots share an SGR, the identity rung bright where the theme's
+voice demands it); the grey slot rides the neutral grey ramp
+(245 / bright black 90) in every theme — subordinate text stays
+subordinate whatever the accent becomes. The xterm cube is rebuilt
+inside the pin (`test/output/theme_palette_tests.rs`): every
+theme's brand/ok index is graded against the nearest cube cell of
+its own TrueColor RGB (parsed from the table's rendered escapes,
+never duplicated literals), so the contract can never silently
+rot. The audits' retired-theme corrections (forest's olive brand,
+night_cyber's pure-cyan corner, atomic's saturated ok) left with
+their themes at the whitelist cut; carbon's brand keeps the cube's
+white corner 231 — the ONE tier-hierarchy exception, pinned with
+its rationale (the metric-nearest 188 would render the 256 tier
+dimmer than the theme's own 16-color white fallback). One metric,
+one truth: the RGB cube metric is the documented contract and the
+pin enforces exactly that.
 
 The border gradient interpolates in LINEAR LIGHT since NIGHT-boost-23
 (the exact IEC 61966-2-1 sRGB transfer, decode-blend-encode): the

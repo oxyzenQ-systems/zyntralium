@@ -15,14 +15,14 @@ use crate::output::theme::Theme;
 
 #[test]
 fn sweep_run_is_the_rails_method_across_the_columns() {
-    let brand = Theme::Netrunner.brand_rgb();
+    let brand = Theme::Oqs.brand_rgb();
     let chroma_dark = crate::output::chroma::scale_lightness(brand, 0.42);
     // The wave shape across a 9-column line, chroma engine: dark at
     // both edges, the exact brand at the middle column (endpoints
     // preserved — the same law the rows pin).
     assert_eq!(
         rail_rgb(
-            Theme::Netrunner,
+            Theme::Oqs,
             Some(chroma_dark),
             0,
             9,
@@ -33,7 +33,7 @@ fn sweep_run_is_the_rails_method_across_the_columns() {
     );
     assert_eq!(
         rail_rgb(
-            Theme::Netrunner,
+            Theme::Oqs,
             Some(chroma_dark),
             4,
             9,
@@ -44,7 +44,7 @@ fn sweep_run_is_the_rails_method_across_the_columns() {
     );
     assert_eq!(
         rail_rgb(
-            Theme::Netrunner,
+            Theme::Oqs,
             Some(chroma_dark),
             8,
             9,
@@ -58,12 +58,12 @@ fn sweep_run_is_the_rails_method_across_the_columns() {
     let shade = |c: u8| (f32::from(c) * 0.42).round() as u8;
     let dark = (shade(brand.0), shade(brand.1), shade(brand.2));
     assert_eq!(
-        rail_rgb(Theme::Netrunner, None, 0, 9, ColorCapability::Color256),
+        rail_rgb(Theme::Oqs, None, 0, 9, ColorCapability::Color256),
         dark,
         "legacy column sweep: dark edge"
     );
     assert_eq!(
-        rail_rgb(Theme::Netrunner, None, 4, 9, ColorCapability::Color256),
+        rail_rgb(Theme::Oqs, None, 4, 9, ColorCapability::Color256),
         brand,
         "legacy column sweep: the brand at the glow"
     );
@@ -76,7 +76,7 @@ fn sweep_run_is_the_rails_method_across_the_columns() {
         0,
         5,
         5,
-        Theme::Netrunner,
+        Theme::Oqs,
         Some(chroma_dark),
         ColorCapability::TrueColor,
     );
@@ -119,12 +119,12 @@ fn sweep_run_is_the_rails_method_across_the_columns() {
         (ColorCapability::TrueColor, Some(chroma_dark)),
         (ColorCapability::Color256, None),
     ] {
-        let hoisted = sweep_run('─', 0, 12, 12, Theme::Netrunner, anchor, cap);
+        let hoisted = sweep_run('─', 0, 12, 12, Theme::Oqs, anchor, cap);
         let mut walked = String::new();
         for col in 0..12 {
             walked.push_str(&rail_escape(
-                rail_rgb(Theme::Netrunner, anchor, col, 12, cap),
-                Theme::Netrunner,
+                rail_rgb(Theme::Oqs, anchor, col, 12, cap),
+                Theme::Oqs,
                 cap,
             ));
             walked.push('─');
@@ -143,7 +143,7 @@ fn sweep_run_is_the_rails_method_across_the_columns() {
             0,
             3,
             9,
-            Theme::Netrunner,
+            Theme::Oqs,
             Some(chroma_dark),
             ColorCapability::Color16
         ),
@@ -155,7 +155,7 @@ fn sweep_run_is_the_rails_method_across_the_columns() {
             0,
             1,
             9,
-            Theme::Netrunner,
+            Theme::Oqs,
             Some(chroma_dark),
             ColorCapability::Mono
         ),

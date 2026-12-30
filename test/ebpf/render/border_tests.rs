@@ -65,7 +65,7 @@ fn lerp_mixes_channels_perceptually() {
     }
 }
 
-/// The rail ramp (netrunner), BOTH engines (NIGHT-improve-41):
+/// The rail ramp (oQs), BOTH engines (NIGHT-improve-41):
 /// the legacy rungs (256 and below) sweep the encoded-channel dark
 /// anchor exactly as they always have — the fallback contract is
 /// byte-for-byte — while TrueColor rides the chroma dragon engine:
@@ -75,28 +75,28 @@ fn lerp_mixes_channels_perceptually() {
 /// encoded channels).
 #[test]
 fn rail_rgb_sweeps_dark_bright_dark() {
-    let brand = Theme::Netrunner.brand_rgb();
+    let brand = Theme::Oqs.brand_rgb();
     // The legacy engine: the dark floor is 42% of the brand
     // channels, the sweep the linear-light lerp — unchanged.
     let shade = |c: u8| (f32::from(c) * 0.42).round() as u8;
     let dark = (shade(brand.0), shade(brand.1), shade(brand.2));
     assert_eq!(
-        rail_rgb(Theme::Netrunner, None, 0, 1, ColorCapability::Color256),
+        rail_rgb(Theme::Oqs, None, 0, 1, ColorCapability::Color256),
         dark,
         "solo row: dark"
     );
     assert_eq!(
-        rail_rgb(Theme::Netrunner, None, 0, 3, ColorCapability::Color256),
+        rail_rgb(Theme::Oqs, None, 0, 3, ColorCapability::Color256),
         dark,
         "top row: dark"
     );
     assert_eq!(
-        rail_rgb(Theme::Netrunner, None, 1, 3, ColorCapability::Color256),
+        rail_rgb(Theme::Oqs, None, 1, 3, ColorCapability::Color256),
         brand,
         "middle row: the full brand"
     );
     assert_eq!(
-        rail_rgb(Theme::Netrunner, None, 2, 3, ColorCapability::Color256),
+        rail_rgb(Theme::Oqs, None, 2, 3, ColorCapability::Color256),
         dark,
         "bottom row: dark again"
     );
@@ -107,13 +107,13 @@ fn rail_rgb_sweeps_dark_bright_dark() {
     // the wrap path's hoist is a pure optimization.
     let chroma_dark = crate::output::chroma::scale_lightness(brand, 0.42);
     assert_eq!(
-        rail_rgb(Theme::Netrunner, None, 0, 3, ColorCapability::TrueColor),
+        rail_rgb(Theme::Oqs, None, 0, 3, ColorCapability::TrueColor),
         chroma_dark,
         "inline anchor derivation agrees with the hoisted one"
     );
     assert_eq!(
         rail_rgb(
-            Theme::Netrunner,
+            Theme::Oqs,
             Some(chroma_dark),
             0,
             3,
@@ -124,7 +124,7 @@ fn rail_rgb_sweeps_dark_bright_dark() {
     );
     assert_eq!(
         rail_rgb(
-            Theme::Netrunner,
+            Theme::Oqs,
             Some(chroma_dark),
             1,
             3,
@@ -135,7 +135,7 @@ fn rail_rgb_sweeps_dark_bright_dark() {
     );
     assert_eq!(
         rail_rgb(
-            Theme::Netrunner,
+            Theme::Oqs,
             Some(chroma_dark),
             2,
             3,
@@ -165,34 +165,31 @@ fn rail_rgb_sweeps_dark_bright_dark() {
 
 /// The capability ladder: TrueColor formats the interpolated triple,
 /// the 256 ladder quantizes onto the xterm cube — the FULL brand
-/// lands on its own documented index (135 for netrunner, the same
+/// lands on its own documented index (135 for oQs, the same
 /// number the theme table and BRANDING.md carry) — the 16-color rail
 /// is the theme's flat brand SGR, and Mono renders nothing.
 #[test]
 fn rail_escape_capability_ladder() {
-    let brand = Theme::Netrunner.brand_rgb();
+    let brand = Theme::Oqs.brand_rgb();
     assert_eq!(
-        rail_escape(brand, Theme::Netrunner, ColorCapability::TrueColor),
+        rail_escape(brand, Theme::Oqs, ColorCapability::TrueColor),
         "\x1b[38;2;168;85;247m"
     );
     assert_eq!(
-        rail_escape(brand, Theme::Netrunner, ColorCapability::Color256),
+        rail_escape(brand, Theme::Oqs, ColorCapability::Color256),
         "\x1b[38;5;135m"
     );
     // An interpolated mid-ramp triple quantizes onto a neighbor cube
     // cell: (84, 42, 124) -> 16 + 36*1 + 6*0 + 2 = 54.
     assert_eq!(
-        rail_escape((84, 42, 124), Theme::Netrunner, ColorCapability::Color256),
+        rail_escape((84, 42, 124), Theme::Oqs, ColorCapability::Color256),
         "\x1b[38;5;54m"
     );
     assert_eq!(
-        rail_escape(brand, Theme::Netrunner, ColorCapability::Color16),
+        rail_escape(brand, Theme::Oqs, ColorCapability::Color16),
         "\x1b[35m"
     );
-    assert_eq!(
-        rail_escape(brand, Theme::Netrunner, ColorCapability::Mono),
-        ""
-    );
+    assert_eq!(rail_escape(brand, Theme::Oqs, ColorCapability::Mono), "");
 }
 
 /// The escape-aware fit: visible glyphs are budgeted, escapes pass
@@ -328,7 +325,7 @@ fn full_frame_wears_the_border() {
     );
     // The rails follow the ACTIVE theme: cycling leaves the glyph
     // geometry untouched (mono pins hold whatever the palette does).
-    crate::output::theme::set(Theme::Atomic);
+    crate::output::theme::set(Theme::Laser);
     let mut themed = Vec::new();
     render_eagle_eyes_at(
         &mut themed,
@@ -348,7 +345,7 @@ fn full_frame_wears_the_border() {
         &mut ScrollState::new(),
         false,
     );
-    crate::output::theme::set(Theme::Netrunner);
+    crate::output::theme::set(Theme::Oqs);
     // The rails follow the ACTIVE theme: cycling repaints color and
     // the status line's theme name — never the glyph geometry (the
     // rail columns and the closing row hold, row for row).
@@ -364,11 +361,11 @@ fn full_frame_wears_the_border() {
         assert!(cycled.starts_with(" │") && cycled.ends_with('│'));
     }
     assert!(
-        themed.join("\n").contains("theme atomic"),
+        themed.join("\n").contains("theme laser"),
         "the status line names the cycled theme"
     );
     assert!(
-        lines.join("\n").contains("theme netrunner"),
+        lines.join("\n").contains("theme oQs"),
         "the default names itself"
     );
 }

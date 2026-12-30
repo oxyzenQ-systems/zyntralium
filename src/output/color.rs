@@ -40,7 +40,7 @@
 //! NIGHT-boost-18: the five THEMEABLE slots (brand, ok, warn, hot,
 //! grey) route through the active theme in [`super::theme`] — the
 //! eagle-eyes monitor cycles it with `t`, and the default
-//! (netrunner) is byte-identical to the constants this file carried
+//! (oQs, the renamed netrunner) is byte-identical to the constants this file carried
 //! before themes existed. Error red and suggestion white stay
 //! hardwired: they belong to the CLI error surface, which never
 //! themes.

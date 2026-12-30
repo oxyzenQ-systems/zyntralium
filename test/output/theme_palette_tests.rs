@@ -8,14 +8,17 @@
 //! NEAREST xterm cube match (hue must read true) — until lts-9 that
 //! contract was pinned only as hand-asserted literals, so a wrong
 //! index could sit in the table with nothing to contradict it. The
-//! lts-9 computed audit (the scratch matrix over all 11 themes x 5
-//! slots) found exactly one such seat: night_cyber's brand rode the
-//! pure-cyan corner 51 at 3.4x the nearest error, and it is now its
-//! true 45. This pin recomputes the nearest cell from the SAME
-//! numbers the table renders — the RGB is parsed from the TrueColor
-//! escape, the index from the 256 escape — so the contract can never
-//! silently rot again: an edit to any brand/ok index that leaves the
+//! lts-9 computed audit found exactly one such seat (night_cyber's
+//! brand, retired with its theme at night-cybermaster-2). This pin
+//! recomputes the nearest cell from the SAME numbers the table
+//! renders — the RGB is parsed from the TrueColor escape, the index
+//! from the 256 escape — so the contract can never silently rot
+//! again: an edit to any brand/ok index that leaves the
 //! nearest-match class reddens here with the exact distance pair.
+//! Every night-cybermaster-2 seat was computed under this same
+//! metric before it landed (the scratch calibration reproduced
+//! fifteen of the sixteen then-live pins, carbon's documented
+//! exception the sixteenth).
 //!
 //! Ties are legal (spaceflight's brand has two equidistant cells; the
 //! table may hold either). The one documented exception is carbon's
@@ -155,20 +158,39 @@ fn carbon_brand_is_the_documented_tier_hierarchy_exception() {
     assert!(dist2(table_rgb(Theme::Carbon, Slot::Brand), cube_rgb(231)) > nearest_dist);
 }
 
-/// The lts-9 correction itself, pinned against regression:
-/// night_cyber's brand #00E5FF had ridden the pure-cyan corner 51
-/// (0,255,255) at 676 squared error — 3.4x its true nearest cell 45
-/// (0,215,255) at 196. The neon hue read oversaturated green-ward
-/// on every 256-color terminal; it now reads true.
+/// The night-cybermaster-2 seats, pinned with their exact squared
+/// distances: every new theme's brand and ok ride their TRUE nearest
+/// cube cell (computed under this file's own metric before the
+/// table was written, never eyeballed). The heir of the lts-9
+/// correction's cell: z_cyber_blade's electric blue rides 45 — the
+/// same true cell night_cyber's brand was corrected onto.
 #[test]
-fn night_cyber_brand_rides_its_true_cube_cell() {
-    assert_eq!(table_index(Theme::NightCyber, Slot::Brand), 45);
-    let rgb = table_rgb(Theme::NightCyber, Slot::Brand);
-    assert_eq!(rgb, (0, 229, 255));
-    assert_eq!(dist2(rgb, cube_rgb(45)), 196);
-    // The retired corner is strictly farther (the regression shape:
-    // 51 is the saturated corner, not the nearest cell).
-    assert_eq!(dist2(rgb, cube_rgb(51)), 676);
+fn cybermaster2_seats_ride_their_true_cube_cells() {
+    // z_cyber_blade: brand (0,200,255) -> 45 (0,215,255) at 225;
+    // ok (0,255,170) -> 49 (0,255,175) at 25.
+    assert_eq!(table_index(Theme::ZCyberBlade, Slot::Brand), 45);
+    assert_eq!(table_rgb(Theme::ZCyberBlade, Slot::Brand), (0, 200, 255));
+    assert_eq!(dist2((0, 200, 255), cube_rgb(45)), 225);
+    assert_eq!(table_index(Theme::ZCyberBlade, Slot::Ok), 49);
+    assert_eq!(dist2((0, 255, 170), cube_rgb(49)), 25);
+    // codename_storm: brand (148,0,211) -> 92 (135,0,215) at 185;
+    // ok (72,240,140) -> 84 (95,255,135) at 779.
+    assert_eq!(table_index(Theme::CodenameStorm, Slot::Brand), 92);
+    assert_eq!(dist2((148, 0, 211), cube_rgb(92)), 185);
+    assert_eq!(table_index(Theme::CodenameStorm, Slot::Ok), 84);
+    assert_eq!(dist2((72, 240, 140), cube_rgb(84)), 779);
+    // laser: brand (255,0,72) -> 197 (255,0,95) at 529; ok
+    // (0,230,118) -> 42 (0,215,135) at 514.
+    assert_eq!(table_index(Theme::Laser, Slot::Brand), 197);
+    assert_eq!(dist2((255, 0, 72), cube_rgb(197)), 529);
+    assert_eq!(table_index(Theme::Laser, Slot::Ok), 42);
+    assert_eq!(dist2((0, 230, 118), cube_rgb(42)), 514);
+    // aurora_borealis: brand (146,255,0) -> 118 (135,255,0) at 121;
+    // ok (0,230,118) -> 42, the emerald distinct from the brand's
+    // chartreuse.
+    assert_eq!(table_index(Theme::AuroraBorealis, Slot::Brand), 118);
+    assert_eq!(dist2((146, 255, 0), cube_rgb(118)), 121);
+    assert_eq!(table_index(Theme::AuroraBorealis, Slot::Ok), 42);
 }
 
 /// The cube model itself is pinned against a mis-remembered palette:

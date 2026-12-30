@@ -11,7 +11,7 @@
 //!   colors)
 //! - [`theme`] — the eagle-eyes theme catalog (NIGHT-boost-18): six
 //!   palettes cycled with t/T inside the live monitor; the default
-//!   (netrunner) is byte-identical to the pre-theme constants
+//!   (oQs, the renamed netrunner) is byte-identical to the pre-theme constants
 //! - [`labeled`] — labeled error/warning stderr lines
 //! - [`sanitize`] — comm sanitization
 //! - [`width`] — display-width measurement and budgeting (NIGHT-lts-1:
@@ -220,25 +220,27 @@ pub fn field(label: &str, value: &str) -> String {
 /// hash rides the `GIT_HASH` env build.rs injects from
 /// `git rev-parse --short HEAD` (with rerun-if-changed on .git/HEAD,
 /// so the stamp can never go stale the way a hardcoded literal
-/// would); brand purple because the signature IS the brand mark
-/// (NIGHT-hunt-5: purple is branding, and this line is the
-/// engraving). Night-pro-1: the engraving renders the compact
-/// identity core — the contact address the authors layer now carries
-/// rides the Copyright line only, and the frame footer keeps its
-/// column-width contract.
-#[must_use]
+/// would); the engraving rides the ACTIVE theme's brand tier
+/// (NIGHT-hunt-5's law: this line is the engraving — the estate
+/// purple under the default, each theme's own accent under itself,
+/// the night-cybermaster-2 fix for the once-frozen purple). Night-pro-1:
+/// the engraving renders the compact identity core — the contact
+/// address the authors layer now carries rides the Copyright line
+/// only, and the frame footer keeps its column-width contract.
 #[cfg(feature = "ebpf")] // every flagship surface lives under the ebpf graph
-pub fn signature_footer() -> &'static str {
-    // night-frontier-Z13 stage 4b: the engraving is process-constant
-    // (the version, the build stamp, and the materialized identity
-    // core never change once materialized), so it materializes ONCE
-    // into a static seat and every frame's footer push_str reads it.
-    // The engraving's per-frame format! + brand heap events are gone:
-    // the output layer's identity seat was the last per-frame
-    // allocation the footer's pooled row still paid.
-    static SIGNATURE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    SIGNATURE.get_or_init(|| {
-        color::brand(&format!(
+fn signature_footer_text() -> &'static str {
+    // night-frontier-Z13 stage 4b: the engraving's TEXT is
+    // process-constant (the version, the build stamp, and the
+    // materialized identity core never change once materialized),
+    // so it materializes ONCE into a static seat and every frame's
+    // footer reads it. The COLOR left this seat at
+    // night-cybermaster-2: a once-materialized COLORED string froze
+    // the default's purple into every theme the monitor cycled to,
+    // so the paint moved per-frame into [`signature_footer_into`]
+    // and this seat carries the bare text alone.
+    static TEXT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    TEXT.get_or_init(|| {
+        format!(
             // night-signature-advanced-1: the engraving materializes from
             // the masked provenance layers — the former plaintext
             // "by oxyzenQ" literal was a greppable identity seat in every
@@ -248,8 +250,22 @@ pub fn signature_footer() -> &'static str {
             env!("CARGO_PKG_VERSION"),
             option_env!("GIT_HASH").unwrap_or("unknown"),
             crate::info::materialized_identity_core()
-        ))
+        )
     })
+}
+
+/// The engraved stamp, painted into `out` in the ACTIVE theme's
+/// brand tier — the same seat every other themed surface rides, so
+/// a `t` cycle repaints the engraving with the frame
+/// (night-cybermaster-2: the color follows the theme, the text
+/// stays process-constant, and the frontier stage's pooled-row
+/// discipline is kept whole — three `&'static str` pushes, zero
+/// allocation).
+#[cfg(feature = "ebpf")]
+pub(crate) fn signature_footer_into(out: &mut String) {
+    out.push_str(color::brand_open());
+    out.push_str(signature_footer_text());
+    out.push_str(color::reset());
 }
 
 #[cfg(test)]

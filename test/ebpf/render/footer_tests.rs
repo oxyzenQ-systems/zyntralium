@@ -187,7 +187,7 @@ fn eagle_frame_builds_lines() {
     );
     assert_eq!(
         lines[20],
-        flanked("  1s realtime - theme netrunner - q quit - t theme - ↑↓ scroll - ←→ section",),
+        flanked("  1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section",),
         "status line (NIGHT-engrave-2), the legend's only home since the engrave-3 title trim"
     );
     assert_eq!(
@@ -339,7 +339,7 @@ fn footer_layout_pins_to_the_bottom() {
     );
     assert_eq!(
         lines[20],
-        flanked("  1s realtime - theme netrunner - q quit - t theme - ↑↓ scroll - ←→ section",),
+        flanked("  1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section",),
         "status line (NIGHT-engrave-2)"
     );
     assert_eq!(
@@ -461,3 +461,74 @@ fn footer_discovery_pair_renders_with_the_autodetect_name() {
 // pushed this file past the owner's LOC cap, and the safety contract
 // reads as its own file, the same one-file-per-contract split the
 // tier pins took at engrave-4.
+
+/// night-cybermaster-2: the signature stamp's PAINT follows the
+/// active theme. The once-materialized colored string froze the
+/// default's purple into every theme the monitor cycled to (the
+/// owner's footer find); the text stays process-constant
+/// (night-frontier-Z13's law) and the paint is composed per call
+/// from the theme's own brand escape at the probed capability — so
+/// the pin holds at every depth, and under any color-capable
+/// terminal the two themes' paints must differ.
+#[test]
+fn signature_stamp_paint_follows_the_active_theme() {
+    use crate::output::capability;
+    use crate::output::theme::{Slot, Theme, escape_for};
+    use crate::output::{reset, signature_footer_into};
+
+    struct Restore;
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            crate::output::theme::set(Theme::Oqs);
+        }
+    }
+    let _guard = Restore;
+
+    let stamp = |theme: Theme| {
+        crate::output::theme::set(theme);
+        let mut out = String::new();
+        signature_footer_into(&mut out);
+        out
+    };
+    let brand_open = |theme: Theme| escape_for(theme, Slot::Brand, false, capability());
+
+    let oqs = stamp(Theme::Oqs);
+    let laser = stamp(Theme::Laser);
+    let oqs_open = brand_open(Theme::Oqs);
+    let laser_open = brand_open(Theme::Laser);
+
+    // The paint is the active theme's brand escape, closed by the
+    // reset — at every capability depth (Mono paints nothing, the
+    // composition still holds).
+    assert!(
+        oqs.starts_with(oqs_open),
+        "the default's stamp leads with the default's brand open: {oqs:?}"
+    );
+    assert!(
+        laser.starts_with(laser_open),
+        "the cycled stamp leads with the cycled theme's brand open: {laser:?}"
+    );
+    assert!(oqs.ends_with(reset()) && laser.ends_with(reset()));
+
+    // The texts are the same process-constant engraving — only the
+    // paint moved.
+    let oqs_text = &oqs[oqs_open.len()..oqs.len() - reset().len()];
+    let laser_text = &laser[laser_open.len()..laser.len() - reset().len()];
+    assert_eq!(
+        oqs_text, laser_text,
+        "the engraving's text is theme-independent"
+    );
+    assert!(
+        oqs_text.starts_with('v'),
+        "the stamp reads v<version> (<commit>) by <identity>: {oqs_text:?}"
+    );
+
+    // Under any color-capable terminal the two paints differ — the
+    // frozen-purple regression cannot return silently.
+    if !matches!(capability(), crate::output::ColorCapability::Mono) {
+        assert_ne!(
+            oqs_open, laser_open,
+            "the estate purple and the laser rose are different paints"
+        );
+    }
+}
