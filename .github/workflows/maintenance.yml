@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 # night-solid-defense-1 (the zejtron production line, ported): this
-# lane is the owner's security supply-chain sentinel — the AXP1-ZnQ
-# (Architect's eXecution Protocol 1) bot. Its default function is
+# lane is the owner's security supply-chain sentinel — the oQs-BW1
+# (oxyzenQ-systems Bot Work 1) bot. Its default function is
 # still the dependency sweep (the
 # night-zen-1/night-deps-1 walk), and wrapped around that sweep now
 # rides the supply-chain verdict
@@ -29,8 +29,8 @@
 # NIGHT-improve-22 (cosmostrix naming lineage, codeql.yml precedent):
 # the oQs Guard prefix stays; the sentinel name joins it so the
 # run list reads like a watcher on watch — the banners, annotations,
-# and step summary all sign as AXP1-ZnQ.
-name: oQs Guard - AXP1-ZnQ Supply-Chain Sentinel
+# and step summary all sign as oQs-BW1.
+name: oQs Guard - oQs-BW1 Supply-Chain Sentinel
 
 on:
   schedule:
@@ -182,7 +182,7 @@ jobs:
           fi
 
   validate:
-    name: AXP1-ZnQ verdict + dependency sweep validate
+    name: oQs-BW1 verdict + dependency sweep validate
     # Runner pinned to ubuntu-26.04, never a floating ubuntu-latest:
     # the label migrated to Ubuntu 26 across 2026-10-19 -> 2026-11-19
     # (actions/runner-images#14748); this fleet moved first, matrix-
@@ -278,7 +278,7 @@ jobs:
       # like the audit lane's (0.22.2, --locked) so red means a new
       # advisory, never a new scanner release. Needed in BOTH modes —
       # the scan-only red button is precisely the advisory verdict.
-      - name: Install the AXP1-ZnQ scanner (cargo-audit)
+      - name: Install the oQs-BW1 scanner (cargo-audit)
         run: cargo install cargo-audit --version 0.22.2 --locked
 
       # night-solid-defense-1, pre-pass: what the as-committed lane
@@ -286,7 +286,7 @@ jobs:
       # against this snapshot to tell the owner's two scenarios apart:
       # a finding the sweep cleared (fixable) and a finding the sweep
       # left behind (unfixable — CALL OWNER).
-      - name: AXP1-ZnQ pre-pass (scan the committed lane)
+      - name: oQs-BW1 pre-pass (scan the committed lane)
         run: bash scripts/ci/supplychain-verdict.sh --pre
 
       # night-zen-1: the refresh walks every committed Cargo.toml and
@@ -307,7 +307,7 @@ jobs:
         shell: bash
         run: bash scripts/ci/sweep-cargo-workspaces.sh
 
-      # AXP1-ZnQ (Architect's eXecution Protocol 1), the address
+      # oQs-BW1 (oxyzenQ-systems Bot Work 1), the address
       # refresh (night-learning-into-darkness-1, ported from the
       # zylaxion production line): the whole repos-for-ci catalog is
       # re-probed AFTER the dependency update finishes — the owner's
@@ -321,13 +321,13 @@ jobs:
       # the red stays the verdict step's own law. The note lands in
       # RUNNER_TEMP (never in the tree — the staging wall) and rides
       # its own artifact to the commit job's message below.
-      - name: AXP1-ZnQ address refresh (repos-for-ci)
+      - name: oQs-BW1 address refresh (repos-for-ci)
         if: inputs.scan_only != true
         run: |
-          python3 scripts/dev/axp1znq_refresh.py \
+          python3 scripts/dev/oqsbw1_refresh.py \
             --root repos-for-ci \
             --probe-path dists/noble/InRelease \
-            --note-file "${RUNNER_TEMP}/axp1-address-note.txt"
+            --note-file "${RUNNER_TEMP}/oqsbw1-address-note.txt"
 
       # night-solid-defense-1, the verdict: it speaks on the swept
       # lane. Scenario A (fixable) — a loud notice, the job stays
@@ -336,7 +336,7 @@ jobs:
       # job never runs: nothing ships while a dangerous dep has no
       # automatic update path. The verdict runs before the heavy
       # checks so a red Sunday lands fast, inside the same budget.
-      - name: The AXP1-ZnQ verdict (the swept lane)
+      - name: The oQs-BW1 verdict (the swept lane)
         run: bash scripts/ci/supplychain-verdict.sh --post
 
       # night-zen-1: the refresh can move the ebpf/ tree (its own
@@ -385,7 +385,7 @@ jobs:
           git diff --name-only | tee /tmp/changed-files.txt
           # night-zen-1: the sweep owns the lockfiles AND the prebuilt
           # lane its writer refreshed to match the swept ebpf/ tree.
-          # night-learning-into-darkness-1: the AXP1-ZnQ refresher
+          # night-learning-into-darkness-1: the oQs-BW1 refresher
           # owns the repos-for-ci catalog the same way — the one
           # weekly commit may carry deps AND the tested address pool.
           if grep -vE '(^|/)Cargo\.lock$|^ebpf-prebuilt/|^repos-for-ci/' /tmp/changed-files.txt; then
@@ -478,8 +478,8 @@ jobs:
         if: inputs.scan_only != true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
         with:
-          name: axp1-address-note
-          path: ${{ runner.temp }}/axp1-address-note.txt
+          name: oqsbw1-address-note
+          path: ${{ runner.temp }}/oqsbw1-address-note.txt
           if-no-files-found: error
 
   # ===========================================================================
@@ -625,8 +625,8 @@ jobs:
       - name: Download the address refresh note
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8, NIGHT-hunt-20 SHA pin
         with:
-          name: axp1-address-note
-          path: ${{ runner.temp }}/axp1-note
+          name: oqsbw1-address-note
+          path: ${{ runner.temp }}/oqsbw1-note
 
       - name: Commit and open the lane pull request
         id: ship
@@ -653,7 +653,7 @@ jobs:
             rsync -a --delete "$lane_dir/ebpf-prebuilt/" ebpf-prebuilt/
           fi
           # night-learning-into-darkness-1: the repos-for-ci catalog
-          # rides the same artifact lane (the AXP1-ZnQ refresher's
+          # rides the same artifact lane (the oQs-BW1 refresher's
           # tested pool) — mirrored the same way, tombstones and all,
           # so the one weekly commit carries deps AND addresses.
           # night-cafe-mclaren-2 rev 3: the catalog joins the lockfile
@@ -676,7 +676,7 @@ jobs:
           # night-zen-1: the sweep owns the lockfiles AND the prebuilt
           # lane its writer refreshed — nothing else may ever appear.
           # night-learning-into-darkness-1: the repos-for-ci catalog
-          # joins the allowed set (the AXP1-ZnQ refresher's output).
+          # joins the allowed set (the oQs-BW1 refresher's output).
           if grep -vE '(^|/)Cargo\.lock$|^ebpf-prebuilt/|^repos-for-ci/' /tmp/changed-files.txt; then
             echo "::error::Commit job may only modify Cargo.lock files, the prebuilt lane and the repos-for-ci catalog"
             exit 1
@@ -711,8 +711,8 @@ jobs:
           # address verdict (the moved summaries, or the explicit quiet
           # line) rides the commit body every week - the one
           # weekly commit always speaks the address verdict.
-          if test -f "${RUNNER_TEMP}/axp1-note/axp1-address-note.txt"; then
-            message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/axp1-note/axp1-address-note.txt")"
+          if test -f "${RUNNER_TEMP}/oqsbw1-note/oqsbw1-address-note.txt"; then
+            message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/oqsbw1-note/oqsbw1-address-note.txt")"
           fi
           git commit -m "${message}"
           # night-master-infra-1 (the zylaxium production line, the
@@ -732,7 +732,7 @@ jobs:
           body="The weekly dependency lane's zero-secret ship
           (night-master-infra-1, the zylaxium law): the Cargo.lock
           refresh, the healed ebpf-prebuilt lane and the repos-for-ci
-          address catalog the AXP1-ZnQ refresher re-tested. The lane's
+          address catalog the oQs-BW1 refresher re-tested. The lane's
           diff wall proved the scope before this PR opened (Cargo.lock
           files, ebpf-prebuilt/ and repos-for-ci/ and nothing else);
           format, lint, tests and the build already ran on this exact

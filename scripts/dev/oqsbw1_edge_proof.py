@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-"""Local proof harness for the AXP1-ZnQ (Architect's eXecution
-Protocol 1) probe laws (night-learning-into-darkness-1, extended by
+"""Local proof harness for the oQs-BW1 (oxyzenQ-systems Bot Work
+1) probe laws (night-learning-into-darkness-1, extended by
 the night-cafe-mclaren-2 rev 3 audit). Serves loopback HTTP shapes
 that each law needs, then asserts the verdict paths against real
 code:
@@ -36,7 +36,7 @@ code:
      curl client carries the freshness witness (the Date header off
      the response's own head) the same way the stdlib one does.
 
-Run: python3 scripts/dev/axp1znq_edge_proof.py   (binds 127.0.0.1 only)
+Run: python3 scripts/dev/oqsbw1_edge_proof.py   (binds 127.0.0.1 only)
 """
 
 import http.server
@@ -154,7 +154,7 @@ class ClientFidelityHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         agent = self.headers.get("User-Agent", "")
         # curl's default UA starts with "curl/"; the stdlib probe
-        # speaks AXP1-ZnQ-probe/1 (axp1znq_probe.py's own header).
+        # speaks oQs-BW1-probe/1 (oqsbw1_probe.py's own header).
         if agent.startswith("curl/"):
             self.send_response_only(403)
             self.send_header("Date", FRESH_DATE)
@@ -176,7 +176,7 @@ def run_resolver(catalog: Path, extra=()):
     return subprocess.run(
         [
             sys.executable,
-            str(REPO / "scripts/dev/axp1znq_resolve.py"),
+            str(REPO / "scripts/dev/oqsbw1_resolve.py"),
             "--file",
             str(catalog),
             "--attempts",
@@ -198,7 +198,7 @@ def run_refresher(catalog: Path, tmp_root: Path, extra=()):
     return subprocess.run(
         [
             sys.executable,
-            str(REPO / "scripts/dev/axp1znq_refresh.py"),
+            str(REPO / "scripts/dev/oqsbw1_refresh.py"),
             "--root",
             str(tmp_root / "repos-for-ci"),
             "--attempts",
@@ -217,7 +217,7 @@ def main() -> int:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FrozenHandler)
     port = server.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    tmp = Path("/tmp/axp1-edge-proof")
+    tmp = Path("/tmp/oqsbw1-edge-proof")
     tmp.mkdir(exist_ok=True)
     failures = []
 

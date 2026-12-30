@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# AXP1-ZnQ (Architect's eXecution Protocol 1)
+# oQs-BW1 (oxyzenQ-systems Bot Work 1)
 
 The maintenance bot's one protocol: no CI lane marries a hardcoded
 server again. The owner named the bottleneck on
@@ -15,7 +15,7 @@ another hardcoded address waiting for its own bad hour. The answer is
 a tested address pool the bot curates, not a hardcoded default the
 tree prays for.
 
-Identity: **AXP1-ZnQ** stands for **Architect's eXecution Protocol 1**
+Identity: **oQs-BW1** stands for **oxyzenQ-systems Bot Work 1**
 — the expansion rides every mention of the name across the docs, the
 workflows and the scripts, by the owner's standing law. The name was
 adopted by night-solid-defense-1 for the Sunday sentinel; this task
@@ -55,14 +55,14 @@ is the protocol's front door.
 Both live in `scripts/dev/`, stdlib-only Python (urllib, socket,
 concurrent.futures — no third-party dependency joins the maintenance
 surface, the LTS law), and share one probe core
-(`scripts/dev/axp1znq_probe.py`) so a mirror the resolver picks and a
+(`scripts/dev/oqsbw1_probe.py`) so a mirror the resolver picks and a
 mirror the refresher keeps are measured the same way.
 
-**The resolver — `axp1znq_resolve.py`** — is the failover half, the
+**The resolver — `oqsbw1_resolve.py`** — is the failover half, the
 consumer CI lanes call:
 
 ```
-python3 scripts/dev/axp1znq_resolve.py \
+python3 scripts/dev/oqsbw1_resolve.py \
   --file repos-for-ci/apt-mirrors.txt \
   --probe-path dists/jammy/InRelease \
   --first
@@ -116,14 +116,14 @@ Sunday refresher probes the whole
 catalog through `dists/noble/InRelease` — curation judges the mirror
 pool itself, suite-agnostic; seat precision happens at resolve time.
 
-**The refresher — `axp1znq_refresh.py`** — is the catalog half, the
+**The refresher — `oqsbw1_refresh.py`** — is the catalog half, the
 Sunday pass the maintenance lane runs:
 
 ```
-python3 scripts/dev/axp1znq_refresh.py \
+python3 scripts/dev/oqsbw1_refresh.py \
   --root repos-for-ci \
   --probe-path dists/noble/InRelease \
-  --note-file "${RUNNER_TEMP}/axp1-address-note.txt"
+  --note-file "${RUNNER_TEMP}/oqsbw1-address-note.txt"
 ```
 
 It probes every catalog concurrently, keeps an address only when it
@@ -170,7 +170,7 @@ unwitnessed is the lie the catalog must not keep) while the resolver
 rides unchanged (freshness never blocks the pick); and the tcp kind
 refuses out-of-range ports as DOWN instead of letting the socket
 layer silently wrap them. The full law set is pinned by the eleven-law
-local harness (`scripts/dev/axp1znq_edge_proof.py`: the stale
+local harness (`scripts/dev/oqsbw1_edge_proof.py`: the stale
 refusal, the resolve-despite-age pick, the all-dead exit 1, the fresh
 survivor, the malformed-HTTP DOWN, the `--first` stdout purity, the
 index-404 DOWN, the witness law, duplicate-honesty-atomic-write, the
@@ -179,7 +179,7 @@ per client on a server that serves one and 403s the other).
 
 ## The wiring (the Sunday cadence)
 
-The maintenance lane (`oQs Guard - AXP1-ZnQ Supply-Chain
+The maintenance lane (`oQs Guard - oQs-BW1 Supply-Chain
 Sentinel`, cron `0 3 * * 0` — Sunday 03:00 UTC = 10:00 WIB) runs the
 refresher as the step directly after `Update dependencies` and before
 the supply-chain verdict, gated on `scan_only != true` like every
@@ -246,13 +246,13 @@ and sweeps every unclaimed lane branch, so an absent month cannot
 stack the queue the
 Sunday sentinel re-enters.
 The refresher never blocks the ship lane: it exits 0
-with warnings recorded; the red stays the verdict step's (AXP1-ZnQ —
-Architect's eXecution Protocol 1 — and its own exit-1 law).
+with warnings recorded; the red stays the verdict step's (oQs-BW1 —
+oxyzenQ-systems Bot Work 1 — and its own exit-1 law).
 
 Every apt fallback lane in the CI estate walks the resolver: no apt
 seat points at a hardcoded archive address anymore. The first port
 landed all six seats over three workflows (the seat inventory of
-the AXP1 era — the floor seat is the Alpine linux-lts 6.6 leg since
+the sentinel's first era — the floor seat is the Alpine linux-lts 6.6 leg since
 night-before-newyear-1): `netrunner-night-c77.yml`
 (the latest-kernel envelope's suite walk, its per-suite Release reads
 and its apt source lines), `supermassive.yml` (the jammy 5.15.0 floor
@@ -280,7 +280,7 @@ source being consumed). A lane adopts by swapping its address for a
 resolver call, so these move when their wiring wants it.
 
 The probe laws are proven, not claimed:
-`scripts/dev/axp1znq_edge_proof.py` serves a loopback InRelease whose
+`scripts/dev/oqsbw1_edge_proof.py` serves a loopback InRelease whose
 `Date:` header the harness controls and walks the verdict paths end
 to end — the stale refusal (a frozen index fails the max-age law, the
 never-empty guard keeps the catalog untouched, the lane calls the

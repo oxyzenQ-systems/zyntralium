@@ -154,10 +154,10 @@ jobs:
       - name: Resolve the archive's latest kernel
         run: |
           set -euo pipefail
-          # AXP1-ZnQ (Architect's eXecution Protocol 1;
+          # oQs-BW1 (oxyzenQ-systems Bot Work 1;
           # night-learning-into-darkness-1): the archive base comes
           # from the repos-for-ci catalog's failover walk
-          # (scripts/dev/axp1znq_resolve.py) - line 1 down, the lane
+          # (scripts/dev/oqsbw1_resolve.py) - line 1 down, the lane
           # moves on, the first address that answers is the one this
           # seat uses; a catalog with no live address exits 1 and the
           # step fails loud, never a dead default. The probe path is
@@ -179,10 +179,10 @@ jobs:
           # matters, the seat's own.
           MIRROR=""
           SUITES=""
-          for CANDIDATE in $(python3 scripts/dev/axp1znq_resolve.py \
+          for CANDIDATE in $(python3 scripts/dev/oqsbw1_resolve.py \
             --file repos-for-ci/apt-mirrors.txt \
             --candidates); do
-            echo "AXP1-ZnQ walk: ${CANDIDATE} - reading its dists/ listing"
+            echo "oQs-BW1 walk: ${CANDIDATE} - reading its dists/ listing"
             SUITES=$(curl -fsSL --retry 2 --retry-all-errors --connect-timeout 15 --max-time 90 \
               "${CANDIDATE}/dists/" \
               | grep -oE 'href="[a-z0-9]+/"' | cut -d'"' -f2 | tr -d '/' \
@@ -193,7 +193,7 @@ jobs:
             echo "FAIL: no catalog address served the dists/ listing - the walk names the evidence above"
             exit 1
           fi
-          echo "AXP1-ZnQ archive base: ${MIRROR}"
+          echo "oQs-BW1 archive base: ${MIRROR}"
           mkdir -p /tmp/stage/best && cd /tmp/stage/best
           echo "base suites: $(echo "$SUITES" | tr '\n' ' ')"
           RELEASES=$(for s in $SUITES; do

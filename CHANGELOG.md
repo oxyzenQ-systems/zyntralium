@@ -153,7 +153,7 @@ v80.0.0
   whatever outlives even the sized wall) is unchanged, and the
   shared script stays bit-to-bit with its reference default.
   Docs synced:
-  docs/MAINTENANCE.md, docs/AXP1-ZnQ.md, the pr-ship and janitor
+  docs/MAINTENANCE.md, docs/oQs-BW1.md, the pr-ship and janitor
   workflow headers, docs/README.md's audit index, and the dated
   audit record (docs/audits/NIGHT_MASTER_INFRA_1_ZYLAXIUM_BIT_TO_
   BIT_PORT_2026-12-18.md).
@@ -993,7 +993,7 @@ v80.0.0
   allowed-diff gates admit `repos-for-ci/`, the staging wall's
   explicit-path law holds, the refresher's note rides the commit
   body, and the `scan_only` red button skips the refresh whole). The
-  protocol's front door is [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md) —
+  protocol's front door is [docs/oQs-BW1.md](docs/oQs-BW1.md) —
   AXP1-ZnQ stands for Architect's eXecution Protocol 1, and every
   mention across the docs, the workflows and the scripts carries the
   expansion by the owner's standing law.
@@ -2006,7 +2006,7 @@ v80.0.0
   Pinned by the new tenth law of the edge proof
   (`axp1znq_edge_proof.py`: the quiet pass's explicit note, the
   moved pass's summary note, and the dry run's no-note), and the
-  `docs/AXP1-ZnQ.md` wiring prose now states the law with the
+  `docs/oQs-BW1.md` wiring prose now states the law with the
   run-50 evidence.
 
 - **night-depth-cleanup-2C-1: the histogram null-branch

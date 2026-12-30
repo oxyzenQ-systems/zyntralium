@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # PLATFORM: UNIX-only (Linux). zyntralium is a Linux-only tool.
 #
-# ZYNTRALIUM AXP1-ZnQ REFRESHER - the Sunday repos-for-ci catalog pass
-# (Architect's eXecution Protocol 1)
+# ZYNTRALIUM oQs-BW1 REFRESHER - the Sunday repos-for-ci catalog pass
+# (oxyzenQ-systems Bot Work 1)
 #
-"""The catalog half of AXP1-ZnQ (Architect's eXecution Protocol 1,
+"""The catalog half of oQs-BW1 (oxyzenQ-systems Bot Work 1,
 night-learning-into-darkness-1): every Sunday 10:00 WIB the
 maintenance lane re-probes the whole repos-for-ci catalog, keeps the
 addresses that answer AND serve a fresh index, and writes the file
@@ -59,7 +59,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from axp1znq_probe import (
+from oqsbw1_probe import (
     VERDICT_DOWN,
     VERDICT_PASS,
     parse_catalog,
@@ -68,13 +68,13 @@ from axp1znq_probe import (
 
 DOWN_LINE = re.compile(r"^# down (\d{4}-\d{2}-\d{2}) ")
 
-BANNER = "AXP1-ZnQ (Architect's eXecution Protocol 1) refresher"
+BANNER = "oQs-BW1 (oxyzenQ-systems Bot Work 1) refresher"
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "AXP1-ZnQ (Architect's eXecution Protocol 1) refresher: re-probe a "
+            "oQs-BW1 (oxyzenQ-systems Bot Work 1) refresher: re-probe a "
             "repos-for-ci catalog tree and write back the tested survivors."
         )
     )
@@ -253,11 +253,11 @@ def main() -> int:
     args = build_parser().parse_args()
     root = Path(args.root)
     if not root.is_dir():
-        print(f"AXP1-ZnQ refresher: {root} is not a directory", file=sys.stderr)
+        print(f"oQs-BW1 refresher: {root} is not a directory", file=sys.stderr)
         return 1
     catalogs = sorted(root.glob("*.txt"))
     if not catalogs:
-        print(f"AXP1-ZnQ refresher: no *.txt catalog under {root}", file=sys.stderr)
+        print(f"oQs-BW1 refresher: no *.txt catalog under {root}", file=sys.stderr)
         return 1
 
     today = datetime.now(timezone.utc).date().isoformat()
@@ -266,10 +266,10 @@ def main() -> int:
     for record in records:
         print(record["summary"])
         if record["critical"]:
-            print("::warning::AXP1-ZnQ address refresh hit a critical state - CALL THE OWNER")
+            print("::warning::oQs-BW1 address refresh hit a critical state - CALL THE OWNER")
         elif record.get("warn"):
             print(
-                f"::warning::AXP1-ZnQ address refresh: {record['path'].name} active pool "
+                f"::warning::oQs-BW1 address refresh: {record['path'].name} active pool "
                 f"below the {args.min_lines}-address floor - CALL THE OWNER"
             )
 
@@ -292,7 +292,7 @@ def main() -> int:
         if not note_lines:
             note_lines = [f"{BANNER}: no catalog moved this pass"]
         Path(args.note_file).write_text("\n".join(note_lines) + "\n", encoding="utf-8")
-        print(f"AXP1-ZnQ refresher: commit note written to {args.note_file}")
+        print(f"oQs-BW1 refresher: commit note written to {args.note_file}")
     return 0
 
 
