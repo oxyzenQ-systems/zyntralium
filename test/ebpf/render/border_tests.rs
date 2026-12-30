@@ -68,7 +68,7 @@ fn lerp_mixes_channels_perceptually() {
 /// The rail ramp (oQs), BOTH engines (NIGHT-improve-41):
 /// the legacy rungs (256 and below) sweep the encoded-channel dark
 /// anchor exactly as they always have — the fallback contract is
-/// byte-for-byte — while TrueColor rides the chroma dragon engine:
+/// byte-for-byte — while TrueColor rides the oQs-ZADC chroma engine:
 /// the perceptual anchor (42% OKLab L, hue preserved) at the edges,
 /// the full brand at the glow, and the two anchors are DIFFERENT
 /// triples (the domains differ by design: perceived lightness vs

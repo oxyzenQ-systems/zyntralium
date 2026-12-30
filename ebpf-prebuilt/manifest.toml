@@ -16,10 +16,10 @@
 # binaries embed.
 
 schema = 2
-generated = "2026-12-30T19:15:48Z"
+generated = "2026-12-30T20:28:40Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "c85a2c5c8df4ca700a0810cb66c89b21f90ad6ef94b2e85bb2f909a43e1449df"
+ebpf_tree_blake3 = "1dc6f131f6366810d7630bd566c4ebfe04ee0e9780c90a90d8d197ec293632bd"
 built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]

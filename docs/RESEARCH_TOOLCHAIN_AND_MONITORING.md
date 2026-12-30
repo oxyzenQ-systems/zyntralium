@@ -196,7 +196,7 @@ What the observer stack measures today, from the BPF layer up:
 The last two rows are the class frontier zyntralium already owns: no
 other tool in the set can say "the counter that names the consumer
 is the same counter that enforces the cap" (the observer IS the
-limiter's data source — the cosmic dragon architecture's
+limiter's data source — the oQs-ZADC architecture's
 principle 5), and none of
 them carries a session-accumulated view that survives quiet
 periods.
@@ -250,7 +250,7 @@ ahead of the reference set.
 - **Reverse-DNS / SNI enrichment of endpoints**: bandwhich makes
   this optional for a reason — resolution is slow, cached, and
   stale; IPs are honest. Rejected unless a future owner task asks.
-- **History / persistence / daemon mode**: violates the cosmic dragon
+- **History / persistence / daemon mode**: violates the oQs-ZADC
   architecture's principle 3 (one-shot, no daemons) and the fail-safe detach
   contract. Rejected structurally.
 - **UID rollup**: the identity map already knows UIDs, so a

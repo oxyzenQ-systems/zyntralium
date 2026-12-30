@@ -149,7 +149,7 @@ ceiling. On the datapath, the NIGHT-perf-1 shape removed 200k BPF
 helper calls per second at 100 kpps from the observer's hot path, and
 the enforcement path's math keeps its bounds under burst (NIGHT-lts-8
 consume-retry). The honest ceiling to plan around: the eBPF maps carry
-1024-entry class limits (docs/COSMIC_DRAGON_ARCHITECTURE.md, "known
+1024-entry class limits (docs/OQS_ZADC_ARCHITECTURE.md, "known
 limits, documented not hidden"), so a host with more concurrently
 tracked identities than the map ceilings allow is outside the
 supported envelope — check `zyntralium doctor` and the architecture doc

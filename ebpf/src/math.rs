@@ -246,7 +246,7 @@ pub struct Bucket {
 /// delivered CE-marked byte is a byte that never becomes a
 /// loss-and-retransmission pair, booked one-for-one (the estimate's
 /// conservative floor). The saved total carries no other live
-/// booking; the derivation histories live in docs/COSMIC_DRAGON_ARC.md
+/// booking; the derivation histories live in docs/OQS_ZADC_ARC.md
 /// and the schema contract history. Every pre-v28 reader of the head
 /// and the v26 tail reads unchanged.
 #[repr(C)]

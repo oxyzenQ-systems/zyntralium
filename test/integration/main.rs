@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Integration tests for zyntralium (the cosmic dragon architecture — pure eBPF).
+//! Integration tests for zyntralium (the oQs-ZADC architecture — pure eBPF).
 //!
 //! One test binary, split by surface (NIGHT-docs-4) so every file
 //! stays under the 500-LOC cap that `scripts/gates/check-loc.sh` enforces
@@ -24,7 +24,7 @@
 //! - `output_hygiene` — the byte-shape law every CLI lane carries
 //!   (one terminal newline, no trailing whitespace, no doubled blank
 //!   line; night-depth-infra-1)
-//! - `architecture_pins` — the cosmic dragon layer-discipline pins
+//! - `architecture_pins` — the oQs-ZADC layer-discipline pins
 //!   (NIGHT-dinner-15: rootless source-contract pins over src/ —
 //!   the cli/terminal/pin/math/sanitizer/mutation single-path rules)
 //!

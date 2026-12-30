@@ -109,7 +109,7 @@ first-time reader, and this page pays it once, up front.
   Layer 1 RECWN (the ingress receive window), Layer 2 ECN-CE (mark
   instead of drop), Layer 3 EDT (the egress socket pacing), Layer 4
   the quota telemetry books (schema v28). (INNOVATIONS.md,
-  COSMIC_DRAGON_ARC.md)
+  OQS_ZADC_ARC.md)
 - **ECN-CE**: ECN with the Congestion Experienced mark (RFC 3168) —
   an ECT-capable packet delivered with CE set instead of dropped,
   the wire shape the ECN-first policing lane books one-for-one into
@@ -376,22 +376,23 @@ first-time reader, and this page pays it once, up front.
   — live cgroup counts past the product's own caps.
 - **The sandbox**: the local KVM micro-VM for root testing without
   touching the host ([SANDBOX.md](SANDBOX.md)).
-- **The cosmic dragon**: the pure-eBPF architecture's name — one
+- **oQs-ZADC**: the pure-eBPF architecture's name (Zenlysium
+  Adaptive Dynamic Curiosity) — one
   hooking layer, cgroup v2, Linux-only
-  ([COSMIC_DRAGON_ARCHITECTURE.md](COSMIC_DRAGON_ARCHITECTURE.md)).
-- **the cosmic dragon engine**: the enforcement core's name
+  ([OQS_ZADC_ARCHITECTURE.md](OQS_ZADC_ARCHITECTURE.md)).
+- **the oQs-ZADC engine**: the enforcement core's name
   (NIGHT-improve-68) — the six-layer verdict path that polices
   smooth, the architecture's heart
   ([INNOVATIONS.md](INNOVATIONS.md)).
-- **The cosmic dragon arc**: the canonical index document of the
+- **The oQs-ZADC arc**: the canonical index document of the
   enforcement core — the fourteen scales, the estate map, the quota-saver
-  roadmap ([COSMIC_DRAGON_ARC.md](COSMIC_DRAGON_ARC.md)); the named
-  whole animal — the architecture, the engine, and the render
+  roadmap ([OQS_ZADC_ARC.md](OQS_ZADC_ARC.md)); the named
+  whole estate — the architecture, the engine, and the render
   lineage each keep their own entry on this page.
-- **the cosmic dragon render engine**: cosmostrix's diff-based
-  renderer whose discipline `src/terminal/diff.rs` ports (QA.md Q8)
-  — the render lineage, distinct from the enforcement engine.
-- **The purple**: the brand color and the dragon's tone
+- **the oQs-ZADC render engine**: the diff-based renderer of the
+  cosmostrix lineage whose discipline `src/terminal/diff.rs` ports
+  (QA.md Q8) — the render lineage, distinct from the enforcement engine.
+- **The purple**: the brand color and the oQs-ZADC tone
   ([BRANDING.md](BRANDING.md)); regular purple is the brand layer,
   warn yellow the finding layer, suggestion white the recovery
   layer.

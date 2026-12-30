@@ -112,7 +112,7 @@ the `bytes_saved_by_recwn` key keeps its place reading zero since
 v30 (the retirements are documented with the bookings below).
 
 The bookings, one law each (the derivations live in
-docs/COSMIC_DRAGON_ARC.md's Layer 4 section):
+docs/OQS_ZADC_ARC.md's Layer 4 section):
 
 - `bytes_saved_by_recwn` — RETIRED (night-recvn-audit, schema v30).
   The v28-era law read `(bytes_allowed / clamped) x (default -
@@ -185,7 +185,7 @@ with the clamp, the mark, or the pace — `dropped` grows and
 `bytes_saved_total` flattens, and the honest wire savings is the
 A/B harness's number (section 8), not the booked counterfactual.
 The lane-by-lane physics live in the layers above and in
-docs/COSMIC_DRAGON_ARC.md's Layer 4 section (the lane docs); the
+docs/OQS_ZADC_ARC.md's Layer 4 section (the lane docs); the
 schemas are v25 RECWN, v26 ECN, v27 EDT, v28 telemetry, v29/v30 the
 retirements. USAGE.md's
 status section carries the same distinction for the surface reader.
@@ -416,7 +416,7 @@ measure, which is a new campaign, not this one.
   the 2026-11-07 host run recorded in its header: v80.1.0 vs v80.0.0
   at 100kb — overrun download 87.58% vs 87.33%, bounded upload
   16.44% vs 16.86%.
-- **The lane docs** — docs/COSMIC_DRAGON_ARC.md (Layers 1-4 and the
+- **The lane docs** — docs/OQS_ZADC_ARC.md (Layers 1-4 and the
   booking math), the live proofs `scripts/bench/recwn-probe.sh`,
   `scripts/bench/ecn-probe.sh`, `scripts/bench/edt-probe.sh`, and
   the README's "The formulas" block (the booking laws, their
