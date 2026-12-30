@@ -5,7 +5,7 @@
 
 # Kernel Compatibility
 
-> Requirements for running zyntralium (the cosmic dragon architecture).
+> Requirements for running zyntralium (the oQs-ZADC architecture).
 > CO-RE portability: the objects need none — the measured audit (night-core-1, 2026-11-12:
 > docs/audits/NIGHT_CORE_1_CO_RE_PORTABILITY_AUDIT_2026-11-12.md) counted ONE kernel-internal field
 > read (`bpf_sock.protocol` @ frozen UAPI offset 12, two guard sites) and parsed both shipped
@@ -207,6 +207,7 @@ Check: `stat -fc %T /sys/fs/cgroup` should return `cgroup2fs`.
 | **openSUSE Tumbleweed** | 6.x | Should work | Not yet tested |
 | **CentOS Stream 9** | 5.14 | Should work | Edge case — BELOW the 6.6.0 floor; upgrade the kernel (any current LTS qualifies) |
 | **Alpine (linux-lts)** | 6.6 | THE FLOOR | The CI floor lane boots the newest linux-lts-6.6.y kernel (the v3.20 branch) in a KVM micro-VM on every qualifying push — musl-native userland beside the musl static binary |
+| **Linux mainline (PPA)** | 7.4 | Runtime-verified in CI | The mainline family leg boots the newest v7.4.x mainline build from Canonical's mainline PPA (kernel.ubuntu.com — the rc builds excluded) in the KVM micro-VM on every push (night-cybermaster-1) |
 
 ## Testing Matrix
 
@@ -221,6 +222,7 @@ Check: `stat -fc %T /sys/fs/cgroup` should return `cgroup2fs`.
 - [x] 7.0 (Ubuntu 26.04)
 - [x] 7.1 (CachyOS VM)
 - [x] 7.3 (the supermassive battery's best-specs envelope boots the archive's dynamically-resolved latest kernel — 7.3.0-11-generic since the ledger's arming census, run 44595619920 — and every watched run since measured it green end to end: engine test, survival, rigs, and the verifier budget census that prices the walk ledger)
+- [x] 7.4 (the mainline family leg boots the newest v7.4.x mainline build from Canonical's mainline PPA in the KVM micro-VM on every push — the family-anchored resolver, the rc builds excluded, the 7.4.* cmdline witness naming the family; night-cybermaster-1)
 - [x] 6.1 LTS (the bookworm leg booted the newest 6.1.0-ABI Debian kernel in the KVM micro-VM until night-before-newyear-1 — the floor moved to 6.6 LTS and the 6.1 leg retired as below-floor; first record: run 44163461435 — fast + surface green, and the historical verification stands)
 - [x] 6.6 LTS (the alpinelts leg boots the newest 6.6.y Alpine LTS kernel in the KVM micro-VM on every push; the leg booted Arch's 6.6 first — run 44163461435 — and the source swapped to Alpine v3.20's CDN-backed linux-lts after the 2026-11-21 archive outage, the family unchanged)
 - [x] 6.8 (the noble leg boots the newest 6.8.0-ABI Ubuntu 24.04 GA kernel in the KVM micro-VM on every push — the family's only live surface since night-runner-2 retired it from the hosted fleet; first record: run 44163461435 — fast + surface green)

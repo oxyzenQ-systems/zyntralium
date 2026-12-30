@@ -40,8 +40,8 @@
 # host/machine, where they run at full depth on demand
 # (scripts/sandbox/zyntralium-sandbox.sh --endurance — the lane the
 # SAFETY_ANALYSIS contract always pointed at). Depth is never cut
-# in CI: every push proves the four depth suites on both kernel
-# envelopes plus the arm64 host.
+# in CI: every push proves the four depth suites on every kernel
+# envelope plus the arm64 host.
 #
 # The arm64 variant (the owner's arm64 mandate): the IDENTICAL
 # shard contract, run HOST-NATIVE on the free arm64 runner
@@ -158,7 +158,9 @@ jobs:
   # payload plus EVERY kernel envelope (night-kernel-matrix-1 grew
   # the pair into the family matrix: the Alpine LTS 6.6 floor since
   # night-before-newyear-1 (the jammy 5.15.0 floor deb before it),
-  # the dynamically resolved Ubuntu latest, the noble 6.8 GA), each
+  # the dynamically resolved Ubuntu latest, the noble 6.8 GA, and
+  # the mainline 7.4 family from Canonical's mainline PPA since
+  # night-cybermaster-1), each
   # packed
   # with the SAME userland into its own initramfs (the rootfs draws
   # from ubuntu:24.04, the guest tooling's ABI - python3, nft,
@@ -166,7 +168,7 @@ jobs:
   # artifacts are the only thing the VM shards download; no shard
   # pays for a toolchain, a cargo tree, or a kernel resolver again.
   stage:
-    name: supermassive e2e - stage (payload + three kernel envelopes)
+    name: supermassive e2e - stage (payload + four kernel envelopes)
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -685,7 +687,134 @@ jobs:
             *)  echo "FAIL: CONFIG_VIRTIO_NET=$VNET - no usable virtio-net driver on this kernel"; exit 1 ;;
           esac
 
-      # The userland, held CONSTANT across both envelopes on purpose
+      # The mainline 7.4 leg (night-cybermaster-1, the owner's ask:
+      # a CI lane that runs the suites on kernel 7.4): kernel.org's
+      # mainline releases prebuilt as generic debs by Canonical's
+      # mainline PPA (kernel.ubuntu.com/mainline) - the same deb
+      # walk the noble leg owns, anchored to the FAMILY: v7.4* with
+      # the -rc builds excluded (pre-release is not the family), the
+      # newest 7.4.x winning via sort -V. When 7.4.1 ships the
+      # resolver walks onto it inside the anchor; when 7.5 becomes
+      # mainline this leg STAYS on the 7.4 family (the noble leg's
+      # own family-anchor law) while the dynamic best leg carries
+      # the archive's newest the day Ubuntu ships it. The v7.4
+      # deb pair measured live before this step was written: virtio
+      # fully built-in (CONFIG_VIRTIO_NET=y, CONFIG_VIRTIO=y,
+      # CONFIG_VIRTIO_PCI=y, CONFIG_FAILOVER=y, CONFIG_NET_FAILOVER=y
+      # - the no-modules branch), the modules .ko.zst-compressed
+      # (CONFIG_MODULE_COMPRESS=y - the staging walk decompresses
+      # zst beside xz should a family member ever flip a flag to =m),
+      # the config at mods/boot/config-<KVER>, the module tree at
+      # usr/lib/modules (the usr-merge). No mirror exists for the
+      # PPA (the single-host class the Alpine leg's mirror walk
+      # exists to avoid): a downed host reddens THIS leg loudly with
+      # the listing evidence, never silently.
+      - name: Fetch the mainline 7.4 kernel (the 7.4 family leg)
+        run: |
+          set -euo pipefail
+          BASE="https://kernel.ubuntu.com/mainline"
+          IDX=$(curl -fsSL --retry 3 --retry-all-errors --retry-delay 10 \
+            --connect-timeout 15 --max-time 120 "$BASE/")
+          VDIR=$(echo "$IDX" | grep -oE 'href="v7\.4(\.[0-9]+)?/"' \
+            | cut -d'"' -f2 | sort -uV | tail -1 || true)
+          if test -z "$VDIR"; then
+            echo "FAIL: no v7.4* release directory in the mainline PPA index - listing evidence:"
+            echo "$IDX" | grep -oE 'href="v7[^"]*"' | sort -uV | tail -10 || true
+            exit 1
+          fi
+          echo "resolved: ${VDIR%/} (family anchor v7.4, the rc builds excluded)"
+          mkdir -p /tmp/stage/mainline && cd /tmp/stage/mainline
+          AMD="$BASE/${VDIR%/}/amd64"
+          AIDX=$(curl -fsSL --retry 3 --retry-all-errors --retry-delay 10 \
+            --connect-timeout 15 --max-time 120 "$AMD/")
+          IMG=$(echo "$AIDX" | grep -oE 'linux-image-unsigned-[^"]*_amd64\.deb' | sort -u | tail -1)
+          MODPKG=$(echo "$AIDX" | grep -oE 'linux-modules-[^"]*_amd64\.deb' | sort -u | tail -1)
+          if test -z "$IMG" || test -z "$MODPKG"; then
+            echo "FAIL: no image+modules deb pair in $AMD - listing evidence:"
+            echo "$AIDX" | grep -oE 'href="[^"]*\.deb"' | head -10 || true
+            exit 1
+          fi
+          KVER=$(echo "$IMG" | sed -n 's/^linux-image-unsigned-\(.*\)-generic_.*$/\1/p')
+          test -n "$KVER" || { echo "FAIL: no KVER parsed out of $IMG"; exit 1; }
+          echo "kernel: $KVER (debs: $IMG + $MODPKG)"
+          curl -fL --retry 3 --retry-all-errors --retry-delay 10 \
+            --connect-timeout 15 --max-time 600 -o "$IMG" "$AMD/$IMG"
+          curl -fL --retry 3 --retry-all-errors --retry-delay 10 \
+            --connect-timeout 15 --max-time 600 -o "$MODPKG" "$AMD/$MODPKG"
+          rm -rf img mods && mkdir -p img mods
+          dpkg-deb -x "$IMG" img
+          dpkg-deb -x "$MODPKG" mods
+          VMLINUZ=$(find img/boot -name 'vmlinuz-*' | head -1)
+          if test -z "$VMLINUZ"; then
+            echo "FAIL: no vmlinuz inside the image deb - img/boot contents:"
+            ls -la img/boot || true
+            exit 1
+          fi
+          cp "$VMLINUZ" /tmp/stage/mainline/vmlinuz-floor
+          echo "kernel: $(du -h /tmp/stage/mainline/vmlinuz-floor | cut -f1) at /tmp/stage/mainline/vmlinuz-floor"
+          CFG=""
+          for c in "img/boot/config-$KVER" "mods/boot/config-$KVER"; do
+            test -f "$c" && CFG="$c" && break
+          done
+          test -n "$CFG" || {
+            echo "FAIL: no config-$KVER in either deb - boot trees:"
+            ls img/boot mods/boot || true
+            exit 1
+          }
+          MODROOT="mods/lib/modules/$KVER"
+          test -d "$MODROOT" || MODROOT="mods/usr/lib/modules/$KVER"
+          test -d "$MODROOT" || {
+            echo "FAIL: no module tree for $KVER in the modules deb - contents:"
+            find mods -maxdepth 4 -type d | head -10 || true
+            exit 1
+          }
+          VNET=$(sed -n 's/^CONFIG_VIRTIO_NET=\(.*\)$/\1/p' "$CFG")
+          case "$VNET" in
+            y)  echo "virtio_net built-in (=y) - no modules to stage" ;;
+            m)  STG="/tmp/stage/mainline/virtio-mods/lib/modules/$KVER/kernel"
+                mkdir -p "$STG/net/core" "$STG/drivers/net"
+                stage_mod() {
+                  mod=$1; dir=$2; flag=$3
+                  WANT=$(sed -n "s/^CONFIG_$flag=\(.*\)$/\1/p" "$CFG")
+                  if [ "$WANT" = "m" ]; then
+                    SRC=$(find "$MODROOT/kernel/$dir" -maxdepth 1 -name "$mod.ko*" 2>/dev/null | head -1)
+                    test -n "$SRC" || { echo "FAIL: $mod.ko* absent from the modules deb (config says =m)"; exit 1; }
+                    case "$SRC" in
+                      *.zst) zstd -dc "$SRC" > "$STG/$dir/$mod.ko" ;;
+                      *.xz)  xz -dc "$SRC" > "$STG/$dir/$mod.ko" ;;
+                      *)     cp "$SRC" "$STG/$dir/$mod.ko" ;;
+                    esac
+                  fi
+                }
+                stage_mod failover net/core FAILOVER
+                stage_mod net_failover drivers/net NET_FAILOVER
+                stage_mod virtio_net drivers/net VIRTIO_NET
+                # The transport pair, optional (the noble leg's boot
+                # lesson): the walk stages whatever the deb ships,
+                # decompressing zst or xz to the plain .ko the init's
+                # insmod chain loads.
+                stage_opt() {
+                  mod=$1; dir=$2
+                  SRC=$(find "$MODROOT/kernel/$dir" -maxdepth 1 -name "$mod.ko*" 2>/dev/null | head -1)
+                  test -n "$SRC" || return 0
+                  mkdir -p "$STG/$dir"
+                  case "$SRC" in
+                    *.zst) zstd -dc "$SRC" > "$STG/$dir/$mod.ko" ;;
+                    *.xz)  xz -dc "$SRC" > "$STG/$dir/$mod.ko" ;;
+                    *)     cp "$SRC" "$STG/$dir/$mod.ko" ;;
+                  esac
+                }
+                stage_opt virtio_ring drivers/virtio
+                stage_opt virtio drivers/virtio
+                stage_opt virtio_pci_legacy_dev drivers/virtio
+                stage_opt virtio_pci_modern_dev drivers/virtio
+                stage_opt virtio_pci drivers/virtio
+                echo "staged virtio modules: $(du -sh /tmp/stage/mainline/virtio-mods | cut -f1)"
+                echo "  at /tmp/stage/mainline/virtio-mods" ;;
+            *)  echo "FAIL: CONFIG_VIRTIO_NET=$VNET - no usable virtio-net driver on this kernel"; exit 1 ;;
+          esac
+
+      # The userland, held CONSTANT across every envelope on purpose
       # (the leg's only variables are the kernel and the resource
       # envelope): one assemble() walk per envelope directory, the
       # docker-export userland staged with the checkout tree, the
@@ -696,7 +825,7 @@ jobs:
       # to the boot pair (kernel + initramfs) before the artifact
       # upload - the shards download the bundle, never the build
       # furniture.
-      - name: Assemble the micro-VM rootfs (three envelopes)
+      - name: Assemble the micro-VM rootfs (four envelopes)
         run: |
           set -euo pipefail
           SUITE=ubuntu:24.04
@@ -780,6 +909,7 @@ jobs:
           assemble /tmp/stage/best
           assemble /tmp/stage/noble
           assemble /tmp/stage/alpinelts
+          assemble /tmp/stage/mainline
 
       - name: Upload the latest-kernel micro-VM bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
@@ -800,6 +930,13 @@ jobs:
         with:
           name: e2e-vm-alpinelts
           path: /tmp/stage/alpinelts
+          retention-days: 3
+
+      - name: Upload the mainline 7.4 micro-VM bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          name: e2e-vm-mainline
+          path: /tmp/stage/mainline
           retention-days: 3
 
   # ── the arm64 stage: the payload once, on the arm silicon ───────────
@@ -862,7 +999,7 @@ jobs:
           path: target/aarch64-unknown-linux-musl/pro-native-arm64-musl/zyntralium
           retention-days: 3
 
-  # ── the per-push shards: fast + surface, three envelopes ────────────
+  # ── the per-push shards: fast + surface, four envelopes ─────────────
   # Every shard: download the staged bundle, boot (or stage natively),
   # run ONE slice, grep the verdict. The wall clock is the slowest
   # SINGLE shard — the owner's night-T-1 target, never the sum of the
@@ -907,6 +1044,16 @@ jobs:
             profile: best
             shard: surface
             kglob: ""
+            vm_timeout: 720
+          - title: supermassive e2e - fast lane (nonroot + limiter depth, the mainline 7.4 kernel)
+            profile: mainline
+            shard: fast
+            kglob: "7.4.*"
+            vm_timeout: 600
+          - title: supermassive e2e - surface lane (smoke + quota A/B, the mainline 7.4 kernel)
+            profile: mainline
+            shard: surface
+            kglob: "7.4.*"
             vm_timeout: 720
           - title: supermassive e2e - fast lane (nonroot + limiter depth, the native arm64 runner host)
             profile: arm64
