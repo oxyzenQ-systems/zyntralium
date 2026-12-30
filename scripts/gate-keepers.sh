@@ -163,6 +163,12 @@
 #       figure, current and retired; a figure re-echoed into
 #       README.md reds the push — the README carries the story and
 #       the pointer, never the numbers)
+#  27.  Tracked names (night-cybermaster-1 —
+#       scripts/gates/check-tracked-names.sh: the wall behind
+#       .gitignore — no git-TRACKED file carries a secret name or a
+#       junk name, whatever put it there: a git add -f, a rename, a
+#       tool writing into the tree. The two tracked eBPF objects
+#       under ebpf-prebuilt/ are the one exception)
 # Pre-commit hook (NIGHT-dinner-1): the first wholesale run on a
 # clone self-installs .githooks/pre-commit (git config
 # core.hooksPath=.githooks — repo-local, never --global), so every
@@ -1081,6 +1087,23 @@ if [ -f scripts/gates/check-readme-prices.sh ]; then
 	fi
 else
 	skip "check-readme-prices.sh not found — skipping"
+fi
+
+# ── 27. Tracked Names (night-cybermaster-1) ──────────────────────────────
+# The wall behind .gitignore: the ignore file stops a careless
+# `git add`; this seat stops the path around it (git add -f, a
+# rename, a tool writing into the tree) by failing the wholesale run
+# on the tracked path itself, by name.
+header "Tracked Names (check-tracked-names.sh)"
+if [ -f scripts/gates/check-tracked-names.sh ]; then
+	if bash scripts/gates/check-tracked-names.sh 2>&1; then
+		info "no secret or junk name is tracked (.gitignore is the first wall, this gate the second)"
+		PASS=$((PASS + 1))
+	else
+		fail "a secret or junk name is tracked — untrack it: git rm --cached <path> (see the list above)"
+	fi
+else
+	skip "check-tracked-names.sh not found — skipping"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────
