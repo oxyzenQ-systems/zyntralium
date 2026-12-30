@@ -9,7 +9,7 @@ version = "80.8.1"
 # repo speaks one edition. Migration verified clean: the 2024 hard
 # errors (unsafe attributes, unsafe extern blocks, static mut refs)
 # have zero call sites in src/, build.rs, build/ or test/ — the eBPF
-# sources already rode 2024 via #[unsafe(no_mangle)]. toolchain 1.98
+# sources already rode 2024 via #[unsafe(no_mangle)]. toolchain 1.101
 # (rust-version below) is far above the 2024 floor of 1.85, and gate
 # 10's toolchain contract is untouched (edition and channel are
 # different axes).
@@ -39,7 +39,7 @@ keywords = ["bandwidth", "network", "rate-limiter", "linux", "ebpf"]
 #   peers ("linux", "ebpf") already pointed at the same axis.
 # Registry limit is 5 categories; 3 used.
 categories = ["command-line-utilities", "network-programming", "os::linux-apis"]
-rust-version = "1.98"
+rust-version = "1.101"
 # NIGHT-ask-2: the crates.io ship set (cosmostrix include/exclude
 # lineage; NIGHT-ask-1 opened the lane, this task made it
 # full-featured). Structural fact, verified live twice on this
@@ -248,7 +248,7 @@ libc = "0.2"
 # the map writes went by-value -> by-reference (HashMap::insert and
 # Array::set now borrow their values; seven call sites across the
 # limiter, zero semantic delta — every written value is a Copy Pod
-# row). MSRV 1.98.0 matches this manifest's rust-version byte for
+# row). MSRV 1.98.0 matched this manifest's rust-version of the day byte for
 # byte (no toolchain, no gate-10 move). The kernel side joined the
 # same wave the same day — the owner call taken: aya-ebpf 0.2.1 ->
 # 0.3.0 (night-enhance-1's kernel half), the satellite family riding
@@ -292,7 +292,7 @@ optional = true
 # dormant one. On a registry tarball the feature compiles against the
 # maintainer-built objects staged from ebpf-prebuilt/ (build.rs's
 # registry lane), so the install needs NO nightly toolchain: stable
-# 1.98 builds the userspace, the objects ride embedded — the same
+# 1.101 builds the userspace, the objects ride embedded — the same
 # bytes the GitHub Release binaries embed. The dormant lane (stable
 # binary, eBPF surfaces answering their honest refusal) is now the
 # OPT-IN: `cargo build/test --no-default-features`. A git checkout

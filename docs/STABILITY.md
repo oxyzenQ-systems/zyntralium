@@ -25,7 +25,7 @@
 |---|---|---|
 | **Runtime (every install)** | kernel 6.6.0+, cgroup v2 unified hierarchy, BPF filesystem, root. One self-contained binary. | The kernel's eBPF UAPI — stable ABI, verified matrix in [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md) |
 | **Release artifacts** | Nothing else. Each tarball is `zyntralium` + `LICENSE` + `README.md`; the manifest-pinned eBPF objects ride inside the binary (`include_bytes!`, aligned + structurally validated at build time). | CI embeds the tracked `ebpf-prebuilt/` objects and verifies their manifest/source-tree pins; consumer machines need no eBPF toolchain |
-| **Build from source** | rustup with the stable `1.98.1` pin (userspace), the dated `nightly-2026-09-18` pin (eBPF objects only, nested build in `build.rs`), bpf-linker `0.11.1` prebuilt. | All three installed by one command: `scripts/dev/bootstrap-ebpf.sh` |
+| **Build from source** | rustup with the stable `1.101.0` pin (userspace), the dated `nightly-2026-09-18` pin (eBPF objects only, nested build in `build.rs`), bpf-linker `0.11.1` prebuilt. | All three installed by one command: `scripts/dev/bootstrap-ebpf.sh` |
 
 The split is deliberate. The userspace binary — the CLI, output
 rendering, rate parsing, every verb's plumbing — builds on the

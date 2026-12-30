@@ -73,7 +73,7 @@ env:
   # Keep in sync with rust-toolchain.toml + Cargo.toml rust-version
   # (enforced by scripts/gates/check-rust-version-sync.sh; bump via
   # scripts/dev/rust-version-to.sh).
-  RUST_VERSION: "1.98.1"
+  RUST_VERSION: "1.101.0"
   # NIGHT-strict-2: strict CI build — warning = failure, matching
   # ci.yml and release.yml. Registry dependencies stay warning-capped
   # (--cap-lints allow), so only workspace-local code can fail.

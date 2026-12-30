@@ -412,7 +412,7 @@ independent machine.
 
 The recipe is fully pinned and committed:
 
-- the Rust toolchain pin (`rust-toolchain.toml`, `1.98.1`) and the
+- the Rust toolchain pin (`rust-toolchain.toml`, `1.101.0`) and the
   eBPF objects pinned by `ebpf-prebuilt/manifest.toml`; the release
   workflow verifies both object hashes and the source-tree pin before
   building

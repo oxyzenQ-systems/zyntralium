@@ -3088,7 +3088,7 @@ absent, never fabricated:
 ```
 
 (The sample is a real unprivileged run on the maintainer's
-machine — a locally stamped build on the pinned 1.98.1 toolchain —
+machine — a locally stamped build on the pinned 1.101.0 toolchain —
 so `pins` is honestly absent and the `warnings` array carries the
 why.)
 

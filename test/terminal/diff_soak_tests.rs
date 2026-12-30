@@ -136,11 +136,12 @@ impl MiniTerm {
                 lines.len()
             );
         }
-        for r in visible..self.height {
+        for (r, row) in self.rows[visible..self.height].iter().enumerate() {
+            let r = visible + r;
             assert!(
-                self.rows[r].is_empty(),
+                row.is_empty(),
                 "ghost row {r}: stale content below the frame ({:?})",
-                self.rows[r]
+                row
             );
         }
     }

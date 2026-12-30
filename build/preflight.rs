@@ -158,11 +158,11 @@ mod tests {
         // "<name>-<host-triple>" line per toolchain, possibly suffixed
         // "(active)" / "(default)". The preflight's toolchain probe
         // must accept the pin and reject lookalikes.
-        let list = "1.98.1-x86_64-unknown-linux-gnu (active, default)\n\
+        let list = "1.101.0-x86_64-unknown-linux-gnu (active, default)\n\
                     nightly-2026-09-18-x86_64-unknown-linux-gnu\n\
                     stable-x86_64-unknown-linux-gnu\n";
         assert!(list_has_toolchain(list, "nightly-2026-09-18"));
-        assert!(list_has_toolchain(list, "1.98.1"));
+        assert!(list_has_toolchain(list, "1.101.0"));
         assert!(!list_has_toolchain(list, "nightly-2026-09-17"));
 
         // A longer pin sharing the prefix must NOT match: only the

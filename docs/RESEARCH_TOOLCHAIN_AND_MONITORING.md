@@ -41,7 +41,7 @@ requirements, and separating them is the whole answer:
 Everything a user or operator runs — the CLI, the monitor, the
 limiter, the map reads, the JSON output — is the userspace half and
 compiles, tests, and ships on the root toolchain pin
-(`rust-toolchain.toml`: `1.98.1`, stable). This is why the default
+(`rust-toolchain.toml`: `1.101.0`, stable). This is why the default
 `cargo build` of zyntralium never touches nightly and why the
 featureless (dormant-mode) build is a stable-only contract.
 
@@ -89,7 +89,7 @@ smallest possible surface, and this is worth stating as the
 contract rather than as debt:
 
 - **The root pipeline is stable-only.** `rust-toolchain.toml` pins
-  stable 1.98.1; every build outside `ebpf/` resolves it.
+  stable 1.101.0; every build outside `ebpf/` resolves it.
 - **The nightly pin is dated and scoped.** `ebpf/rust-toolchain.toml`
   resolves only for cargo invocations with cwd inside `ebpf/` (the
   nested build the root `build.rs` drives). A floating nightly could

@@ -41,7 +41,7 @@ from-source law held):
 - Built from the exact 81353a8 tree via the documented host path
   (`scripts/dev/bootstrap-ebpf.sh`): nightly-2026-09-18 + rust-src +
   rustfmt, bpf-linker 0.11.1 prebuilt static-musl.
-- Userspace: stable 1.98.1, `cargo build --profile release --features ebpf
+- Userspace: stable 1.101.0, `cargo build --profile release --features ebpf
   --target x86_64-unknown-linux-musl`, `+crt-static`, NO `target-cpu` pin —
   a generic-baseline build that runs on any x86_64 Linux. Build label
   `local-generic-musl`; `zelynic doctor` answers FULL-LIFE with

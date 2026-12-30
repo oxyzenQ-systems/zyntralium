@@ -285,7 +285,7 @@ fn build_ebpf_objects() {
 ///
 /// Invoke the nested build through `rustup run <pin> cargo` — the
 /// aya-build upstream lesson: the CARGO env var handed to build
-/// scripts points at the RESOLVED toolchain cargo (stable 1.98.1
+/// scripts points at the RESOLVED toolchain cargo (stable 1.101.0
 /// here), which bypasses rustup's toolchain-file resolution and
 /// would silently drop the nightly-only -Z build-std flag. Forcing
 /// the toolchain through rustup makes the sub-build deterministic

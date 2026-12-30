@@ -50,7 +50,7 @@
 /// source code. The 15-byte comm budget admits three of these (each
 /// is 3 UTF-8 bytes) plus 6 ASCII chars, enough to craft a label
 /// that visually masquerades as a different name. `char::is_control`
-/// returns false for all nine — verified against Rust 1.98.1 — so
+/// returns false for all nine — verified against Rust 1.101.0 — so
 /// the old gate let them through to every downstream consumer
 /// (display, JSON, matching, majority-vote tally) exactly as the
 /// raw bytes came in from /proc or the docker Engine API. The
@@ -80,7 +80,7 @@ fn needs_sanitize(c: char) -> bool {
     }
     // The bidi embedding/override + isolate family — Cf category,
     // invisible, display-direction-affecting. `is_control()` returns
-    // false for all nine (verified against rustc 1.98.1, the repo's
+    // false for all nine (verified against rustc 1.101.0, the repo's
     // pinned toolchain). The other Cf chars (ZWJ, ZWNJ, ZWSP, LRM,
     // RLM, WJ, BOM) are invisible but NOT display-direction-affecting
     // and have legitimate uses in some scripts/emoji, so they ride

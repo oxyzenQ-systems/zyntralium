@@ -304,7 +304,7 @@ the crate landed):
   root-level cargo invocation: `build.sh check-all` (fmt, clippy
   `--all-targets --all-features`, tests) runs unchanged and green —
   measured, not assumed.
-- `rust-toolchain.toml` at the root still pins 1.98.1 for the
+- `rust-toolchain.toml` at the root pins 1.101.0 for the
   default build; the ebpf crate is only ever touched through an
   explicit `cargo +nightly`, which overrides the toolchain file.
 - The LOC gate scans root `src/` + `test/` only; the version-sync
@@ -866,7 +866,7 @@ point at their in-tree counterparts.
 
 | Build | Toolchain | Notes |
 |---|---|---|
-| Default (`cargo build` / check-all / tests) | stable 1.98.1 pin | the dormant-mode contract, unchanged |
+| Default (`cargo build` / check-all / tests) | stable 1.101.0 pin | the dormant-mode contract, unchanged |
 | ebpf-feature builds (incl. clippy --all-features) | stable root + nested dated nightly | nightly entered only through build.rs, never the default path |
 | Direct ebpf work (`cd ebpf && cargo build --release`) | dated nightly pin | resolves from ebpf/rust-toolchain.toml — release is the manifest's documented route; the dev-profile direct build is not a supported shape (at -O0 the enforce functions exceed the BPF stack limit) |
 | Prerequisites | rustup + bpf-linker 0.11.1 prebuilt | host install: ./scripts/dev/bootstrap-ebpf.sh (NIGHT-host-1); no clang, no system LLVM, no libbpf headers |

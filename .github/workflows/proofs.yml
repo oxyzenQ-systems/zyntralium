@@ -161,7 +161,7 @@ jobs:
       - name: Install Rust toolchain (the root pin, minimal profile)
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # NIGHT-hunt-20 SHA pin
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.101.0"
 
       - name: Cache cargo registry
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, NIGHT-hunt-20 SHA pin
@@ -184,7 +184,7 @@ jobs:
     timeout-minutes: 15
     env:
       # NIGHT-strict-2: the crate compilation under the kani driver is
-      # warning-gated too. kani 0.68.0 carries no --deny-warnings flag;
+      # warning-gated too. kani 0.69.0 carries no --deny-warnings flag;
       # RUSTFLAGS is the vehicle, and cargo passes it into the kani
       # driver's rustc invocation. Probe-verified both ways on this
       # crate: the clean tree verifies under the flag, a planted unused
@@ -286,7 +286,7 @@ jobs:
           # The calibration record: three negative controls (the
           # equivalence inverted, the count law inverted, the
           # family law inverted) refuted with concrete
-          # counterexamples on the local kani 0.68.0 / CBMC
+          # counterexamples on the local kani 0.69.0 / CBMC
           # 6.11.0 run — the harnesses bind to reachable states,
           # never vacuous. The ledger gate (verifier-sampler-gate.py)
           # asserts these rows stay in lockstep with the committed
@@ -420,20 +420,20 @@ jobs:
       - name: Install Rust toolchain (the root pin, minimal profile)
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # NIGHT-hunt-20 SHA pin
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.101.0"
 
       # The pinned kani release: cargo-kani is a thin wrapper whose
       # first run downloads the bundled verification toolchain. The
       # cache keys on the release version — a bump re-downloads by
       # construction.
       - name: Install kani-verifier (pinned release)
-        run: cargo install --locked kani-verifier@0.68.0
+        run: cargo install --locked kani-verifier@0.69.0
 
       - name: Cache the kani toolchain bundle
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, NIGHT-hunt-20 SHA pin
         with:
           path: ~/.kani
-          key: kani-0.68.0-${{ runner.os }}
+          key: kani-0.69.0-${{ runner.os }}
 
       - name: Kani first-time setup (bundled toolchain)
         run: cargo kani setup

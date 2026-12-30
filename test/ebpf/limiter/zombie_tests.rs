@@ -37,8 +37,8 @@ fn live_ring(window: u64, bytes: u64) -> RateRingRaw {
 /// proven).
 fn stale_ring(old_window: u64) -> RateRingRaw {
     let mut raw = RateRingRaw::default();
-    for i in 0..RATE_RING_SLOTS {
-        raw.slots[i] = RateSlotRaw {
+    for slot in raw.slots.iter_mut() {
+        *slot = RateSlotRaw {
             window: old_window,
             bytes: 4096,
         };

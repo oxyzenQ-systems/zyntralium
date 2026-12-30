@@ -59,7 +59,7 @@
 # recorded as a PASS-with-note); rc=non-zero WITH a resolver-error
 # marker is a real bug (FAIL).
 #
-# The build mirrors ci.yml's ebpf-host job (rust 1.98.1 + the dated
+# The build mirrors ci.yml's ebpf-host job (rust 1.101.0 + the dated
 # nightly pin + bpf-linker 0.11.1 + the pure-Rust eBPF crate build),
 # so the binary these legs run is the same shape the musl flagship
 # compiles everywhere else. The eBPF enforcement the micro-VM pair
@@ -101,7 +101,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  RUST_VERSION: "1.98.1"
+  RUST_VERSION: "1.101.0"
   RUSTFLAGS: "-D warnings"
 
 jobs:

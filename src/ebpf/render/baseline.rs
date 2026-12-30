@@ -309,7 +309,7 @@ impl BaselineLane {
             // slot is still filling; it can only grow).
             let w = now / RATE_RING_WINDOW_NS;
             let state = states.entry(*key).or_default();
-            for i in 0..RATE_RING_SLOTS - 1 {
+            for (i, &bytes) in series.bytes.iter().enumerate().take(RATE_RING_SLOTS - 1) {
                 let offset = (RATE_RING_SLOTS - 1 - i) as u64;
                 let win = match w.checked_sub(offset) {
                     Some(v) => v,
@@ -321,7 +321,6 @@ impl BaselineLane {
                 // A non-live window folds as ZERO (a quiet second
                 // is a real sample); a live one folds its bytes.
                 // The dedupe inside fold() keeps every window once.
-                let bytes = series.bytes[i];
                 state.fold(win, bytes);
             }
         }

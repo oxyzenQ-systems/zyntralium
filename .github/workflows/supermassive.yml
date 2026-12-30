@@ -1017,7 +1017,7 @@ jobs:
   # silent hang).
   #
   # Budget: the musl job's proven-green recipe (ci.yml's toolchain
-  # steps verbatim: the 1.98.1 pin, the dated eBPF nightly, the
+  # steps verbatim: the 1.101.0 pin, the dated eBPF nightly, the
   # prebuilt bpf-linker) minus its clippy/debug/pro legs, plus the
   # census itself — one warm-up battery build, then per-mutant
   # incremental rebuilds of one file each. The cache restores the
@@ -1040,7 +1040,7 @@ jobs:
     env:
       # Sync duty (check-rust-version-sync.sh owns this pin's
       # consistency): same toolchain family as ci.yml's musl lane.
-      RUST_VERSION: "1.98.1"
+      RUST_VERSION: "1.101.0"
       # Cache parity with the musl lane: the same strict flags its
       # target dir was built with, so the restore-keys handover
       # stays usable fingerprint for fingerprint.

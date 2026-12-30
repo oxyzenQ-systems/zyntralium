@@ -75,7 +75,7 @@ USAGE:
 
 EXAMPLES:
     ./scripts/dev/rust-version-to.sh 1.99.0           # Bump to 1.99.0
-    ./scripts/dev/rust-version-to.sh --check 1.98.1   # Verify current pin
+    ./scripts/dev/rust-version-to.sh --check 1.101.0   # Verify current pin
 
 Updated (structural):
     rust-toolchain.toml            channel = "X.Y.Z" + header comment

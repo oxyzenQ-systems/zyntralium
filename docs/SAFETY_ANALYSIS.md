@@ -603,7 +603,7 @@ is safe by construction and matching operates on the same canonical
 label list-apps displays. The night-hunt-40 white-hat extension
 extends the same `?` substitution to the bidi formatting family
 (U+202A..=U+202E and U+2066..=U+2069) at the same choke point, after
-verifying against the repo's pinned toolchain (rustc 1.98.1) that
+verifying against the repo's then-pinned toolchain (rustc 1.98.1) that
 `char::is_control` returns false for all nine. procps-ng applies
 the same C0/DEL/C1 substitution to comm for the same reason;
 the bidi extension is stricter than procps-ng. NIGHT-optimized-1
