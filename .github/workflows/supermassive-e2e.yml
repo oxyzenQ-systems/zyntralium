@@ -734,7 +734,12 @@ jobs:
             echo "$AIDX" | grep -oE 'href="[^"]*\.deb"' | head -10 || true
             exit 1
           fi
-          KVER=$(echo "$IMG" | sed -n 's/^linux-image-unsigned-\(.*\)-generic_.*$/\1/p')
+          # The package name is everything before the first '_' —
+          # the KVER keeps its -generic suffix (the noble leg's own
+          # semantics), because the config file, the vmlinuz, and
+          # the module directory all carry it.
+          PKGNAME="${IMG%%_*}"
+          KVER="${PKGNAME#linux-image-unsigned-}"
           test -n "$KVER" || { echo "FAIL: no KVER parsed out of $IMG"; exit 1; }
           echo "kernel: $KVER (debs: $IMG + $MODPKG)"
           curl -fL --retry 3 --retry-all-errors --retry-delay 10 \
