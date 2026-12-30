@@ -169,6 +169,18 @@
 #       junk name, whatever put it there: a git add -f, a rename, a
 #       tool writing into the tree. The two tracked eBPF objects
 #       under ebpf-prebuilt/ are the one exception)
+#  28.  Commit trailer gate (night-cybermaster-1 —
+#       scripts/gates/check-commit-trailers.sh: a tool vendor's
+#       attribution line never rides a commit. git's own trailer
+#       parser and a scan of every attribution-shaped line feed an
+#       anchored vendor denylist; the owner's oQs- agent family and
+#       human co-authors pass. The seat runs the gate's fixture
+#       matrix first, so a gate broken into pass-everything is
+#       itself a finding, then scans commits — HEAD by default, or
+#       every commit of the push when the CI lane hands over
+#       TRAILER_GATE_RANGE — the wholesale arm behind the
+#       .githooks/commit-msg shim, the one that still sees a commit
+#       made with --no-verify or on an unwired clone)
 # Pre-commit hook (NIGHT-dinner-1): the first wholesale run on a
 # clone self-installs .githooks/pre-commit (git config
 # core.hooksPath=.githooks — repo-local, never --global), so every
@@ -1104,6 +1116,24 @@ if [ -f scripts/gates/check-tracked-names.sh ]; then
 	fi
 else
 	skip "check-tracked-names.sh not found — skipping"
+fi
+
+# ── 28. Commit Trailer Gate (night-cybermaster-1) ─────────────────────────
+# The fixture matrix first: a trailer gate that had broken into
+# pass-everything would otherwise be invisible from its own OK. Then
+# the commits: HEAD, or every commit of the push when the CI lane
+# exports TRAILER_GATE_RANGE — the wholesale arm behind the
+# commit-msg shim.
+header "Commit Trailer Gate (check-commit-trailers.sh)"
+if [ -f scripts/gates/check-commit-trailers.sh ]; then
+	if bash -c 'bash scripts/gates/check-commit-trailers.sh --self-test >/dev/null 2>&1 && bash scripts/gates/check-commit-trailers.sh --check "${TRAILER_GATE_RANGE:-HEAD}"' 2>&1; then
+		info "no vendor attribution trailer rides a commit (fixture matrix green, commits scanned)"
+		PASS=$((PASS + 1))
+	else
+		fail "a vendor attribution trailer rides a commit, or the fixture matrix broke — see the lines above"
+	fi
+else
+	skip "check-commit-trailers.sh not found — skipping"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────

@@ -121,6 +121,9 @@ jobs:
         with:
           # GITHUB_TOKEN hardening: never persists into .git/config.
           persist-credentials: false
+          # The full history: the commit trailer gate scans every
+          # commit a push carries, so the push's base has to be here.
+          fetch-depth: 0
 
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
@@ -197,7 +200,34 @@ jobs:
           sudo apt-get install -y -q b3sum || cargo install b3sum --locked
           b3sum --version
 
+      # The commit range this run carries: base..head for a push or a
+      # pull request, the tip alone for a manual run, a new branch or
+      # a base the clone does not hold. Handed to gate section 28 so
+      # the trailer gate sees a vendor line buried under later commits.
+      - name: Commit range of this run
+        id: commit-range
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          case "${EVENT_NAME}" in
+            push) before="${PUSH_BEFORE}"; after="${PUSH_AFTER}" ;;
+            pull_request) before="${PR_BASE}"; after="${PR_HEAD}" ;;
+            *) before=""; after="" ;;
+          esac
+          if [ -n "${before}" ] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            echo "range=${before}..${after}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "range=HEAD" >> "${GITHUB_OUTPUT}"
+          fi
+
       # The wholesale run: every section in one shot — exit code 0
       # or the push is blocked.
       - name: Run gate-keepers.sh (wholesale)
         run: bash scripts/gate-keepers.sh
+        env:
+          TRAILER_GATE_RANGE: ${{ steps.commit-range.outputs.range }}

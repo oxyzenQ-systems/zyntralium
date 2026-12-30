@@ -30,6 +30,24 @@ enforces the acceptance on every pull request (the failing check
 names the fix; CLA.md section 6 documents the exemptions). The full
 terms and the acceptance options live in [CLA.md](CLA.md).
 
+A tool vendor's attribution line never rides a commit: no
+`Co-Authored-By:` from a third-party AI vendor (its agent name or
+its domain). The Owner's own `oQs-` agent family and human
+co-authors are fine. Wire the commit gates right after cloning — git
+never ships hooks with a clone, so until this line runs, a fresh
+clone commits through no gate at all:
+
+```sh
+git config --local core.hooksPath .githooks
+bash scripts/gates/check-commit-trailers.sh --self-test
+```
+
+The `commit-msg` hook then rejects a vendor trailer on every commit
+(`scripts/gates/check-commit-trailers.sh`; `--no-verify` is git's own
+contract and is not a way around it), and the gate-keepers lane
+re-scans every commit a push carries in CI, so a line that slipped
+through on an unwired clone still fails the push.
+
 ## Prerequisites
 
 - Rust 1.101+ (pinned to a concrete version in `rust-toolchain.toml`)
@@ -530,9 +548,10 @@ gate (check-readme-prices.sh, night-master-hardening-1): the
 COMMERCIAL_LICENSE.md tier matrix is the one home for every price
 figure — the README carries the story and the pointer, never the
 numbers, and a re-echoed figure reds the push. The script's first run on
-a clone also self-installs .githooks/pre-commit (NIGHT-dinner-1:
+a clone also self-installs the .githooks shims (NIGHT-dinner-1:
 git config core.hooksPath=.githooks, repo-local) — from then on
-every commit executes scripts/gates/check-commit-gate.sh: the
+every commit executes scripts/gates/check-commit-gate.sh through
+the pre-commit shim: the
 fail-closed prebuilt lane (parity on the staged tree + the ebpf/
 <-> ebpf-prebuilt/ pairing rule — an ebpf/ change cannot be
 committed without its refreshed lane even when the wholesale gates
