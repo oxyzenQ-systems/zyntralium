@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The `--deep` figure family (night-netrunner-4, the netrunner-3
+//! The deep figure family (night-netrunner-4, the netrunner-3
 //! design's sections 4.3 and 4.4): the secondary deep line under a
 //! ranked row, the focus view's per-endpoint suffixes, and the tag
 //! family that renders what the kernel cannot measure — honestly.
@@ -15,35 +15,44 @@
 //! `[no l4 truth]` for raw), and nothing ever renders a fabricated
 //! zero. Two different absences, two different glyphs — the same
 //! discipline the empty-board and waiting-for-traffic frames draw.
+//!
+//! Since night-cybermaster-3 the family is the monitor's default on
+//! every view (the `--deep` flag retired, no legacy branch), so it
+//! obeys the frame's zero-heap law: every figure is WRITTEN into the
+//! caller's line (a pooled or owned String), never returned as a
+//! fresh one — the `write_rate_or_dash` discipline. The steady-state
+//! pins (test/ebpf/render/bench_floor.rs, bench_focus.rs) hold the
+//! floor.
+
+use std::fmt::Write as _;
 
 use crate::ebpf::connections::{ConnectionMap, Proto, SocketInfo};
 use crate::ebpf::loader::SocketBytes;
 
 use super::detail::is_displayable;
 
-/// Format a microsecond RTT figure the way an operator reads it:
+/// Write a microsecond RTT figure the way an operator reads it:
 /// whole milliseconds at or above 1 ms (trimmed of trailing zeros),
 /// microseconds below. Pure — the deep lines' one number formatter.
-#[must_use]
-pub(crate) fn format_rtt_us(us: u32) -> String {
+pub(crate) fn write_rtt_us(us: u32, out: &mut String) {
     if us >= 1_000 {
-        let ms = us as f64 / 1_000.0;
+        let ms = f64::from(us) / 1_000.0;
         if (ms - ms.trunc()).abs() < f64::EPSILON {
-            format!("{}ms", ms.trunc() as u64)
+            let _ = write!(out, "{}ms", ms.trunc() as u64);
         } else {
-            format!("{ms:.1}ms")
+            let _ = write!(out, "{ms:.1}ms");
         }
     } else {
-        format!("{us}us")
+        let _ = write!(out, "{us}us");
     }
 }
 
 /// The RFC 6298 jitter figure's spelling: `±9ms` rides the rtt
 /// figure it qualifies (`19ms ±9ms`), so the pair reads as one
 /// measurement, not two.
-#[must_use]
-pub(crate) fn format_jitter_us(us: u32) -> String {
-    format!("±{}", format_rtt_us(us))
+pub(crate) fn write_jitter_us(us: u32, out: &mut String) {
+    out.push('±');
+    write_rtt_us(us, out);
 }
 
 /// The window's retransmit share (pure): the count AND the ratio —
@@ -52,13 +61,12 @@ pub(crate) fn format_jitter_us(us: u32) -> String {
 /// window yet retransmitted — a counter restart edge) renders the
 /// count honestly and no ratio (absence where the math has no
 /// input, never a fabricated figure).
-#[must_use]
-pub(crate) fn retrans_share(retrans: u32, segs: u32) -> String {
+pub(crate) fn write_retrans_share(retrans: u32, segs: u32, out: &mut String) {
     if segs == 0 {
-        format!("{retrans}/0 segs")
+        let _ = write!(out, "{retrans}/0 segs");
     } else {
         let pct = (f64::from(retrans) / f64::from(segs)) * 100.0;
-        format!("{retrans}/{segs} segs ({pct:.2}%)")
+        let _ = write!(out, "{retrans}/{segs} segs ({pct:.2}%)");
     }
 }
 
@@ -92,13 +100,21 @@ fn hungriest_endpoint(conns: &ConnectionMap, cgroup_id: u32) -> Option<&SocketIn
 /// section 4.3): the row's hungriest endpoint's deep figures — for
 /// TCP the kernel's own `rtt X ±Y · retrans N/M segs (P%)` family
 /// with the row's TCP endpoint count; for UDP/raw the protocol tag
-/// the kernel cannot argue with. None when the row holds nothing
-/// displayable (no deep line — absence, not an empty promise).
-#[must_use]
-pub(crate) fn row_deep_line(conns: Option<&ConnectionMap>, cgroup_id: u32) -> Option<String> {
-    let conns = conns?;
-    let socket = hungriest_endpoint(conns, cgroup_id)?;
-    Some(match socket.proto {
+/// the kernel cannot argue with. Written into `out`; false when the
+/// row holds nothing displayable (no deep line — absence, not an
+/// empty promise) and `out` is left untouched.
+pub(crate) fn push_row_deep_line(
+    conns: Option<&ConnectionMap>,
+    cgroup_id: u32,
+    out: &mut String,
+) -> bool {
+    let Some(conns) = conns else {
+        return false;
+    };
+    let Some(socket) = hungriest_endpoint(conns, cgroup_id) else {
+        return false;
+    };
+    match socket.proto {
         Proto::Tcp | Proto::Tcp6 => {
             let tcp_eps = conns.get(cgroup_id).map_or(0, |d| {
                 d.socket_holders
@@ -107,65 +123,64 @@ pub(crate) fn row_deep_line(conns: Option<&ConnectionMap>, cgroup_id: u32) -> Op
                     .filter(|s| matches!(s.proto, Proto::Tcp | Proto::Tcp6))
                     .count()
             });
-            let figures = match socket.cookie.and_then(|c| conns.deep_window().get(&c)) {
-                Some(win) => format!(
-                    "rtt {} {} · retrans {}",
-                    format_rtt_us(win.rtt_us),
-                    format_jitter_us(win.rttvar_us),
-                    retrans_share(win.retrans_window, win.segs_out_window)
-                ),
+            out.push_str("rtt ");
+            match socket.cookie.and_then(|c| conns.deep_window().get(&c)) {
+                Some(win) => {
+                    write_rtt_us(win.rtt_us, out);
+                    out.push(' ');
+                    write_jitter_us(win.rttvar_us, out);
+                    out.push_str(" · retrans ");
+                    write_retrans_share(win.retrans_window, win.segs_out_window, out);
+                }
                 // TCP tracked but no readable window (first walk, or
                 // the dup was refused): the em dash per figure — the
                 // row has TCP, the read did not happen, `0` would be
                 // a claim nobody made.
-                None => "rtt — · retrans —".to_string(),
-            };
-            format!("{figures} · {tcp_eps} tcp eps")
+                None => out.push_str("— · retrans —"),
+            }
+            let _ = write!(out, " · {tcp_eps} tcp eps");
         }
-        Proto::Udp | Proto::Udp6 => "[encrypted/quic]".to_string(),
-        Proto::Raw | Proto::Raw6 => "[no l4 truth]".to_string(),
-    })
+        Proto::Udp | Proto::Udp6 => out.push_str("[encrypted/quic]"),
+        Proto::Raw | Proto::Raw6 => out.push_str("[no l4 truth]"),
+    }
+    true
 }
 
 /// The focus view's per-endpoint deep suffix (the design's section
-/// 4.3, the inline suffix family the `[dl | ul]` figures ride):
-/// TCP gains ` [rtt Xms ±Yms | retrans N/M (Z%)]` (or the em-dash
-/// figures when the window was not readable), UDP gains
-/// ` [encrypted/quic]`, raw gains ` [no l4 truth]`. Empty string
-/// for a socket with no cookie and no tag (the pre-netrunner-4
-/// lean row) — callers append whatever this returns.
-#[must_use]
-pub(crate) fn endpoint_deep_suffix(socket: &SocketInfo, conns: Option<&ConnectionMap>) -> String {
+/// 4.3, the inline suffix family the `[dl | ul]` figures ride),
+/// written into `out`: TCP gains ` [rtt Xms ±Yms | retrans N/M (Z%)]`
+/// (or the em-dash figures when the window was not readable), UDP
+/// gains ` [encrypted/quic]`, raw gains ` [no l4 truth]`.
+pub(crate) fn push_endpoint_deep_suffix(
+    socket: &SocketInfo,
+    conns: Option<&ConnectionMap>,
+    out: &mut String,
+) {
     match socket.proto {
         Proto::Tcp | Proto::Tcp6 => {
-            let figures = socket
-                .cookie
-                .and_then(|c| conns?.deep_window().get(&c))
-                .map_or_else(
-                    || "rtt — · retrans —".to_string(),
-                    |win| {
-                        format!(
-                            "rtt {} {} · retrans {}",
-                            format_rtt_us(win.rtt_us),
-                            format_jitter_us(win.rttvar_us),
-                            retrans_share(win.retrans_window, win.segs_out_window)
-                        )
-                    },
-                );
-            format!(" [{figures}]")
+            out.push_str(" [rtt ");
+            match socket.cookie.and_then(|c| conns?.deep_window().get(&c)) {
+                Some(win) => {
+                    write_rtt_us(win.rtt_us, out);
+                    out.push(' ');
+                    write_jitter_us(win.rttvar_us, out);
+                    out.push_str(" · retrans ");
+                    write_retrans_share(win.retrans_window, win.segs_out_window, out);
+                }
+                None => out.push_str("— · retrans —"),
+            }
+            out.push(']');
         }
-        Proto::Udp | Proto::Udp6 => " [encrypted/quic]".to_string(),
-        Proto::Raw | Proto::Raw6 => " [no l4 truth]".to_string(),
+        Proto::Udp | Proto::Udp6 => out.push_str(" [encrypted/quic]"),
+        Proto::Raw | Proto::Raw6 => out.push_str(" [no l4 truth]"),
     }
 }
 
 /// The footer legend's one line (the design's section 4.3, Full
 /// tier only): the three laws the deep figures ride, spelled once —
 /// the figures on screen never outrun the space to explain them.
-#[must_use]
-pub(crate) fn footer_legend_line() -> String {
+pub(crate) fn footer_legend_line() -> &'static str {
     "deep: rtt ± is RFC 6298 rttvar · retrans counted per 3s walk · quic = [encrypted/quic]"
-        .to_string()
 }
 
 #[cfg(test)]

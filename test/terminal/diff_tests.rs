@@ -433,6 +433,10 @@ fn shadow_len(s: &DiffScreen) -> usize {
 /// pipe path (probe always None in tests) rides the sticky geometry
 /// after the first frame, so identical content stays idle at the
 /// injected size instead of resetting to the fallback.
+// The Miri admission law (scripts/lib/miri.sh): this pin drives the REAL
+// probe (an ioctl on stdout), an operation the interpreter does not
+// support — ignored under miri and named, never a silent pass.
+#[cfg_attr(miri, ignore)]
 #[test]
 fn transient_probe_failure_reuses_last_geometry() {
     let mut s = DiffScreen::new();

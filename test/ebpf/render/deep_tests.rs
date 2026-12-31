@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Pins for the --deep figure family's honesty contracts
+//! Pins for the deep figure family's honesty contracts
 //! (night-netrunner-4): the row deep line's four flavors (TCP with a
 //! readable window, TCP whose read was refused, the QUIC tag, the
 //! raw tag), the focus view's per-endpoint suffixes, and the
@@ -9,6 +9,38 @@
 //! `src/ebpf/render/deep.rs` via #[path] (cosmostrix Pattern C).
 
 use super::*;
+
+// The push API read through owned Strings (night-cybermaster-3 made
+// the family the default and its writers zero-heap: every figure is
+// written into the caller's line). The pins hold the bytes.
+fn row_deep_line(conns: Option<&ConnectionMap>, cgroup_id: u32) -> Option<String> {
+    let mut out = String::new();
+    push_row_deep_line(conns, cgroup_id, &mut out).then_some(out)
+}
+
+fn endpoint_deep_suffix(socket: &SocketInfo, conns: Option<&ConnectionMap>) -> String {
+    let mut out = String::new();
+    push_endpoint_deep_suffix(socket, conns, &mut out);
+    out
+}
+
+fn format_rtt_us(us: u32) -> String {
+    let mut out = String::new();
+    write_rtt_us(us, &mut out);
+    out
+}
+
+fn format_jitter_us(us: u32) -> String {
+    let mut out = String::new();
+    write_jitter_us(us, &mut out);
+    out
+}
+
+fn retrans_share(retrans: u32, segs: u32) -> String {
+    let mut out = String::new();
+    write_retrans_share(retrans, segs, &mut out);
+    out
+}
 
 /// The row deep line's four flavors, pinned fixture by fixture: the
 /// TCP window renders the kernel's own figures, the refused read

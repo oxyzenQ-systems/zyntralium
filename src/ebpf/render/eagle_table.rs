@@ -58,7 +58,6 @@ pub(super) fn render_ranked_table(
     identity: &IdentityMap,
     conns: Option<&ConnectionMap>,
     span: Duration,
-    deep: bool,
     geo: FrameGeometry,
     cols: &EagleColumns,
     table_floor: usize,
@@ -154,7 +153,7 @@ pub(super) fn render_ranked_table(
                 // chain returned, minus its Strings.
                 super::grey_trim(line, None, geo.width);
             }
-            // The deep line (night-netrunner-4, --deep): ONE grey
+            // The deep line (night-netrunner-4): ONE grey
             // line after the detail tree — the hungriest endpoint's
             // rtt ± jitter and the window's retransmit share, or the
             // protocol tag. Rides the same row budget the details
@@ -168,16 +167,22 @@ pub(super) fn render_ranked_table(
             // BEFORE the width trim — the figures sit under the
             // sockets they summarize; at column 0 the same line read
             // as the next row's opening (the owner's eagle-eyes find).
-            let mut deep_line = if deep && cols.show_total {
-                super::deep::row_deep_line(conns, *cgroup_id)
-            } else {
-                None
-            };
-            if let Some(line) = deep_line.as_mut() {
-                // The pooled indent-trim-grey (night-frontier-Z4):
-                // the indent rides the same scratch, the same bytes
-                // the old chain returned, minus its Strings.
-                super::grey_trim(line, Some("    "), geo.width);
+            // The deep line composes into a pooled line (night-
+            // cybermaster-3: the family is the default, so it obeys
+            // the frame's zero-heap law — the figures are written
+            // into the scratch, never returned as fresh Strings).
+            let mut deep_line: Option<String> = None;
+            if cols.show_total {
+                let mut line = super::pooled_line();
+                if super::deep::push_row_deep_line(conns, *cgroup_id, &mut line) {
+                    // The pooled indent-trim-grey (night-frontier-Z4):
+                    // the indent rides the same scratch, the same
+                    // bytes the old chain returned, minus its Strings.
+                    super::grey_trim(&mut line, Some("    "), geo.width);
+                    deep_line = Some(line);
+                } else {
+                    super::recycle_line(line);
+                }
             }
             let need = 1 + details.len() + usize::from(deep_line.is_some());
             if used + need > row_room {
@@ -208,7 +213,14 @@ pub(super) fn render_ranked_table(
                 } else {
                     // The over-budget row's composed block returns
                     // to the pool wholesale — the whole-block drop
-                    // starved the warm capacity every frame.
+                    // starved the warm capacity every frame. The deep
+                    // line rides the block (night-cybermaster-3: with
+                    // the family the default this branch dropped one
+                    // pooled line per full frame, and the closing row
+                    // carved a fresh one every time).
+                    if let Some(line) = deep_line.take() {
+                        super::recycle_line(line);
+                    }
                     for line in details.drain(..) {
                         super::recycle_line(line);
                     }

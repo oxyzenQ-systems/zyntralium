@@ -165,7 +165,7 @@ impl ConnectionMap {
 
     /// The TCP deep windows (night-netrunner-4), keyed by socket
     /// cookie — the renderers' lookup table for the retrans column
-    /// and the --deep RTT/jitter figures. A window entry exists
+    /// and the RTT/jitter figures. A window entry exists
     /// only for a TCP cookie present in BOTH walks with a readable
     /// sample on each side; absent cookie = no figures, never a
     /// fabricated zero (the join's own absence law). The figures

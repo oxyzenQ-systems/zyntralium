@@ -73,14 +73,13 @@ fn push_steady_rate_field(out: &mut String, rate: u64) {
 /// same bytes into a caller-owned buffer — the proto tag, the
 /// remote, the busy tag, the joined figures (via the steady-rate
 /// twin), and the deep suffix all append without an owned String
-/// per endpoint. The deep suffix stays owned (the focus view's
-/// deep mode; the ranked frame runs deep=false and pays nothing).
+/// per endpoint. The deep suffix stays owned (the monitor's default
+/// since night-cybermaster-3: every view carries the figures).
 fn push_endpoint_text(
     out: &mut String,
     socket: &SocketInfo,
     conns: Option<&ConnectionMap>,
     window: Duration,
-    deep: bool,
 ) {
     use std::fmt::Write as _;
     out.push_str(socket.proto.as_str());
@@ -98,14 +97,12 @@ fn push_endpoint_text(
         push_steady_rate_field(out, super::rate_bps(b.ul, window));
         let _ = write!(out, "]");
     }
-    // The deep suffix (night-netrunner-4, --deep): the figure family
-    // or the protocol tag rides the SAME line — inline suffixes,
-    // natural width, the steady_rate_field precedent. The ranked
-    // view passes deep=false (the default table's contract: bytes
-    // and rates only); the focus view passes the flag through.
-    if deep {
-        out.push_str(&super::deep::endpoint_deep_suffix(socket, conns));
-    }
+    // The deep suffix (night-netrunner-4): the figure family or the
+    // protocol tag rides the SAME line — inline suffixes, natural
+    // width, the steady_rate_field precedent. Since
+    // night-cybermaster-3 the figures are the monitor's default on
+    // every view (the --deep flag retired, no legacy branch).
+    super::deep::push_endpoint_deep_suffix(socket, conns, out);
 }
 
 /// The into-twin of [`eagle_holder_lines`] (night-frontier-Z11):
@@ -122,7 +119,6 @@ fn push_eagle_holder_lines(
     ranked: &[u32],
     conns: Option<&ConnectionMap>,
     window: Duration,
-    deep: bool,
 ) {
     let sockets = &proc.sockets;
     if ranked.len() == 1 {
@@ -131,7 +127,7 @@ fn push_eagle_holder_lines(
             use std::fmt::Write as _;
             let _ = write!(line, "    \u{2514} {} ({}) \u{2192} ", proc.comm, proc.pid);
         }
-        push_endpoint_text(&mut line, &sockets[ranked[0] as usize], conns, window, deep);
+        push_endpoint_text(&mut line, &sockets[ranked[0] as usize], conns, window);
         lines.push(line);
         return;
     }
@@ -157,13 +153,7 @@ fn push_eagle_holder_lines(
             use std::fmt::Write as _;
             let _ = write!(line, "        {branch} ");
         }
-        push_endpoint_text(
-            &mut line,
-            &sockets[*socket_idx as usize],
-            conns,
-            window,
-            deep,
-        );
+        push_endpoint_text(&mut line, &sockets[*socket_idx as usize], conns, window);
         lines.push(line);
     }
 }
@@ -251,7 +241,7 @@ pub(crate) fn push_detail_lines(
             if lines.len() - block_start + cost + summary_slot > DETAIL_LINE_CAP {
                 return Verdict::Break;
             }
-            push_eagle_holder_lines(lines, proc, &indices, Some(conns), window, false);
+            push_eagle_holder_lines(lines, proc, &indices, Some(conns), window);
             shown += 1;
             Verdict::Pushed
         });
@@ -280,14 +270,13 @@ pub(crate) fn push_detail_lines(
 /// the caller's scratch. The same walk scratch ([`HOLDER_WALK`])
 /// serves the indices, so the per-holder endpoint Vec the owned
 /// twin still builds for the pins costs the frame nothing. The deep
-/// suffix rides the endpoint twin (owned String, deep=true focus
-/// episodes only; the steady default pays nothing).
+/// suffix rides the endpoint twin (owned String; the monitor's
+/// default since night-cybermaster-3).
 pub(crate) fn push_full_detail_lines(
     lines: &mut Vec<String>,
     conns: Option<&ConnectionMap>,
     cgroup_id: u32,
     window: Duration,
-    deep: bool,
 ) {
     let Some(conns) = conns else {
         return;
@@ -335,7 +324,6 @@ pub(crate) fn push_full_detail_lines(
                     &proc.sockets[indices[0] as usize],
                     Some(conns),
                     window,
-                    deep,
                 );
                 lines.push(line);
                 return;
@@ -363,7 +351,6 @@ pub(crate) fn push_full_detail_lines(
                     &proc.sockets[*socket_idx as usize],
                     Some(conns),
                     window,
-                    deep,
                 );
                 lines.push(line);
             }
@@ -386,13 +373,12 @@ pub(crate) fn push_focus_tree(
     conns: Option<&ConnectionMap>,
     cgroup_id: u32,
     window: Duration,
-    deep: bool,
     room: usize,
 ) {
     FOCUS_TREE.with(|cell| {
         let mut details = cell.borrow_mut();
         details.clear();
-        push_full_detail_lines(&mut details, conns, cgroup_id, window, deep);
+        push_full_detail_lines(&mut details, conns, cgroup_id, window);
         if details.len() > room {
             if room == 0 {
                 for line in details.drain(..) {

@@ -169,12 +169,7 @@ pub(crate) fn comm_from_label(label: &str) -> Option<String> {
 /// endpoint twin (`push_endpoint_text`) — the owned form stays for
 /// the pins (cfg(test), the `detail_lines` discipline).
 #[cfg(test)]
-fn endpoint_text(
-    socket: &SocketInfo,
-    conns: Option<&ConnectionMap>,
-    window: Duration,
-    deep: bool,
-) -> String {
+fn endpoint_text(socket: &SocketInfo, conns: Option<&ConnectionMap>, window: Duration) -> String {
     let mut out = String::new();
     out.push_str(socket.proto.as_str());
     out.push(' ');
@@ -191,14 +186,12 @@ fn endpoint_text(
             steady_rate_field(super::rate_bps(b.ul, window))
         ));
     }
-    // The deep suffix (night-netrunner-4, --deep): the figure family
-    // or the protocol tag rides the SAME line — inline suffixes,
-    // natural width, the steady_rate_field precedent. The ranked
-    // view passes deep=false (the default table's contract: bytes
-    // and rates only); the focus view passes the flag through.
-    if deep {
-        out.push_str(&super::deep::endpoint_deep_suffix(socket, conns));
-    }
+    // The deep suffix (night-netrunner-4): the figure family or the
+    // protocol tag rides the SAME line — inline suffixes, natural
+    // width, the steady_rate_field precedent. Since
+    // night-cybermaster-3 the figures are the monitor's default on
+    // every view (the --deep flag retired, no legacy branch).
+    super::deep::push_endpoint_deep_suffix(socket, conns, &mut out);
     out
 }
 
@@ -382,14 +375,13 @@ fn eagle_holder_lines(
     endpoints: &[&SocketInfo],
     conns: Option<&ConnectionMap>,
     window: Duration,
-    deep: bool,
 ) -> Vec<String> {
     if endpoints.len() == 1 {
         return vec![format!(
             "    └ {} ({}) → {}",
             proc.comm,
             proc.pid,
-            endpoint_text(endpoints[0], conns, window, deep)
+            endpoint_text(endpoints[0], conns, window)
         )];
     }
     let mut ranked = endpoints.to_vec();
@@ -406,7 +398,7 @@ fn eagle_holder_lines(
         let branch = if i + 1 == shown { "└" } else { "├" };
         out.push(format!(
             "        {branch} {}",
-            endpoint_text(socket, conns, window, deep)
+            endpoint_text(socket, conns, window)
         ));
     }
     out
@@ -457,13 +449,7 @@ pub(crate) fn detail_lines(
         if lines.len() + cost + summary_slot > DETAIL_LINE_CAP {
             break;
         }
-        lines.extend(eagle_holder_lines(
-            proc,
-            endpoints,
-            Some(conns),
-            window,
-            false,
-        ));
+        lines.extend(eagle_holder_lines(proc, endpoints, Some(conns), window));
         shown += 1;
     }
     let remaining = holders.len().saturating_sub(shown);
@@ -496,7 +482,6 @@ pub(crate) fn full_detail_lines(
     conns: Option<&ConnectionMap>,
     cgroup_id: u32,
     window: Duration,
-    deep: bool,
 ) -> Vec<String> {
     let mut lines = Vec::new();
     let Some(conns) = conns else {
@@ -528,7 +513,7 @@ pub(crate) fn full_detail_lines(
                 "  └ {} ({}) → {}",
                 proc.comm,
                 proc.pid,
-                endpoint_text(endpoints[0], Some(conns), window, deep)
+                endpoint_text(endpoints[0], Some(conns), window)
             ));
         } else {
             lines.push(format!(
@@ -542,7 +527,7 @@ pub(crate) fn full_detail_lines(
                 let branch = if i == last { "└" } else { "├" };
                 lines.push(format!(
                     "      {branch} {}",
-                    endpoint_text(socket, Some(conns), window, deep)
+                    endpoint_text(socket, Some(conns), window)
                 ));
             }
         }

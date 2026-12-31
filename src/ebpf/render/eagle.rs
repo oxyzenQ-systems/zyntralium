@@ -111,7 +111,6 @@ pub(super) fn render_eagle_eyes_at(
     uptime: Duration,
     geo: FrameGeometry,
     scroll: &mut ScrollState,
-    deep: bool,
 ) {
     // NIGHT-boost-20: compose into the bordered inset (render/border.rs).
     let full_width = geo.width;
@@ -185,7 +184,7 @@ pub(super) fn render_eagle_eyes_at(
     // count, the focus frame just holds nothing scrollable).
     if tokens.len() == 1 && ids.len() == 1 && unresolved.is_empty() {
         render_eagle_focus(
-            lines, summary, identity, conns, baseline, ids[0], interval, span, uptime, geo, deep,
+            lines, summary, identity, conns, baseline, ids[0], interval, span, uptime, geo,
         );
         return;
     }
@@ -325,7 +324,7 @@ pub(super) fn render_eagle_eyes_at(
         let census = FooterCensus::gather(tier, board, identity, uptime, peaks);
         FOOTER_BLOCK.with(|cell| {
             let mut footer = cell.borrow_mut();
-            build_grip_footer_into(&mut footer, &census, geo, interval, deep, top_name);
+            build_grip_footer_into(&mut footer, &census, geo, interval, top_name);
             footer.len()
         })
     });
@@ -370,7 +369,6 @@ pub(super) fn render_eagle_eyes_at(
             identity,
             conns,
             span,
-            deep,
             geo,
             &cols,
             table_floor,

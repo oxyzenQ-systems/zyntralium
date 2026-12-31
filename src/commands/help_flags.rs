@@ -292,16 +292,6 @@ pub(crate) fn print_flag_tables() {
         "--interval SEC",
         "live monitor refresh: 1s..60s, default 1s.",
     );
-    // night-dragon-fly-3 (the battery's doc gap): --deep rides the
-    // per-command help alone since its landing — one row closes the
-    // root reference's gap (the Deep inspection section documents the
-    // eagle-eyes flag estate completely now).
-    flag_row(
-        "    ",
-        "--deep",
-        "deep figures on the live monitor: per-row rtt ± jitter and",
-    );
-    println_safe!("                   the retransmit share.");
 }
 
 /// One flag table row (NIGHT-hunt-39, the flag tier): the spelling —

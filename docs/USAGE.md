@@ -1232,7 +1232,9 @@ table (62 columns and up) carries one more numeric column since
 NIGHT-netrunner-4: `retrans` — the walk-to-walk retransmit count
 over the row's TCP sockets, the kernel's own counter differenced
 between the 3 s walks (absence renders `—`, never a fabricated
-zero). `--deep` adds the RTT family: one grey deep line per row
+zero). The RTT family rides the board by default (since
+night-cybermaster-3 the former `--deep` flag is retired and its
+figures are the monitor's default): one grey deep line per row
 (the hungriest endpoint's `rtt X ±Y · retrans N/M (P%)`, or the
 `[encrypted/quic]` / `[no l4 truth]` tag when the kernel cannot
 measure the protocol) and the inline suffixes on the focus view's
@@ -1531,7 +1533,9 @@ measured zero renders `0`. The full rung lands at 62 columns (one
 rung added, the narrower shapes untouched — a narrow frame never
 loses a column it had).
 
-`--deep` (live monitor) widens the family with ZERO new columns:
+The live monitor carries the family with ZERO new columns (the
+former `--deep` flag is retired since night-cybermaster-3 — the
+figures are the default, no flag, no legacy branch):
 one grey secondary line under every ranked row — the hungriest
 endpoint's `rtt 19ms ±9ms · retrans 1/712 segs (0.14%) · 12 tcp
 eps` (the count AND the ratio, so no consumer trusts a bare
@@ -1544,8 +1548,7 @@ endpoint line `[rtt X ±Y | retrans N/M (P%)]`, every UDP line
 `[encrypted/quic]`, every raw line `[no l4 truth]`. The figures
 refresh on the walk (the 3s TTL) — snapshot truth at the cadence
 it is honest at, RFC 6298's own smoothing, no per-frame jitter
-theater; the Full-tier footer spells the laws once when --deep is
-live. A TCP row whose read was refused renders the em-dash pair —
+theater; the Full-tier footer spells the laws once. A TCP row whose read was refused renders the em-dash pair —
 a different absence from the tag, never conflated.
 
 The `--depth` report IS the deep surface (no option needed): every

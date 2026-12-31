@@ -93,7 +93,6 @@ fn eagle_frame_builds_lines() {
         Duration::from_secs(70),
         classic(),
         &mut ScrollState::new(),
-        false,
     );
     assert_eq!(lines.len(), 24, "the frame is pinned to the height");
     // NIGHT-engrave-12: the title rides the bar's middle — the
@@ -142,17 +141,24 @@ fn eagle_frame_builds_lines() {
     // The NIGHT-engrave-6 speed pair rides directly below the total
     // row — honest zeroes on an idle board (the idle census's
     // discipline: `0 B/s`, never the limiter's BLOCKED verdict).
-    assert_eq!(
-        lines[total_idx + 1],
-        flanked("  peak arrival dl | ul = 0 B/s | 0 B/s"),
-        "the idle max line renders honest zeroes: {}",
+    // The deep legend (night-cybermaster-3: the family is the default,
+    // so the Full-tier footer carries its law line above the pair).
+    assert!(
+        lines[total_idx + 1].starts_with(" │  deep: rtt ± is RFC 6298 rttvar"),
+        "the deep legend rides above the speed pair (fit to the inset): {}",
         lines[total_idx + 1]
     );
     assert_eq!(
         lines[total_idx + 2],
+        flanked("  peak arrival dl | ul = 0 B/s | 0 B/s"),
+        "the idle max line renders honest zeroes: {}",
+        lines[total_idx + 2]
+    );
+    assert_eq!(
+        lines[total_idx + 3],
         flanked("  avg arrival dl | ul = 0 B/s | 0 B/s"),
         "the idle avg line divides zero legs by the uptime: {}",
-        lines[total_idx + 2]
+        lines[total_idx + 3]
     );
     assert_eq!(
         lines[total_idx - 2],
@@ -161,7 +167,7 @@ fn eagle_frame_builds_lines() {
         lines[total_idx - 2]
     );
     assert_eq!(
-        lines[total_idx + 3],
+        lines[total_idx + 4],
         flanked("  (identities unresolved — labels show raw cgroup IDs)"),
         "the rare note rides below the speed pair, before the status line"
     );
@@ -246,7 +252,6 @@ fn footer_layout_pins_to_the_bottom() {
         Duration::from_secs(70),
         classic(),
         &mut ScrollState::new(),
-        false,
     );
     let joined = lines.join("\n");
     // The owner's engrave-4 order, as positions: headline, census,
@@ -282,16 +287,16 @@ fn footer_layout_pins_to_the_bottom() {
     // KB/s, 240.0 KB/70s = 3.4 KB/s) — the same legs the `= 1.6 MB`
     // grand totals and the same clock the story row renders.
     assert_eq!(
-        lines[total_row + 1],
+        lines[total_row + 2],
         flanked("  peak arrival dl | ul = 1.4 MB/s | 240.0 KB/s"),
         "the max line renders the session's peak per-direction rates: {}",
-        lines[total_row + 1]
+        lines[total_row + 2]
     );
     assert_eq!(
-        lines[total_row + 2],
+        lines[total_row + 3],
         flanked("  avg arrival dl | ul = 20.0 KB/s | 3.4 KB/s"),
         "the avg line divides the session legs by the uptime: {}",
-        lines[total_row + 2]
+        lines[total_row + 3]
     );
     let limit_idx = lines
         .iter()
@@ -304,7 +309,7 @@ fn footer_layout_pins_to_the_bottom() {
     );
     assert_eq!(census_idx + 1, total_row, "census above the total row");
     assert_eq!(
-        total_row + 3,
+        total_row + 4,
         limit_idx,
         "the limit suggestion below the speed pair"
     );
@@ -422,7 +427,6 @@ fn footer_discovery_pair_renders_with_the_autodetect_name() {
         Duration::from_secs(70),
         classic(),
         &mut ScrollState::new(),
-        false,
     );
     let joined = lines.join("\n");
     assert!(

@@ -196,7 +196,6 @@ fn steady_state_focus_frame_allocates_zero() {
             &lane,
             Duration::from_secs(90),
             &mut scroll,
-            false,
         );
         screen.emit_at(80, 40, &mut lines, &mut sink);
         recycle_frame_lines(&mut lines);
@@ -261,7 +260,6 @@ fn steady_state_focus_frame_allocates_zero() {
             &lane,
             Duration::from_secs(90),
             &mut scroll,
-            false,
         );
         screen.emit_at(80, 40, &mut lines, &mut sink);
         recycle_frame_lines(&mut lines);

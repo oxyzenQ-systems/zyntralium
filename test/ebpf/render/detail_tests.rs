@@ -177,8 +177,8 @@ fn detail_lines_tree_eagle_eyes() {
         lines,
         vec![
             "    └ curl (4242) 2 sockets:".to_string(),
-            "        ├ tcp 10.90.170.143:443 [busy]".to_string(),
-            "        └ tcp 1.1.1.1:443".to_string(),
+            "        ├ tcp 10.90.170.143:443 [busy] [rtt — · retrans —]".to_string(),
+            "        └ tcp 1.1.1.1:443 [rtt — · retrans —]".to_string(),
             "    └ +3 more socket-holding processes".to_string(),
         ]
     );
@@ -235,9 +235,9 @@ fn detail_lines_tree_budget() {
         detail_lines(Some(&conns), 7001, WINDOW),
         vec![
             "    └ curl (4242) 2 sockets:".to_string(),
-            "        ├ tcp 10.90.170.143:443".to_string(),
-            "        └ tcp 1.1.1.1:443".to_string(),
-            "    └ wget (4243) → tcp 93.184.216.34:80".to_string(),
+            "        ├ tcp 10.90.170.143:443 [rtt — · retrans —]".to_string(),
+            "        └ tcp 1.1.1.1:443 [rtt — · retrans —]".to_string(),
+            "    └ wget (4243) → tcp 93.184.216.34:80 [rtt — · retrans —]".to_string(),
         ]
     );
 
@@ -256,9 +256,9 @@ fn detail_lines_tree_budget() {
     assert_eq!(
         detail_lines(Some(&conns), 7002, WINDOW),
         vec![
-            "    └ app (5000) → tcp 10.0.0.0:443".to_string(),
-            "    └ app (5001) → tcp 10.0.0.1:443".to_string(),
-            "    └ app (5002) → tcp 10.0.0.2:443".to_string(),
+            "    └ app (5000) → tcp 10.0.0.0:443 [rtt — · retrans —]".to_string(),
+            "    └ app (5001) → tcp 10.0.0.1:443 [rtt — · retrans —]".to_string(),
+            "    └ app (5002) → tcp 10.0.0.2:443 [rtt — · retrans —]".to_string(),
             "    └ +2 more socket-holding processes".to_string(),
         ]
     );
@@ -279,8 +279,8 @@ fn detail_lines_tree_budget() {
         detail_lines(Some(&conns), 7003, WINDOW),
         vec![
             "    └ curl (4242) 2 sockets:".to_string(),
-            "        ├ tcp 10.90.170.143:443".to_string(),
-            "        └ tcp 1.1.1.1:443".to_string(),
+            "        ├ tcp 10.90.170.143:443 [rtt — · retrans —]".to_string(),
+            "        └ tcp 1.1.1.1:443 [rtt — · retrans —]".to_string(),
         ]
     );
 }
@@ -292,24 +292,24 @@ fn detail_lines_tree_budget() {
 fn full_detail_lines_tree() {
     let (conns, _) = fixture();
 
-    let lines = full_detail_lines(Some(&conns), 7001, WINDOW, false);
+    let lines = full_detail_lines(Some(&conns), 7001, WINDOW);
     assert_eq!(
         lines,
         vec![
             "  processes with sockets (4 total processes):".to_string(),
             "  └ curl (4242) 2 sockets:".to_string(),
-            "      ├ tcp 10.90.170.143:443 [busy]".to_string(),
-            "      └ tcp 1.1.1.1:443".to_string(),
-            "  └ wget (4243) → tcp 93.184.216.34:80".to_string(),
-            "  └ nc (5000) → udp 8.8.8.8:53".to_string(),
-            "  └ vim (7000) → tcp 9.9.9.9:22".to_string(),
+            "      ├ tcp 10.90.170.143:443 [busy] [rtt — · retrans —]".to_string(),
+            "      └ tcp 1.1.1.1:443 [rtt — · retrans —]".to_string(),
+            "  └ wget (4243) → tcp 93.184.216.34:80 [rtt — · retrans —]".to_string(),
+            "  └ nc (5000) → udp 8.8.8.8:53 [encrypted/quic]".to_string(),
+            "  └ vim (7000) → tcp 9.9.9.9:22 [rtt — · retrans —]".to_string(),
         ]
     );
 
     // Degradation contract: no map, unknown cgroup, or a cgroup with
     // no socket holders at all renders nothing.
-    assert!(full_detail_lines(None, 7001, WINDOW, false).is_empty());
-    assert!(full_detail_lines(Some(&conns), 1234, WINDOW, false).is_empty());
+    assert!(full_detail_lines(None, 7001, WINDOW).is_empty());
+    assert!(full_detail_lines(Some(&conns), 1234, WINDOW).is_empty());
 }
 
 /// Twin parity (night-frontier-Z13 stage 5a): the pooled composer the
@@ -322,15 +322,9 @@ fn full_detail_lines_tree() {
 fn focus_tree_pooled_matches_owned_oracle() {
     let (conns, _) = fixture();
 
-    let owned = full_detail_lines(Some(&conns), 7001, WINDOW, false);
+    let owned = full_detail_lines(Some(&conns), 7001, WINDOW);
     let mut pooled: Vec<String> = Vec::new();
-    super::super::detail_push::push_full_detail_lines(
-        &mut pooled,
-        Some(&conns),
-        7001,
-        WINDOW,
-        false,
-    );
+    super::super::detail_push::push_full_detail_lines(&mut pooled, Some(&conns), 7001, WINDOW);
     assert_eq!(
         owned, pooled,
         "the focus tree's pooled rows drifted from the owned oracle's bytes"
@@ -338,16 +332,10 @@ fn focus_tree_pooled_matches_owned_oracle() {
 
     // The degradation shapes ride the twin too.
     let mut pooled: Vec<String> = Vec::new();
-    super::super::detail_push::push_full_detail_lines(&mut pooled, None, 7001, WINDOW, false);
+    super::super::detail_push::push_full_detail_lines(&mut pooled, None, 7001, WINDOW);
     assert!(pooled.is_empty());
     let mut pooled: Vec<String> = Vec::new();
-    super::super::detail_push::push_full_detail_lines(
-        &mut pooled,
-        Some(&conns),
-        1234,
-        WINDOW,
-        false,
-    );
+    super::super::detail_push::push_full_detail_lines(&mut pooled, Some(&conns), 1234, WINDOW);
     assert!(pooled.is_empty());
 }
 
@@ -390,18 +378,18 @@ fn detail_lines_three_endpoints() {
         detail_lines(Some(&conns), 7001, WINDOW),
         vec![
             "    └ firefox (4242) 3 sockets:".to_string(),
-            "        ├ tcp 142.250.191.78:443".to_string(),
-            "        └ tcp 172.217.16.14:443".to_string(),
+            "        ├ tcp 142.250.191.78:443 [rtt — · retrans —]".to_string(),
+            "        └ tcp 172.217.16.14:443 [rtt — · retrans —]".to_string(),
         ]
     );
     assert_eq!(
-        full_detail_lines(Some(&conns), 7001, WINDOW, false),
+        full_detail_lines(Some(&conns), 7001, WINDOW),
         vec![
             "  processes with sockets (1 total processes):".to_string(),
             "  └ firefox (4242) 3 sockets:".to_string(),
-            "      ├ tcp 142.250.191.78:443".to_string(),
-            "      ├ tcp 172.217.16.14:443".to_string(),
-            "      └ tcp 8.8.8.8:53".to_string(),
+            "      ├ tcp 142.250.191.78:443 [rtt — · retrans —]".to_string(),
+            "      ├ tcp 172.217.16.14:443 [rtt — · retrans —]".to_string(),
+            "      └ tcp 8.8.8.8:53 [rtt — · retrans —]".to_string(),
         ]
     );
 }
@@ -488,7 +476,6 @@ fn detail_hides_and_cuts_on_narrow_frames() {
             height: 24,
         },
         &mut ScrollState::new(),
-        false,
     );
     assert!(
         !narrow.iter().any(|l| l.contains("└")),
@@ -523,7 +510,6 @@ fn detail_hides_and_cuts_on_narrow_frames() {
             height: 24,
         },
         &mut ScrollState::new(),
-        false,
     );
     let detail = snug
         .iter()

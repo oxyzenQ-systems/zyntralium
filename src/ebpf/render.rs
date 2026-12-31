@@ -191,7 +191,8 @@ pub(crate) use pool::format_rate_or_dash;
 /// the same frame's deltas.
 ///
 /// `deep` (night-netrunner-4, the netrunner-3 design's section 4.3):
-/// the --deep figure family — one grey deep line under every ranked
+/// the deep figure family (the monitor's default since
+/// night-cybermaster-3) — one grey deep line under every ranked
 /// row (the hungriest endpoint's rtt ± jitter and the window's
 /// retransmit share, or the protocol tag), the deep suffixes on the
 /// focus view's endpoint lines, and the Full-tier footer legend. The
@@ -210,12 +211,11 @@ pub fn render_eagle_eyes(
     baseline: &BaselineLane,
     uptime: Duration,
     scroll: &mut ScrollState,
-    deep: bool,
 ) {
     let geo = FrameGeometry::probe();
     eagle::render_eagle_eyes_at(
         lines, summary, tokens, identity, conns, interval, span, session, baseline, uptime, geo,
-        scroll, deep,
+        scroll,
     );
 }
 

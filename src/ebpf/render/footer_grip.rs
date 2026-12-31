@@ -53,11 +53,10 @@ pub(super) fn build_grip_footer(
     census: &FooterCensus,
     geo: FrameGeometry,
     interval: Duration,
-    deep: bool,
     top_name: Option<&str>,
 ) -> Vec<String> {
     let mut footer: Vec<String> = Vec::with_capacity(census.tier.lines());
-    build_grip_footer_into(&mut footer, census, geo, interval, deep, top_name);
+    build_grip_footer_into(&mut footer, census, geo, interval, top_name);
     footer
 }
 
@@ -71,7 +70,6 @@ pub(super) fn build_grip_footer_into(
     census: &FooterCensus,
     geo: FrameGeometry,
     interval: Duration,
-    deep: bool,
     top_name: Option<&str>,
 ) {
     footer.clear();
@@ -142,20 +140,21 @@ pub(super) fn build_grip_footer_into(
     crate::ebpf::limiter::format_bytes_wide_into(census.grand, &mut line);
     line.push_str(reset());
     footer.push(line);
-    // The deep legend (night-netrunner-4, --deep, the netrunner-3
-    // design's section 4.3): when the figure family is live and the
-    // footer holds the Full tier, one grey line joins the census
+    // The deep legend (night-netrunner-4, the netrunner-3 design's
+    // section 4.3): the figure family is the monitor's default since
+    // night-cybermaster-3, so whenever the footer holds the Full
+    // tier one grey line joins the census
     // family, above the speed pair — the three laws the deep figures
     // ride, spelled once (the figures on screen never outrun the
     // space to explain them). Compact/Minimal/Tiny drop it: the tier
     // ladder's own degradation.
-    if deep && tier == FooterTier::Full {
+    if tier == FooterTier::Full {
         // night-frontier-Z11: pooled row, the legend's own String
         // appended (deep-only, the ranked frame never runs it).
         let mut line = pooled_line();
         line.push_str("  ");
         line.push_str(grey_open());
-        line.push_str(&super::deep::footer_legend_line());
+        line.push_str(super::deep::footer_legend_line());
         line.push_str(reset());
         footer.push(line);
     }

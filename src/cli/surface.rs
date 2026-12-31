@@ -353,17 +353,6 @@ pub enum Commands {
         /// "eagle-eyes --depth".
         #[arg(long = "depth")]
         depth: bool,
-
-        /// Deep figures on the live monitor: per-row rtt ± jitter
-        /// and the retransmit share
-        ///
-        /// The figures refresh on the walk's 3s TTL — snapshot truth
-        /// at the cadence it is honest at; UDP renders
-        /// [encrypted/quic], raw [no l4 truth], never a fabricated
-        /// zero. Orthogonal to --depth (the one-shot report) and
-        /// --focus (the depth window).
-        #[arg(long = "deep")]
-        deep: bool,
     },
 
     /// Check host eBPF support and this binary's build facts

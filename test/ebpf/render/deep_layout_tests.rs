@@ -99,7 +99,6 @@ fn deep_line_indents_under_the_socket_tree_it_summarizes() {
             height: 40,
         },
         &mut ScrollState::new(),
-        true,
     );
     let joined = lines.join("\n");
 
@@ -162,7 +161,6 @@ fn detail_tree_indents_stay_untouched() {
             height: 40,
         },
         &mut ScrollState::new(),
-        true,
     );
     let joined = lines.join("\n");
     assert!(

@@ -132,12 +132,20 @@ impl TrafficEndpoint {
     /// every row, readable in one terminal view.
     fn row(&self, window_secs: u64) -> String {
         let deep_suffix = match self.deep {
-            Some(win) => format!(
-                " [rtt {} {} | retrans {}]",
-                super::deep::format_rtt_us(win.rtt_us),
-                super::deep::format_jitter_us(win.rttvar_us),
-                super::deep::retrans_share(win.retrans_window, win.segs_out_window)
-            ),
+            Some(win) => {
+                let mut suffix = String::from(" [rtt ");
+                super::deep::write_rtt_us(win.rtt_us, &mut suffix);
+                suffix.push(' ');
+                super::deep::write_jitter_us(win.rttvar_us, &mut suffix);
+                suffix.push_str(" | retrans ");
+                super::deep::write_retrans_share(
+                    win.retrans_window,
+                    win.segs_out_window,
+                    &mut suffix,
+                );
+                suffix.push(']');
+                suffix
+            }
             None => match self.proto {
                 "tcp" | "tcp6" => " [rtt — | retrans —]".to_string(),
                 "udp" | "udp6" => " [encrypted/quic]".to_string(),
