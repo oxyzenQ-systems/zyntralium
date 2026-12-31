@@ -147,15 +147,19 @@ pub(super) fn render_eagle_row(
     let mark = row.len();
     write_rate_or_dash(&mut row, ul_rate);
     pad_left_cell(&mut row, mark, cols.ul_w);
-    if cols.show_total && cols.retrans_w > 0 {
-        row.push(' ');
-        cell(&mut row, retrans, retrans_w);
-    }
+    // The cell order (night-cybermaster-4 option A): the session
+    // total right of the rate pair, the retrans cell right of
+    // total — a whole-row quality figure never rides between the
+    // two directional rates.
     if cols.show_total {
         row.push(' ');
         let mark = row.len();
         format_bytes_wide_into(session_total, &mut row);
         pad_left_cell(&mut row, mark, cols.dl_w);
+    }
+    if cols.show_total && cols.retrans_w > 0 {
+        row.push(' ');
+        cell(&mut row, retrans, retrans_w);
     }
     // The static traffic-light tiers, painted in place — the same
     // bytes hot()/warn()/ok() returned, minus the per-call String.
@@ -174,11 +178,16 @@ pub(super) fn render_eagle_row(
 /// 600-LOC law — the column family's one home, beside the row it
 /// titles). NIGHT-engrave-4's identity span (the process title
 /// covers the rank cell plus gap plus label column, titled from the
-/// frame's canonical text column), the right-aligned numeric titles
-/// over their columns, and — night-netrunner-4 — the retrans title
-/// between upload and total on the full rung (the rung's own header,
-/// spelled in full; the ladder's narrower shapes keep exactly the
-/// titles their columns carry).
+/// frame's canonical text column), the numeric titles CENTERED over
+/// their columns (night-cybermaster-4 option A: a right-aligned
+/// title ends flush with its cell, so two titles whose cells carry
+/// no slack collide — `upload retrans`, the owner's misread; the
+/// centered title keeps its cell's air on both sides, and the title
+/// law's two columns of slack per cell make the rhythm uniform), and
+/// — night-cybermaster-4 option A — the retrans title right of total
+/// on the full rung (the rate pair, the session figure, the quality
+/// figure; the ladder's narrower shapes keep exactly the titles
+/// their columns carry).
 pub(super) fn render_eagle_header(
     lines: &mut Vec<String>,
     gutter: &str,
@@ -196,25 +205,29 @@ pub(super) fn render_eagle_header(
     {
         use std::fmt::Write as _;
         if cols.show_total && cols.retrans_w > 0 {
-            // The full rung (night-netrunner-4): retrans sits right
-            // of upload, left of total — the session figure keeps
-            // the rightmost anchor the right-gutter contract gave it.
+            // The full rung (night-cybermaster-4 option A): total
+            // sits right of upload — the session figure — and
+            // retrans closes the row, right of total: a whole-row
+            // quality figure never rides between the two directional
+            // rates (it read as `upload retrans`). The rightmost
+            // cell still closes at the right gutter's edge, the
+            // contract engrave-4 gave the total column.
             let _ = write!(
                 row,
-                "{gutter}{title:<title_w$} {:>w1$} {:>w2$} {:>wr$} {:>w3$}",
+                "{gutter}{title:<title_w$} {:^w1$} {:^w2$} {:^w3$} {:^wr$}",
                 "download",
                 "upload",
-                "retrans",
                 "total",
+                "retrans",
                 w1 = cols.dl_w,
                 w2 = cols.ul_w,
-                wr = cols.retrans_w,
-                w3 = cols.dl_w
+                w3 = cols.dl_w,
+                wr = cols.retrans_w
             );
         } else if cols.show_total {
             let _ = write!(
                 row,
-                "{gutter}{title:<title_w$} {:>w1$} {:>w2$} {:>w3$}",
+                "{gutter}{title:<title_w$} {:^w1$} {:^w2$} {:^w3$}",
                 "download",
                 "upload",
                 "total",
@@ -225,7 +238,7 @@ pub(super) fn render_eagle_header(
         } else {
             let _ = write!(
                 row,
-                "{gutter}{title:<title_w$} {:>w1$} {:>w2$}",
+                "{gutter}{title:<title_w$} {:^w1$} {:^w2$}",
                 "download",
                 "upload",
                 w1 = cols.dl_w,

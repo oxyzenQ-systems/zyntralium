@@ -121,15 +121,20 @@ numerics, and no per-cell noise (values are never packed as
   frame's wave ACROSS the columns while the core label stays flat
   bold brand — identity never dims; the flat rungs keep the flat
   bytes.
-- Column headers: `top process  download  upload  total`, regular
-  purple (NIGHT-engrave-1: lowercase, the owner's exact titles).
-  NIGHT-engrave-4: the `top process` title spans the whole identity
-  region (rank cell + gap + label column) so it starts at the
-  frame's canonical text column — the same line every footer and
+- Column headers: `top process  download  upload  total  retrans`,
+  regular purple (NIGHT-engrave-1: lowercase, the owner's exact
+  titles). NIGHT-engrave-4: the `top process` title spans the whole
+  identity region (rank cell + gap + label column) so it starts at
+  the frame's canonical text column — the same line every footer and
   note row starts on — and the numeric titles close at the
   two-column right gutter, the mirror of the left: the table's
   figures end two columns before the right rail on BOTH edges,
   symmetric air (the owner's border-gap audit).
+  night-cybermaster-4 option A: the numeric titles ride CENTERED
+  over their cells (every cell at least two columns wider than its
+  title, so no two titles collide — the right-aligned shape read
+  `upload retrans` as one phrase), and `retrans` sits right of
+  `total` — the rate pair, the session figure, the quality figure.
 - Frame borders (NIGHT-boost-20; margins NIGHT-engrave-8; the
   horizontal masterclass NIGHT-engrave-11): gradient side rails
   and a closing floor row that sweeps the same wave across the

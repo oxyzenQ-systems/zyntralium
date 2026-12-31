@@ -13,8 +13,10 @@
 /// Eagle-eyes column layout derived from the frame width.
 ///
 /// Degradation ladder (the 7-column rank reserve of night-improve-61
-/// — its 3-column `=> ` marker lane — engrave-4's 2-column right gutter):
-/// - width >= 54: (rank) | top process | download | upload | total
+/// — its 3-column `=> ` marker lane — engrave-4's 2-column right gutter;
+/// night-cybermaster-4 option A seats retrans right of total):
+/// - width >= 64: (rank) | top process | download | upload | total | retrans
+/// - width >= 54: (rank) | top process | download | upload | total (retrans folded)
 /// - width >= 43: (rank) | top process | download | upload (total dropped)
 /// - width  < 43: (rank) | top process (min 12) | download | upload at 9-wide
 ///
@@ -47,10 +49,13 @@ pub(crate) struct EagleColumns {
     pub(crate) label_w: usize,
     pub(crate) dl_w: usize,
     pub(crate) ul_w: usize,
-    /// The retrans column's width (night-netrunner-4): 0 = the rung
-    /// is hidden (the 54..=61 band and every narrower rung keep the
-    /// pre-netrunner-4 shapes entirely). 7 = the full rung, the
-    /// header spelled in full.
+    /// The retrans column's width (night-netrunner-4; night-
+    /// cybermaster-4 option A): 0 = the rung is hidden (the 54..=63
+    /// band and every narrower rung keep the pre-netrunner-4
+    /// shapes entirely). 9 = the full rung, the header spelled in
+    /// full — the title law's two columns of slack (a cell at
+    /// least two wider than its title, so the centered titles
+    /// never crowd).
     pub(crate) retrans_w: usize,
     pub(crate) show_total: bool,
 }
@@ -62,23 +67,33 @@ pub(crate) fn plan_eagle_columns(width: usize) -> EagleColumns {
     const NUM_W: usize = 10;
     const NUM_W_TIGHT: usize = 9;
     const LABEL_MIN: usize = 12;
-    // The retrans column (night-netrunner-4): width 7 — the header
-    // spells `retrans` in full (the surface vocabulary never
-    // abbreviates), the figure fits (a window's retransmit count is
-    // small; saturation is the ladder's ceiling, not a real shape).
-    const RETRANS_W: usize = 7;
+    // The retrans column (night-netrunner-4; night-cybermaster-4
+    // option A): width 9 — the header spells `retrans` in full (the
+    // surface vocabulary never abbreviates) with the title law's
+    // two columns of slack (a centered title never rides flush
+    // against its neighbour — the upload-retrans misread the owner
+    // reported closed at its arithmetic source), and the figure
+    // fits (a window's retransmit count is small; saturation is
+    // the ladder's ceiling, not a real shape).
+    const RETRANS_W: usize = 9;
     // The symmetric right gutter (NIGHT-engrave-4): the two columns
     // of air after the TOTAL column (the left lane is the `=> `
     // marker's estate since night-improve-61). Narrow-floor frames
     // drop it first — survival outranks harmony below the ladder.
     const RIGHT_GUTTER: usize = 2;
 
-    // Full layout with the retrans rung (night-netrunner-4): rank +
-    // label + dl + ul + retrans + total. The audit's reservation:
+    // Full layout with the retrans rung (night-netrunner-4; the
+    // width re-cut by night-cybermaster-4 option A): rank + label +
+    // dl + ul + total + retrans. The audit's reservation:
     // RANK_W + LABEL_MIN + 3 x (1 + NUM_W) for the three wide
-    // numerics, + (1 + RETRANS_W) for the new rung, + the gutter =
-    // 62 — the netrunner-3 ladder's exact math, one rung added
-    // instead of the existing ones shifting.
+    // numerics, + (1 + RETRANS_W) for the rung, + the gutter =
+    // 64 — the netrunner-3 ladder's exact math, one rung added
+    // instead of the existing ones shifting. The re-cut's honest
+    // cost: the 62..=63 band that carried the retrans column since
+    // netrunner-4 now folds it back into the detail family (the
+    // title law's two slack columns buy the readable header; a
+    // narrow frame never loses a column it had, but a frame this
+    // narrow trades the column for it).
     if width >= RANK_W + LABEL_MIN + 3 * (1 + NUM_W) + (1 + RETRANS_W) + RIGHT_GUTTER {
         return EagleColumns {
             label_w: width - RANK_W - 3 * (1 + NUM_W) - (1 + RETRANS_W) - RIGHT_GUTTER,
@@ -89,7 +104,7 @@ pub(crate) fn plan_eagle_columns(width: usize) -> EagleColumns {
         };
     }
 
-    // The pre-netrunner-4 full rung (54..=61): the retrans column
+    // The pre-netrunner-4 full rung (54..=63): the retrans column
     // folds back into the detail family — a narrow frame never loses
     // a column it had, and the default table keeps the shape the
     // right-gutter contract gave it.

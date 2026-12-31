@@ -67,9 +67,10 @@ pub(super) fn render_ranked_table(
     // rank cell is BLANK (NIGHT-boost-5: "#" retired — the digits
     // speak for themselves); NIGHT-engrave-4: "top process" SPANS
     // the identity region (rank cell plus gap plus label column) to
-    // the frame's canonical text column, the numeric titles stay
-    // right-aligned over their columns, and the grid below renders
-    // purple too (NIGHT-boost-14) — one border family.
+    // the frame's canonical text column, the numeric titles ride
+    // CENTERED over their columns (night-cybermaster-4 option A —
+    // the upload-retrans collision closed), and the grid below
+    // renders purple too (NIGHT-boost-14) — one border family.
     // night-improve-58: the table's scroll window, clamped to
     // the rows the board holds this frame (a shrunken board
     // snaps the window back; the clamp writes home so the next

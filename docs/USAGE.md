@@ -1228,11 +1228,14 @@ quiet frames (an app that goes idle stays on the board with em-dash
 rates and its accumulated TOTAL — no more collapsing to "waiting
 for traffic..." once traffic has been seen), with per-cgroup detail
 lines naming the processes and remote endpoints inside. The full
-table (62 columns and up) carries one more numeric column since
+table (64 columns and up) carries one more numeric column since
 NIGHT-netrunner-4: `retrans` — the walk-to-walk retransmit count
 over the row's TCP sockets, the kernel's own counter differenced
 between the 3 s walks (absence renders `—`, never a fabricated
-zero). The RTT family rides the board by default (since
+zero), seated right of `total` (night-cybermaster-4 option A: a
+whole-row quality figure never rides between the two directional
+rate columns — it read as `upload retrans`). The RTT family rides
+the board by default (since
 night-cybermaster-3 the former `--deep` flag is retired and its
 figures are the monitor's default): one grey deep line per row
 (the hungriest endpoint's `rtt X ±Y · retrans N/M (P%)`, or the
@@ -1529,9 +1532,14 @@ law is an Option pinned four ways: a QUIC-only row (no TCP truth),
 a first-generation row (no predecessor to difference against), and
 a dup-refused row all render `—` — never a fabricated zero, because
 `0` would read as "no loss happening", a claim nobody made; a
-measured zero renders `0`. The full rung lands at 62 columns (one
+measured zero renders `0`. The full rung lands at 64 columns (one
 rung added, the narrower shapes untouched — a narrow frame never
-loses a column it had).
+loses a column it had; night-cybermaster-4 option A re-cut the
+rung's width for the title law — the column titles ride CENTERED
+over their cells, every cell at least two columns wider than its
+title, so no two titles can collide — and the 62..=63 band that
+carried the rung now folds it back into the detail family, the
+honest cost of the two slack columns).
 
 The live monitor carries the family with ZERO new columns (the
 former `--deep` flag is retired since night-cybermaster-3 — the
@@ -2036,7 +2044,7 @@ The header block:
 |---|---|
 | Title bar | The frame's own top border: bold brand purple, rounded corners, filled to the full width. Identity only — `zyntralium eagle-eyes` unfiltered, `zyntralium eagle-eyes — 2 targets` filtered, the focus view names the cgroup. No key hints live here (the footer's status line is the legend's only home). |
 | Breathing gap | One blank line under the title bar — the header never sits jammed against the brand. |
-| Column header | Lowercase `top process` spanning the whole identity region (rank cell + gap + label column), with `download` / `upload` / `total` right-aligned over their numeric columns — the figures below close under their titles, never flush against the right rail (two columns of air, the symmetric right gutter). |
+| Column header | Lowercase `top process` spanning the whole identity region (rank cell + gap + label column), with `download` / `upload` / `total` / `retrans` CENTERED over their numeric columns (night-cybermaster-4 option A: a centered title keeps its cell's air on both sides, and every cell is at least two columns wider than its title, so no two titles can collide — the right-aligned shape sat `upload` and `retrans` one column apart and read as one phrase) — the figures below close under their titles, never flush against the right rail (two columns of air, the symmetric right gutter). |
 | Grid | Full-width brand-purple line under the header (and roofing the footer) — the dashes join the side rails edge to edge: `\|---`, never `\| ---`. |
 
 The ranked table:

@@ -75,31 +75,35 @@ fn eagle_columns_full_width() {
     let cols = plan_eagle_columns(100);
     assert!(cols.show_total);
     assert_eq!(cols.dl_w, 10);
-    // night-netrunner-4: the full rung carries the retrans column —
-    // the label absorbs dl + ul + retrans(1+7) + total + gutter.
-    assert_eq!(cols.retrans_w, 7);
-    assert_eq!(cols.label_w, 100 - 7 - 3 * 11 - 8 - 2);
+    // night-cybermaster-4 option A: the full rung carries the
+    // retrans column at the title law's width — the label absorbs
+    // dl + ul + total + retrans(1+9) + gutter.
+    assert_eq!(cols.retrans_w, 9);
+    assert_eq!(cols.label_w, 100 - 7 - 3 * 11 - 10 - 2);
 }
 
 /// The retrans rung's boundary (night-netrunner-4, the audit's
-/// ladder): 62 = RANK_W(7) + LABEL_MIN(12) + 3 x (1 + NUM_W(10))
-/// for dl/ul/total + (1 + 7) for the new rung + 2 gutter. One column
-/// short folds retrans back into the detail family — the 54..=61
-/// band keeps the pre-netrunner-4 shape entirely (a narrow frame
-/// never loses a column it had).
+/// ladder; the width re-cut by night-cybermaster-4 option A):
+/// 64 = RANK_W(7) + LABEL_MIN(12) + 3 x (1 + NUM_W(10)) for
+/// dl/ul/total + (1 + 9) for the rung + 2 gutter. One column short
+/// folds retrans back into the detail family — the 54..=63 band
+/// keeps the pre-netrunner-4 shape entirely (a narrow frame never
+/// loses a column it had; the 62..=63 pair that carried the rung
+/// trades it for the title law's two slack columns — the honest
+/// cost recorded in the planner).
 #[test]
-fn eagle_columns_retrans_rung_lands_at_62() {
+fn eagle_columns_retrans_rung_lands_at_64() {
     // At the boundary: retrans shows, label re-absorbs the rung.
-    let cols = plan_eagle_columns(62);
+    let cols = plan_eagle_columns(64);
     assert!(cols.show_total);
-    assert_eq!(cols.retrans_w, 7);
-    assert_eq!(cols.label_w, 62 - 7 - 3 * 11 - 8 - 2);
+    assert_eq!(cols.retrans_w, 9);
+    assert_eq!(cols.label_w, 64 - 7 - 3 * 11 - 10 - 2);
     // One column short: the retrans rung hides, everything else
     // stays exactly as the 54-era full layout had it.
-    let cols = plan_eagle_columns(61);
+    let cols = plan_eagle_columns(63);
     assert!(cols.show_total);
     assert_eq!(cols.retrans_w, 0);
-    assert_eq!(cols.label_w, 61 - 7 - 3 * 11 - 2);
+    assert_eq!(cols.label_w, 63 - 7 - 3 * 11 - 2);
 }
 
 /// TOTAL is the first column to go on narrow frames (full layout
@@ -157,11 +161,25 @@ fn header_and_total_column_carry_symmetric_air() {
         header.starts_with(" │=> top process"),
         "engrave-4: the title starts at the canonical text column          (inset + rail + gutter, NIGHT-engrave-8): {header}"
     );
-    // The header's TOTAL title closes at the right gutter's edge —
-    // exactly two columns of air before the rail, never flush.
+    // The header's RETRANS title closes at the right gutter's edge —
+    // exactly two columns of air before the rail, never flush
+    // (night-cybermaster-4 option A: retrans, not total, is the
+    // rightmost cell now — the centered title keeps one slack
+    // column inside its cell, the gutter's two outside it).
     assert!(
-        header.ends_with("total  │"),
-        "engrave-4: two columns of air after the total title: {header}"
+        header.ends_with("retrans   │"),
+        "engrave-4 + option A: two columns of air after the retrans title: {header}"
+    );
+    // The title rhythm (night-cybermaster-4 option A, the owner's
+    // misread closed at its arithmetic source): centered titles in
+    // cells of 10 / 10 / 10 / 9 sit 4, 5 and 5 columns apart — the
+    // old right-aligned shape sat them 5, 1 and 6 apart, and the
+    // 1-column `upload retrans` gap read as one phrase. The pin
+    // holds the exact spacing so a future width change cannot
+    // silently re-collide the pair.
+    assert!(
+        header.contains("download    upload     total     retrans"),
+        "option A: the header titles carry the 4/5/5 rhythm: {header}"
     );
     // The data row: same right gutter (exactly two air columns —
     // `  │` but never `   │`), and the classic rank shape unchanged.
@@ -171,16 +189,15 @@ fn header_and_total_column_carry_symmetric_air() {
         .unwrap_or_else(|| panic!("no rank-1 row in: {joined}"));
     assert!(
         rank1.ends_with("  │") && !rank1.ends_with("   │"),
-        "engrave-4: the TOTAL figures end at the gutter's edge, exactly two columns of air: {rank1}"
+        "engrave-4: the RETRANS figures end at the gutter's edge, exactly two columns of air: {rank1}"
     );
     assert!(
         rank1.contains("1.6 MB"),
-        "the session total still rides the row: {rank1}"
+        "the session total still rides the row, left of the retrans cell: {rank1}"
     );
-    // The download/upload titles carry the same right-aligned
-    // numeric family (span check: header and data row end at the
-    // same column — one straight right edge, two columns off the
-    // rail).
+    // The download/upload titles carry the same numeric family
+    // (span check: header and data row end at the same column —
+    // one straight right edge, two columns off the rail).
     assert!(
         header.contains("download") && header.contains("upload"),
         "numeric titles ride the header: {header}"
