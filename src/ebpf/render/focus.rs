@@ -143,6 +143,11 @@ pub fn render_eagle_focus(
         &mut bar,
     );
     lines.push(bar);
+    // The medium screen-fit notice (night-cybermaster-3), the ranked
+    // frame's twin: one warn line under the title.
+    if let Some(notice) = super::screen_fit::medium_notice_line() {
+        lines.push(notice);
+    }
     // night-frontier-Z13 stage 5c: the scratch returns to the pool —
     // the ranked frame's composition already recycles it (the same
     // twin call), and the focus frame's balance was EXACT: every slot
@@ -310,6 +315,9 @@ pub fn render_eagle_focus(
         lines.push(row);
     }
     super::border::wrap(lines, full_width);
+    // The small screen-fit window (night-cybermaster-3), the ranked
+    // frame's twin: inner segments replaced, rails kept.
+    super::screen_fit::overlay_small_screen(lines, super::border::content_width(full_width));
 }
 
 #[cfg(test)]

@@ -40,6 +40,27 @@ pub(crate) fn winsize() -> Option<(u16, u16)> {
     }
 }
 
+/// The pixel pair of the same probe (ws_xpixel / ws_ypixel) when the
+/// terminal reports one — the unit a screen is sized in, which the
+/// eagle-eyes screen-fit tiers judge on. Many terminals report zeros;
+/// None then, and the caller measures through the nominal cell.
+pub(crate) fn winsize_pixels() -> Option<(u32, u32)> {
+    use libc::{STDOUT_FILENO, TIOCGWINSZ, ioctl, winsize};
+    let mut ws: winsize = winsize {
+        ws_row: 0,
+        ws_col: 0,
+        ws_xpixel: 0,
+        ws_ypixel: 0,
+    };
+    // SAFETY: ioctl with TIOCGWINSZ writes to a valid winsize struct.
+    let ret = unsafe { ioctl(STDOUT_FILENO, TIOCGWINSZ, &mut ws) };
+    if ret == 0 && ws.ws_xpixel > 0 && ws.ws_ypixel > 0 {
+        Some((u32::from(ws.ws_xpixel), u32::from(ws.ws_ypixel)))
+    } else {
+        None
+    }
+}
+
 /// winsize with the 80x24 fallback for non-TTY sinks (the benchmark
 /// harness and the diff tests pin deterministic sizes through the
 /// size-injectable cores instead).

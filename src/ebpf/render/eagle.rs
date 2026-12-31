@@ -225,6 +225,13 @@ pub(super) fn render_eagle_eyes_at(
     // carried zero capacity, so the border wrap grew it from scratch
     // every frame (six heap events the walk could see).
     lines.push(super::pooled_line());
+    // The medium screen-fit notice (night-cybermaster-3): one warn
+    // line under the title when the screen is under the 900x600 px
+    // minimum. The room math below reads lines.len(), so the board
+    // and the pinned footer absorb the row.
+    if let Some(notice) = super::screen_fit::medium_notice_line() {
+        lines.push(notice);
+    }
 
     // A watched name with no live cgroup says so — the empty-table
     // lie is exactly what the discovery stage must not tell.
@@ -449,6 +456,9 @@ pub(super) fn render_eagle_eyes_at(
         lines.append(&mut footer);
     });
     border::wrap(lines, full_width);
+    // The small screen-fit window (night-cybermaster-3) rides over
+    // the wrapped frame: it replaces inner segments, never the rails.
+    super::screen_fit::overlay_small_screen(lines, border::content_width(full_width));
 }
 
 // NIGHT-boost-1: the renderer pins live under the single test/ tree

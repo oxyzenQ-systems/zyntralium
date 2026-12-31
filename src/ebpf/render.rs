@@ -110,6 +110,7 @@ mod hist_section;
 mod loading;
 mod rank;
 mod report;
+mod screen_fit;
 mod selfcost_section;
 mod verdict_bound;
 // night-frontier-Z30 (D31): the static census's one writer, re-
@@ -213,6 +214,14 @@ pub fn render_eagle_eyes(
     scroll: &mut ScrollState,
 ) {
     let geo = FrameGeometry::probe();
+    // night-cybermaster-3: the screen-fit tiers judge the frame's own
+    // probe — cells plus the terminal's pixel report when it carries
+    // one — once per frame, before any composer reads them.
+    screen_fit::record(
+        geo.width.min(u16::MAX as usize) as u16,
+        geo.height.min(u16::MAX as usize) as u16,
+        crate::terminal::winsize_pixels(),
+    );
     eagle::render_eagle_eyes_at(
         lines, summary, tokens, identity, conns, interval, span, session, baseline, uptime, geo,
         scroll,

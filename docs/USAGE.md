@@ -1879,6 +1879,22 @@ candidate, not just the rows shown. Byte figures keep one decimal
 on every tier and promote at the rounding edge (999_950 B is
 "1.0 MB", never "1000.0 KB").
 
+Screen fit (night-cybermaster-3): the monitor knows how small its
+screen is and says so, in two tiers. The unit is the pixel — the
+terminal's own `ws_xpixel`/`ws_ypixel` report when it carries one,
+else its cells measured through the nominal 9x18 px cell — and every
+message names both units. Under the 900x600 px minimum one
+warn-colored line under the title bar reads `screen 864x544 px
+(96x30) is under the 900x600 minimum` while the board stays readable.
+Under 700x400 px a small floating window takes the center of the
+frame — `ups the screen, too small`, the measured size beneath it —
+because at that size the board's rows and footer are collapsing into
+each other and the warning outranks the content. The window is drawn
+inside the frame's rails (five rows, inner segments replaced, the
+rails kept), never breaks a frame it cannot fit, and both tiers write
+into pooled lines only (the frame's zero-heap law holds on every
+tier).
+
 The data-format ladder is LTS-complete (NIGHT-boost-22): byte
 figures render B -> KB -> MB -> GB -> TB -> PB -> EB, the whole u64
 domain. The minimum is the byte, the maximum the exabyte — u64::MAX

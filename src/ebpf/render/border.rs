@@ -130,7 +130,7 @@ pub(super) fn frame_width(term_width: usize) -> usize {
 /// The content width inside the rails (NIGHT-engrave-8): the frame
 /// width minus both rails and the leading inset — what [`fit`]
 /// pads and truncates to.
-fn content_width(term_width: usize) -> usize {
+pub(super) fn content_width(term_width: usize) -> usize {
     term_width
         .saturating_sub(RIGHT_MARGIN)
         .saturating_sub(BORDER_W)

@@ -134,6 +134,7 @@ pub use raw::RawStdout;
 // and the render engine both route through it, so the unsafe ioctl
 // surface exists exactly once.
 pub(crate) use raw::winsize;
+pub(crate) use raw::winsize_pixels;
 
 use anyhow::Result;
 use std::io::{self, Read};
