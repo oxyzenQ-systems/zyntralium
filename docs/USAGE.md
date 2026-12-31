@@ -1887,7 +1887,8 @@ message names both units. Under the 900x600 px minimum one
 warn-colored line under the title bar reads `screen 864x544 px
 (96x30) is under the 900x600 minimum` while the board stays readable.
 Under 700x400 px a small floating window takes the center of the
-frame — `ups the screen, too small`, the measured size beneath it —
+frame — `ups the screen, too small`, the measured size beneath it,
+both lines centered in the window —
 because at that size the board's rows and footer are collapsing into
 each other and the warning outranks the content. The window is drawn
 inside the frame's rails (five rows, inner segments replaced, the

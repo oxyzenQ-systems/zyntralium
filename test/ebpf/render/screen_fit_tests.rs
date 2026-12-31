@@ -144,6 +144,27 @@ fn the_small_window_replaces_inner_segments_and_keeps_the_rails() {
         "the measured size rides beneath it: {}",
         lines[5]
     );
+    // Both text lines sit in the middle of the box's interior: the
+    // columns between the box's left rail and the message and the
+    // columns between the message and the box's right rail differ by
+    // at most one.
+    for (row, message) in [
+        (&lines[4], SMALL_MESSAGE),
+        (&lines[5], "640x360 px (70x20) is under 700x400"),
+    ] {
+        let chars: Vec<char> = plain(row).chars().collect();
+        let rails: Vec<usize> = (0..chars.len()).filter(|&i| chars[i] == '│').collect();
+        let (box_left, box_right) = (rails[1], rails[2]);
+        let text = plain(row);
+        let start = text[..text.find(message).unwrap()].chars().count();
+        let before = start - box_left - 1;
+        let after = box_right - (start + message.chars().count()) - 1;
+        assert!(
+            before.abs_diff(after) <= 1,
+            "{message:?} must be centered: {before} columns before, {after} after: {}",
+            plain(row)
+        );
+    }
     // Centered, in character positions (the rows carry multi-byte
     // rails): the box starts at the same column on every window row and
     // ends at the same column on the border and the text rows.

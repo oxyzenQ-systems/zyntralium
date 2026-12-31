@@ -10,7 +10,8 @@
 //!   nudge.
 //! - **Small** — the screen is under 700x400 px: a small floating
 //!   window in the center of the frame, "ups the screen, too small",
-//!   with the measured size beneath it. At this size the board's rows
+//!   with the measured size beneath it, both lines centered in the
+//!   window. At this size the board's rows
 //!   and footer are already collapsing into each other, so the warning
 //!   outranks the content for five rows.
 //!
@@ -33,6 +34,7 @@
 use std::cell::Cell;
 use std::fmt::Write as _;
 
+use crate::output::display_width;
 use crate::output::theme::{self, Slot};
 
 use super::pool::{fit_in_place, pooled_line, recycle_line};
@@ -228,7 +230,7 @@ fn draw_window_row(row: &mut String, content: WindowRow<'_>, inner: usize) {
     let Some(box_w) = inner.checked_sub(4).filter(|w| *w >= 2) else {
         return;
     };
-    let text_w = box_w - 4;
+    let interior = box_w - 2;
 
     let mut out = pooled_line();
     out.push_str(&row[..left]);
@@ -252,16 +254,22 @@ fn draw_window_row(row: &mut String, content: WindowRow<'_>, inner: usize) {
             // pooled scratch), then written between the box rails.
             let mut text = pooled_line();
             text.push_str(message);
-            fit_in_place(&mut text, text_w);
-            let body_len = text.chars().count();
+            // One column of air a side where the box can spare it.
+            fit_in_place(&mut text, interior.saturating_sub(2).max(1));
+            // Centered in the box's interior (night-cybermaster-4: the
+            // owner's reading — a warning sits in the middle, never at
+            // the left edge); an odd remainder gives the extra column
+            // to the right.
+            let body = display_width(&text);
+            let lead = (interior - body) / 2;
+            let trail = interior - body - lead;
             out.push_str(theme::escape(Slot::Hot, false));
             out.push('│');
-            out.push(' ');
+            out.extend(std::iter::repeat_n(' ', lead));
             out.push_str(theme::escape(Slot::Hot, loud));
             out.push_str(&text);
             out.push_str(crate::output::reset());
-            out.extend(std::iter::repeat_n(' ', text_w - body_len));
-            out.push(' ');
+            out.extend(std::iter::repeat_n(' ', trail));
             out.push('│');
             recycle_line(text);
         }
