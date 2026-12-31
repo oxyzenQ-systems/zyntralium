@@ -77,7 +77,10 @@
 #   - cli::ux::            the CLI UX contract pins (incl. the color law)
 #   - cli::argv::          the argv pre-scan pins
 #   - terminal::diff::     the frame differ (the ebpf lane: src/terminal
-#                          is cfg(feature = "ebpf"), night-cybermaster-3)
+#                          is cfg(feature = "ebpf"), night-cybermaster-3;
+#                          its two endurance soaks carry
+#                          cfg_attr(miri, ignore) — the burden class this
+#                          law keeps out, named at the test)
 #
 # Every family must MATCH: after each lane walk the runner counts the
 # tests each family ran (libtest's "test <path> ... ok" lines) and a

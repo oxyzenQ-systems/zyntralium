@@ -34,6 +34,11 @@ use super::*;
 /// monitor's 1s cadence) across wild geometry, asserting the model
 /// after every single emit. Any panic inside emit_at (an index, an
 /// underflow on the shrink path) fails the test the same way.
+// The Miri admission law (scripts/lib/miri.sh): an endurance soak is a
+// burden shape the interpreter never walks — 20,000 frames under
+// miri outlast the lane's whole budget — so the soak is ignored there
+// and named, never silently skipped; the differ's pins are interpreted.
+#[cfg_attr(miri, ignore)]
 #[test]
 fn wild_resize_and_churn_soak_leaves_no_ghost_cells() {
     let mut lcg: u64 = 0x5e17_0001; // netrunner-1's seed
@@ -129,6 +134,9 @@ fn wild_resize_and_churn_soak_leaves_no_ghost_cells() {
 /// the probed width moved since the last render (the tall-regime
 /// scroll hazard) — pinned at the soak level by replaying guard
 /// beats between renders and re-asserting the model.
+// The same admission law as the soak above: 4,000 interpreted frames
+// are a burden shape, ignored under miri and named here.
+#[cfg_attr(miri, ignore)]
 #[test]
 fn guard_beats_between_wild_renders_never_ghost() {
     let mut lcg: u64 = 0x5e17_0002;
