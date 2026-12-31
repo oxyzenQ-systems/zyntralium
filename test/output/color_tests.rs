@@ -117,8 +117,11 @@ fn color_mode_grammar_parses_every_alias() {
 /// build-facts body rode one grey wrap and rendered grey below the
 /// description; the estate siblings print their build facts plain).
 /// The pin runs in the debug test profile, exactly where the
-/// debug_assert fires; release builds keep zero added cost.
+/// debug_assert fires; release builds keep zero added cost. The pin is
+/// compiled only where that is true (night-oQs-1), so the suite is
+/// also green under the shipped release profile.
 #[test]
+#[cfg(debug_assertions)]
 #[should_panic(expected = "single lines only")]
 fn wrap_choke_point_refuses_a_multi_line_msg() {
     let _ = grey("line one\nline two");
