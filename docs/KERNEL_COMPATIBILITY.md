@@ -234,8 +234,9 @@ resolved latest), every leg running the same fast/surface shard pair
 — and night-before-newyear-1 pruned it back to three live envelopes
 (Alpine LTS 6.6 floor, noble 6.8 GA, dynamic latest): the jammy 5.15
 and bookworm 6.1 legs are below the new 6.6 floor and retired with
-their verifications standing as history,
-the floor rode. The host fleet is night-runner-2's ubuntu-26.04 — the
+their verifications standing as history — the floor rode past them.
+night-cybermaster-1 added the fourth live envelope, the mainline 7.4
+family. The host fleet is night-runner-2's ubuntu-26.04 — the
 guest kernel is the leg's own variable, resolved inside its family
 anchor and booted in the KVM micro-VM. Each family leg's boot carries
 a cmdline family witness (`zyntralium-kernel-glob=`) the guest init
