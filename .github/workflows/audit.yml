@@ -68,6 +68,26 @@ jobs:
       # Scanner binaries pinned, advisory DB still refreshes every
       # run (NIGHT-hunt-20): red means a new advisory, never a new
       # release of the scanner itself.
+      # night-cybermaster-3: the two pinned scanners compiled from
+      # source cost 3.5 minutes of every run (2.1 + 1.4 measured on
+      # push 0ddb9ba). The cache carries the built binaries together
+      # with cargo's install registry, so `cargo install` reads the
+      # pinned version as already installed and skips the build; on
+      # a miss the same source build runs and refills the cache. The
+      # trust model is unchanged (a --locked build from the registry,
+      # never a downloaded binary). The cached set must list every
+      # tool this job cargo-installs — a registry row without its
+      # binary would make a later install skip and the tool vanish.
+      - name: Cache the pinned cargo scanners (cargo-audit 0.22.2, cargo-deny 0.20.2)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, NIGHT-hunt-20 SHA pin
+        with:
+          path: |
+            ~/.cargo/bin/cargo-audit
+            ~/.cargo/bin/cargo-deny
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+          key: cargo-scanners-audit-0.22.2-deny-0.20.2-${{ runner.os }}
+
       - name: Install cargo-audit (pinned 0.22.2)
         run: cargo install cargo-audit --version 0.22.2 --locked
 

@@ -146,6 +146,25 @@ jobs:
       # subcommand is missing, so this pinned install is what keeps
       # the dependency gate live on CI (NIGHT-hunt-20: red means a
       # new advisory or policy violation, never a version drift).
+      # night-cybermaster-3: the pinned scanner compiled from source
+      # cost 2.0 minutes of every run (measured on push 0ddb9ba). The
+      # cache carries the built binary together with cargo's install
+      # registry, so `cargo install` reads the pinned version as
+      # already installed and skips the build; on a miss the same
+      # source build runs and refills the cache. The trust model is
+      # unchanged (a --locked build from the registry, never a
+      # downloaded binary). The cached set must list every tool this
+      # job cargo-installs — a registry row without its binary would
+      # make a later install skip and the tool vanish.
+      - name: Cache the pinned cargo scanner (cargo-deny 0.20.2)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, NIGHT-hunt-20 SHA pin
+        with:
+          path: |
+            ~/.cargo/bin/cargo-deny
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+          key: cargo-scanner-deny-0.20.2-${{ runner.os }}
+
       - name: Install cargo-deny (pinned 0.20.2)
         run: cargo install cargo-deny --version 0.20.2 --locked
 
