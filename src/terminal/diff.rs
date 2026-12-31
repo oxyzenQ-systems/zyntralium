@@ -33,8 +33,10 @@
 //!   screen's scrollback on exit (the hazard cosmostrix documented
 //!   in their draw path). Resets use ESC[H + ESC[J — a
 //!   cursor-anchored erase with the same visual result and no
-//!   scrollback side effect. The previous renderer emitted 2J every
-//!   frame inside the alt screen; this engine never emits it at all.
+//!   scrollback side effect (since night-cybermaster-2 the reset's
+//!   erase rides AFTER its rewrite — see the chunk-boundary note
+//!   below). The previous renderer emitted 2J every frame inside
+//!   the alt screen; this engine never emits it at all.
 //! - **Resize = width change → full reset**: the probe is one
 //!   TIOCGWINSZ ioctl per frame (the render layer already probes
 //!   twice per frame for layout); no SIGWINCH plumbing, no stale
@@ -78,6 +80,19 @@
 //!   reported on long-running monitors, where grown frames cross
 //!   the write-chunking boundary. True resets (first frame, width
 //!   change) keep their erase — an unknown screen needs it.
+//!
+//! - **The reset erases AFTER its rewrite (night-cybermaster-2)**:
+//!   that kept erase used to lead the stream (home, erase-below,
+//!   then every row), so a read boundary caught right after it
+//!   showed an EMPTY screen until the rows arrived — the same blank
+//!   window on every resize, the one place hunt-26 left it open.
+//!   The reset now writes home and every visible row first (each
+//!   with its erase-EOL, so the old frame is overwritten, not
+//!   cleared) and erases below the frame last, from the row the
+//!   final LF already rests on; a frame that covers the whole
+//!   viewport rewrites every row and carries no erase at all. No
+//!   read split can show fewer rows than the screen already held
+//!   (the chunk-boundary pin, test/terminal/diff_chunk_tests.rs).
 //!
 //! Line granularity (vs their cell grid) is the honest adaptation:
 //! zyntralium's monitors are styled text tables, not per-cell scenes. A
@@ -328,6 +343,20 @@ impl DiffScreen {
         // row (n < height also implies seq_forced is false, so the
         // two branches below agree on when this is safe).
         let tail_clear = shrunk && n < height;
+        // The reset's own clear (night-cybermaster-2): a true reset
+        // (first frame, width change) still erases the screen below
+        // the frame — the screen there is unknown — but AFTER the
+        // rewrite, never before it. The old order (home, erase-below,
+        // then every row) opened a blank window at a pty read
+        // boundary: a terminal that caught the erase in one read and
+        // the rows in the next showed an empty screen for a frame —
+        // the resize flash. With the rows first, every read the
+        // terminal catches shows the new rows already written over
+        // the old ones, and the erase below only clears what the
+        // frame does not cover. In the tall regime the frame covers
+        // every row (visible == height), each rewritten with
+        // erase-EOL, so nothing survives to be erased.
+        let reset_clear = reset && visible < height && !tail_clear;
 
         // Maximal runs of consecutive dirty rows (row-major, so a
         // run is emitted with ONE MoveTo and LF-separated rows —
@@ -358,15 +387,17 @@ impl DiffScreen {
                 .map(|r| lines[r].len() + ERASE_EOL.len() + 1)
                 .sum()
         };
+        // The tail: a shrinking frame's positioned erase-below, or a
+        // reset's erase-below from the row the last LF already left
+        // the cursor on (the sequential rewrite ends there).
         let tail_cost = if tail_clear {
             5 + dec_len(n + 1) + ERASE_BELOW.len()
+        } else if reset_clear {
+            ERASE_BELOW.len()
         } else {
             0
         };
-        let seq_cost = HOME.len()
-            + if reset { ERASE_BELOW.len() } else { 0 }
-            + rows_cost((0, visible))
-            + tail_cost;
+        let seq_cost = HOME.len() + rows_cost((0, visible)) + tail_cost;
         let sparse_cost = self
             .runs
             .iter()
@@ -396,10 +427,9 @@ impl DiffScreen {
             // refresh. In the normal regime the trailing LF after
             // the final row is preserved byte-exactly (it lands on a
             // spare row below the frame and never scrolls).
+            // night-cybermaster-2: a reset no longer erases ahead of
+            // these rows — see `reset_clear` above.
             self.buf.extend_from_slice(HOME);
-            if reset {
-                self.buf.extend_from_slice(ERASE_BELOW);
-            }
             for (i, line) in lines.iter().take(visible).enumerate() {
                 self.buf.extend_from_slice(line.as_bytes());
                 self.buf.extend_from_slice(ERASE_EOL);
@@ -410,6 +440,10 @@ impl DiffScreen {
         }
         if tail_clear {
             push_move_to(&mut self.buf, n + 1);
+            self.buf.extend_from_slice(ERASE_BELOW);
+        } else if reset_clear {
+            // The cursor sits on the row below the frame (the last
+            // row's LF): the erase starts there, no MoveTo needed.
             self.buf.extend_from_slice(ERASE_BELOW);
         }
 
@@ -519,6 +553,19 @@ mod guard_tests;
 // depthbore audit's endurance evidence (a mini terminal model
 // replays every emitted stream across 20k churned frames and 4k
 // guard-beat interleavings, asserting the screen equals the frame
-// after every single emit).
+// after every single emit). The model itself lives in the sibling
+// miniterm module (night-cybermaster-2: moved there verbatim so the
+// chunk-boundary pin replays the same screen).
+#[path = "../../test/terminal/miniterm.rs"]
+mod miniterm;
+
+#[cfg(test)]
 #[path = "../../test/terminal/diff_soak_tests.rs"]
 mod diff_soak_tests;
+
+#[cfg(test)]
+// night-cybermaster-2: the chunk-boundary blink pin — the reset
+// emission replayed with the stream cut at every byte position; no
+// cut may show fewer rows than the screen already held.
+#[path = "../../test/terminal/diff_chunk_tests.rs"]
+mod diff_chunk_tests;

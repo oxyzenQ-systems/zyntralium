@@ -696,6 +696,12 @@ complaint). One real terminal-safety hazard found and removed:
   at all: frame resets use ESC[H + ESC[J (cursor-anchored erase —
   same visual result, no scrollback side effect), and per-frame
   wipes are gone entirely because only changed rows are written.
+  Since night-cybermaster-2 the reset's erase FOLLOWS its rewrite
+  (home, every row, then erase-below): the erase used to lead the
+  stream, and a pty read boundary caught right after it showed an
+  empty screen until the rows arrived — the flash on every resize.
+  The order is pinned with the stream cut at every byte position
+  (test/terminal/diff_chunk_tests.rs).
 - **Broken-pipe contract preserved:** the diff engine discards
   write errors exactly like `println_safe!` did — a short reader
   (pipe closed mid-frame) ends the monitor quietly, never a panic.

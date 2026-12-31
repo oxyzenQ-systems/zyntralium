@@ -25,8 +25,10 @@ fn lines_of(rows: &[&str]) -> Vec<String> {
     rows.iter().map(|s| s.to_string()).collect()
 }
 
-/// First frame: full reset — home + erase-below, every row, and
-/// no per-row MoveTo (dense diff takes the sequential path).
+/// First frame: full reset — home, every row, then the erase-below
+/// (night-cybermaster-2: the erase FOLLOWS the rewrite, so a read
+/// boundary can never show an empty screen), and no per-row MoveTo
+/// (dense diff takes the sequential path). Pinned byte-exactly.
 #[test]
 fn first_frame_is_full_reset() {
     let mut s = screen();
@@ -35,14 +37,13 @@ fn first_frame_is_full_reset() {
     let n = s.emit_at(80, 24, &mut lines, &mut out);
 
     let text = String::from_utf8_lossy(&out).to_string();
-    assert!(
-        text.starts_with("\x1b[H\x1b[J"),
-        "reset prefix, got {text:?}"
+    assert_eq!(
+        text, "\x1b[Halpha\x1b[K\nbeta\x1b[K\ngamma\x1b[K\n\x1b[J",
+        "the reset stream: home, the rows, the erase-below last"
     );
-    assert!(text.contains("alpha\x1b[K\nbeta\x1b[K\ngamma\x1b[K\n"));
     assert_eq!(n, out.len(), "return value == emitted bytes");
     assert!(
-        !text[6..].contains(";1H"),
+        !text[3..].contains(";1H"),
         "no row MoveTo in sequential mode"
     );
 }
@@ -142,7 +143,8 @@ fn shrink_clears_tail_rows() {
 }
 
 /// Width change (resize): the shadow's geometry is stale — full
-/// reset with erase-below, every row rewritten.
+/// reset, every row rewritten, the erase-below closing the stream
+/// (night-cybermaster-2: after the rewrite, never ahead of it).
 #[test]
 fn width_change_forces_full_reset() {
     let mut s = screen();
@@ -155,16 +157,17 @@ fn width_change_forces_full_reset() {
     s.emit_at(120, 24, &mut same, &mut out);
 
     let text = String::from_utf8_lossy(&out).to_string();
-    assert!(
-        text.starts_with("\x1b[H\x1b[J"),
-        "resize forces reset, got {text:?}"
+    assert_eq!(
+        text, "\x1b[Ha\x1b[K\nb\x1b[K\n\x1b[J",
+        "the resize reset: home, the rows, the erase-below last"
     );
-    assert!(text.contains("a\x1b[K\nb\x1b[K\n"));
 }
 
 /// Tall frame (rows >= terminal height): sequential is forced —
 /// absolute row positioning would clamp to the bottom row, so
-/// the pre-diff scrolling semantics are preserved.
+/// the pre-diff scrolling semantics are preserved. Every row of
+/// the screen is rewritten with its erase-EOL, so the reset
+/// carries no erase-below at all (night-cybermaster-2).
 #[test]
 fn tall_frame_forces_sequential() {
     let mut s = screen();
@@ -174,9 +177,13 @@ fn tall_frame_forces_sequential() {
     s.emit_at(80, 10, &mut lines, &mut out);
 
     let text = String::from_utf8_lossy(&out).to_string();
-    assert!(text.starts_with("\x1b[H\x1b[J"));
+    assert!(text.starts_with("\x1b[H"), "the reset starts at home");
     assert!(
-        !text[6..].contains(";1H"),
+        !text.contains("\x1b[J"),
+        "a full-height rewrite leaves no row to erase"
+    );
+    assert!(
+        !text[3..].contains(";1H"),
         "no row MoveTo when frame >= height"
     );
 }
@@ -455,7 +462,7 @@ fn transient_probe_failure_reuses_last_geometry() {
     let r = s.emit_at(120, 40, &mut moved, &mut out);
     assert!(r > 0, "a genuine width change still repaints in full");
     assert!(
-        out.starts_with(b"\x1b[H\x1b[J"),
-        "the resize reset keeps its erase"
+        out.starts_with(b"\x1b[H") && out.ends_with(b"\x1b[J"),
+        "the resize reset keeps its erase, after the rewrite"
     );
 }

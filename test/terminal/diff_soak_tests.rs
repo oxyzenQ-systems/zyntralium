@@ -10,169 +10,25 @@
 //! asserts the model's screen equals the frame: no ghost rows, no
 //! stale cells, no content the engine forgot it painted.
 //!
-//! The model implements exactly the emission grammar the engine
-//! owns (diff.rs): HOME (`ESC[H`), MoveTo (`ESC[{r};1H`), erase
-//! below (`ESC[J`), erase EOL (`ESC[K`), LF, and content bytes.
-//! Content always arrives at column 1 (the engine only ever
-//! positions at column 1 and advances rows with LF), so the model
-//! replaces the row wholesale on each content pass and EOL is the
-//! no-op confirmation. A deviation between model and frame after
-//! any emit is a ghost cell by definition — the audit's failure
+//! The model lives in the sibling `miniterm` module (moved there
+//! verbatim at night-cybermaster-2 so the chunk-boundary blink pin
+//! replays the same screen). Content always arrives at column 1 (the
+//! engine only ever positions at column 1 and advances rows with LF),
+//! so the model replaces the row wholesale on each content pass and
+//! EOL is the no-op confirmation. A deviation between model and frame
+//! after any emit is a ghost cell by definition — the audit's failure
 //! shape — and the soak fails with the frame number and the first
 //! differing row.
+//!
+//! Since night-cybermaster-2 every frame ALSO replays once through a
+//! split pty read (the stream cut where the chunk-boundary pin says
+//! a blank window would show), asserting the same screen and the
+//! blink law — no row that is content before and after the frame is
+//! ever blank in between: the endurance evidence covers the chunked
+//! delivery a real terminal sees, not only the whole-stream ideal.
 
+use super::miniterm::{MiniTerm, churn_frame};
 use super::*;
-
-use std::fmt::Write as _;
-
-/// The mini terminal: a fixed-height screen of rows, a cursor row,
-/// and the current content pass (everything written since the last
-/// positioning byte).
-struct MiniTerm {
-    height: usize,
-    rows: Vec<String>,
-    cursor: usize,
-    current: String,
-}
-
-impl MiniTerm {
-    fn new(height: usize) -> Self {
-        MiniTerm {
-            height,
-            rows: vec![String::new(); height],
-            cursor: 0,
-            current: String::new(),
-        }
-    }
-
-    /// Resize like a real terminal: shrink drops rows, grow reveals
-    /// blank ones (the engine's own `painted` law repaints exactly
-    /// the revealed rows).
-    fn resize(&mut self, height: usize) {
-        self.height = height;
-        self.rows.resize(height, String::new());
-        self.cursor = self.cursor.min(height - 1);
-        self.current.clear();
-    }
-
-    /// Apply one emitted byte stream (the engine's whole grammar).
-    fn apply(&mut self, stream: &[u8]) {
-        let mut i = 0;
-        while i < stream.len() {
-            if stream[i] == 0x1b {
-                assert_eq!(stream[i + 1], b'[', "only CSI sequences are emitted");
-                if stream[i..].starts_with(b"\x1b[H") {
-                    self.cursor = 0;
-                    self.current.clear();
-                    i += 3;
-                } else if stream[i..].starts_with(b"\x1b[J") {
-                    // Erase from the cursor row to the end of screen.
-                    for row in self.rows.iter_mut().skip(self.cursor) {
-                        row.clear();
-                    }
-                    i += 3;
-                } else if stream[i..].starts_with(b"\x1b[K") {
-                    // Erase cursor..EOL: the row becomes the content
-                    // written this pass (the engine writes whole rows
-                    // at column 1, so this is the confirm).
-                    self.rows[self.cursor] = std::mem::take(&mut self.current);
-                    i += 3;
-                } else {
-                    // MoveTo: ESC [ {row} ; 1 H — rows are 1-based.
-                    let mut j = i + 2;
-                    let mut row = 0usize;
-                    while stream[j].is_ascii_digit() {
-                        row = row * 10 + (stream[j] - b'0') as usize;
-                        j += 1;
-                    }
-                    assert_eq!(stream[j], b';');
-                    assert_eq!(stream[j + 1], b'1');
-                    assert_eq!(stream[j + 2], b'H');
-                    self.cursor = row - 1;
-                    self.current.clear();
-                    i = j + 3;
-                }
-            } else if stream[i] == b'\n' {
-                // A LF below the bottom row cannot happen (the tall
-                // regime's no-trailing-LF law) — but a clamp would
-                // MASK a regression, so the model asserts instead.
-                assert!(
-                    self.cursor + 1 < self.height,
-                    "LF past the bottom row (tall-regime law violated)"
-                );
-                self.cursor += 1;
-                self.current.clear();
-                i += 1;
-            } else {
-                let start = i;
-                while i < stream.len() && stream[i] != 0x1b && stream[i] != b'\n' {
-                    i += 1;
-                }
-                assert!(
-                    std::str::from_utf8(&stream[start..i]).is_ok(),
-                    "content is valid UTF-8"
-                );
-                // Content writes at column 1: replace the row.
-                self.current
-                    .push_str(std::str::from_utf8(&stream[start..i]).unwrap());
-                self.rows[self.cursor] = self.current.clone();
-            }
-        }
-    }
-
-    /// The audit invariant: rows 0..visible hold the frame, rows
-    /// visible..height hold nothing (the normal regime's tail clear
-    /// or the reset's erase-below guarantees the emptiness; the tall
-    /// regime has no rows beyond the viewport).
-    fn assert_matches(&self, lines: &[String], height: usize) {
-        let visible = lines.len().min(height);
-        for (r, want) in lines.iter().take(visible).enumerate() {
-            assert_eq!(
-                self.rows[r],
-                *want,
-                "ghost cell: row {r} drifted from the frame (model height {}, \
-                 frame rows {}, visible {visible})",
-                self.height,
-                lines.len()
-            );
-        }
-        for (r, row) in self.rows[visible..self.height].iter().enumerate() {
-            let r = visible + r;
-            assert!(
-                row.is_empty(),
-                "ghost row {r}: stale content below the frame ({:?})",
-                row
-            );
-        }
-    }
-}
-
-/// One churn frame: every row mutates by a seeded LCG step (rates,
-/// labels, blank rows, identical-to-previous frames all occur).
-fn churn_frame(lcg: &mut u64, rows: usize, prev: &[String]) -> Vec<String> {
-    let mut lines = Vec::with_capacity(rows);
-    for r in 0..rows {
-        *lcg = lcg
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        let step = (*lcg >> 33) % 10;
-        if step == 0 && r < prev.len() {
-            // Identical row: the idle fast path's food.
-            lines.push(prev[r].clone());
-        } else if step == 1 {
-            lines.push(String::new());
-        } else {
-            let mut label = format!("row {r} ");
-            let mut v = *lcg;
-            for _ in 0..(3 + step as usize) {
-                v = v.wrapping_mul(6364136223846793005).wrapping_add(1);
-                let _ = write!(label, "{}", (b'a' + (v % 26) as u8) as char);
-            }
-            lines.push(label);
-        }
-    }
-    lines
-}
 
 /// The soak: 20,000 frames (about 5.5 hours of wall clock at the
 /// monitor's 1s cadence) across wild geometry, asserting the model
@@ -191,11 +47,18 @@ fn wild_resize_and_churn_soak_leaves_no_ghost_cells() {
             .wrapping_add(1442695040888963407);
         // The geometry: mostly calm 24-row terminals, with bursts of
         // wild flips (the rubric's "resizes wildly" shape) every
-        // 97th frame and a slow drift the rest of the time.
+        // 97th frame and a slow drift the rest of the time. Every
+        // other flip also moves the WIDTH (night-cybermaster-2), so
+        // the engine's resize reset rides the endurance soak too.
         let height = if frame % 97 == 0 {
             if frame % 194 == 0 { 5 } else { 200 }
         } else {
             20 + ((lcg >> 40) % 12) as usize
+        };
+        let width = if frame % 97 == 0 && frame % 194 != 0 {
+            120
+        } else {
+            80
         };
         // Frame content: 1..=60 rows, mostly the churn shape, with
         // idle frames (identical content) every 11th.
@@ -207,11 +70,12 @@ fn wild_resize_and_churn_soak_leaves_no_ghost_cells() {
         };
 
         let mut sink = Vec::new();
-        screen.emit_at(80, height, &mut lines.clone(), &mut sink);
+        screen.emit_at(width, height, &mut lines.clone(), &mut sink);
         frame_no = frame;
         // One PERSISTENT model across the whole session — a sparse
         // frame's clean rows are only clean because the real screen
         // already holds them, so the model must hold them too.
+        let before_frame = term.clone();
         term.resize(height);
         term.apply(&sink);
         if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -225,6 +89,36 @@ fn wild_resize_and_churn_soak_leaves_no_ghost_cells() {
                 sink.len()
             );
             std::panic::resume_unwind(e);
+        }
+        // The chunked replay (night-cybermaster-2): the same stream
+        // delivered in two reads, cut at a seeded position, must land
+        // the same screen — and no row that is content before AND
+        // after the frame may be blank in between (the blank-window
+        // law).
+        if !sink.is_empty() {
+            lcg = lcg
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let cut = ((lcg >> 33) as usize) % (sink.len() + 1);
+            // The replay starts from the screen the terminal held
+            // BEFORE this frame: a sparse stream carries only the
+            // dirty rows, so the clean ones must already be there.
+            let mut stable_before = before_frame.clone();
+            stable_before.resize(height);
+            let mut split = stable_before.clone();
+            split.apply(&sink[..cut]);
+            let mid = split.nonblank();
+            split.apply(&sink[cut..]);
+            assert_eq!(
+                split.rows, term.rows,
+                "FRAME {frame}: a read cut at byte {cut} changed the final screen"
+            );
+            let floor = MiniTerm::jointly_nonblank(&stable_before, &split);
+            assert!(
+                mid >= floor,
+                "FRAME {frame}: blank window at read cut {cut} — {mid} rows shown, \
+                 {floor} rows are content before and after the frame"
+            );
         }
         prev = lines;
     }

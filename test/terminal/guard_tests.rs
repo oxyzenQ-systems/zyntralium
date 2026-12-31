@@ -65,9 +65,11 @@ fn guard_repaint_beats_the_idle_fast_path() {
 /// The guard's repaint is the reset stream MINUS the screen erase
 /// (NIGHT-hunt-26): a fresh screen's first paint of the same lines
 /// and a guard beat over an already-painted identical frame produce
-/// the same stream except the first-frame's 3-byte erase-below —
-/// the beat rewrites every row in place and never blanks the
-/// screen, while a true reset (unknown screen state) still erases.
+/// the same stream except the first-frame's 3-byte erase-below
+/// (since night-cybermaster-2 the reset carries it at the END, after
+/// its rewrite) — the beat rewrites every row in place and never
+/// blanks the screen, while a true reset (unknown screen state)
+/// still erases.
 /// Pinned on a non-shrinking frame — the guard's variant can also
 /// carry the below-frame tail erase when the frame shrank, which a
 /// virgin first paint never has.
@@ -78,8 +80,8 @@ fn guard_repaint_is_the_reset_stream_minus_the_erase() {
     let mut fout = sink();
     let fresh_bytes = fresh.emit_at(80, 24, &mut flines, &mut fout);
     assert!(
-        fout.starts_with(b"\x1b[H\x1b[J"),
-        "a true reset still erases (unknown screen state)"
+        fout.ends_with(b"\x1b[J"),
+        "a true reset still erases (unknown screen state), after its rewrite"
     );
 
     let mut guarded = screen();
@@ -91,10 +93,9 @@ fn guard_repaint_is_the_reset_stream_minus_the_erase() {
     let mut scratch = lines_of(&["old"]); // non-empty: exercises the swap
     let guard_bytes = guarded.force_repaint_at(80, 24, &mut scratch, &mut gout);
 
-    // The guard stream is the reset stream with exactly the
+    // The guard stream is the reset stream with exactly the trailing
     // 3-byte ERASE_BELOW removed: HOME + every row, byte-for-byte.
-    let mut expected: Vec<u8> = fout[..3].to_vec();
-    expected.extend_from_slice(&fout[6..]);
+    let expected = &fout[..fout.len() - ERASE_BELOW.len()];
     assert_eq!(gout, expected, "guard beat == reset stream minus the erase");
     assert_eq!(fresh_bytes, guard_bytes + ERASE_BELOW.len());
 }
