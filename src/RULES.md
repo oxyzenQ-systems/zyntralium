@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
@@ -59,7 +59,7 @@ lives once in [docs/RULES.md](../docs/RULES.md).
 ## Every File Carries Its License
 
 - Every `.rs` file starts with the copyright + SPDX header
-  (`// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)` /
+  (`// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)` /
   `// SPDX-License-Identifier: AGPL-3.0-only`), enforced by
   `scripts/gates/check-headers.sh`; every living `.md` file carries the
   stale-data disclaimer block (`scripts/gates/inject-disclaimer.sh`).

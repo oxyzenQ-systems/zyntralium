@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
 #
@@ -324,7 +324,7 @@ done
 # one [[object]] block per object (name/blake3/size). The parity
 # gate parses exactly this shape and its header says so.
 {
-	echo "# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)"
+	echo "# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)"
 	echo "# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial"
 	echo "#"
 	echo "# zyntralium prebuilt eBPF object manifest (NIGHT-ask-2;"

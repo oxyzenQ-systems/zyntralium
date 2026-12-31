@@ -1,6 +1,6 @@
 # night-frontier-Z26 — the clamp conservation theorem (D26): the wire-volume bound, machine-checked
 
-SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 The ingress twin of Z25. The engine theorem composed the EGRESS

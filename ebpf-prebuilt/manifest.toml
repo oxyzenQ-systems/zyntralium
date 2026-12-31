@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 #
 # zyntralium prebuilt eBPF object manifest (NIGHT-ask-2;
@@ -16,10 +16,10 @@
 # binaries embed.
 
 schema = 2
-generated = "2026-12-30T20:28:40Z"
+generated = "2026-12-31T17:18:20Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "1dc6f131f6366810d7630bd566c4ebfe04ee0e9780c90a90d8d197ec293632bd"
+ebpf_tree_blake3 = "41dbe4d60edbfbe0ebd4acd16a9dea5b2f7a49ae910c047d6be0e7d4379401c1"
 built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]

@@ -1,6 +1,6 @@
 # night-frontier-Z27 — the harness-sensitivity census (D27): the battery's own teeth, counted
 
-SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 The hole this rung closes is the one failure class every

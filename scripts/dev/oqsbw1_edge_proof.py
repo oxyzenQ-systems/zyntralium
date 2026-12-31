@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """Local proof harness for the oQs-BW1 (oxyzenQ-systems Bot Work
 1) probe laws (night-learning-into-darkness-1, extended by

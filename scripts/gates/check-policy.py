@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """Check zyntralium source policy rules."""
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_LOC = 1000
-COPYRIGHT = "SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)"
+COPYRIGHT = "SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)"
 SPDX = "SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial"
 
 # Self-declared LOC exemption (NIGHT-hunt-29; NIGHT-improve-44 narrowed

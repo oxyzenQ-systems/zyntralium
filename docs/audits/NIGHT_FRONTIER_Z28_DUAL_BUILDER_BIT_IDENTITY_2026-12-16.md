@@ -1,6 +1,6 @@
 # night-frontier-Z28 landing audit — the dual-builder bit-identity witness (D28)
 
-<!-- SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ) -->
+<!-- SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ) -->
 <!-- SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial -->
 
 Date: 2026-12-16 (the landing seat's day; UTC timestamps in the runs

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! zyntralium package information constants and the version report.
@@ -155,7 +155,7 @@ fn signature_line() -> String {
 /// The copyright window (night-ux-orion-2): the first year is the
 /// project's founding year and never moves; the trailing year rolls
 /// at a new-year release, and freezes forever at an acquisition.
-pub(crate) const COPYRIGHT_YEAR: &str = "2025-2026";
+pub(crate) const COPYRIGHT_YEAR: &str = "2025-2027";
 
 fn version_body() -> String {
     let provenance = provenance_view();
@@ -209,7 +209,7 @@ fn version_body() -> String {
 /// Build-time: 2026-09-18 01:30Z
 /// Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
 /// Depth-matrix: fp=247d2835ac8bde6a status=verified anchor=b3:acf8e138... layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zyntralium sig) commit-sig=verified
-/// Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
+/// Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)
 /// License: AGPL-3.0-only OR LicenseRef-Commercial
 /// Source: https://github.com/oxyzenQ-systems/zyntralium
 /// ```
@@ -324,7 +324,7 @@ mod tests {
         let body = version_body();
         for line in [
             "Build-time: ",
-            "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)",
+            "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)",
             "License: AGPL-3.0-only OR LicenseRef-Commercial",
             "Source: https://github.com/oxyzenQ-systems/zyntralium",
         ] {
@@ -479,7 +479,7 @@ mod tests {
             .position(|l| l.contains("Depth-matrix: "))
             .expect("Depth-matrix line present");
         assert!(
-            lines[depth_idx + 1].starts_with("Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)"),
+            lines[depth_idx + 1].starts_with("Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)"),
             "Copyright must follow Depth-matrix, got: {}",
             lines[depth_idx + 1]
         );
