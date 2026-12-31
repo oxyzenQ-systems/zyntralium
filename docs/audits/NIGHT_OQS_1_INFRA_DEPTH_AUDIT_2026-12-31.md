@@ -131,6 +131,6 @@ that prints it to a terminal would act on them. Suggested fix: emit
   relying on any specific number (target count, LOC, rate bound),
   file path, function name, or config key.
 
-  If you find a discrepancy, please open a PR — the doc is wrong, not the
-  source.
+  If you find a discrepancy, please open a PR — the doc is wrong, not
+  the source.
 -->
