@@ -51,8 +51,8 @@ fn assert_no_blank_window(before: &MiniTerm, stream: &[u8]) {
 }
 
 /// A frame of `rows` numbered lines.
-fn frame(rows: usize, salt: usize) -> Vec<String> {
-    (0..rows).map(|r| format!("{salt:>2} row {r}")).collect()
+fn frame(rows: usize, flavor: usize) -> Vec<String> {
+    (0..rows).map(|r| format!("{flavor:>2} row {r}")).collect()
 }
 
 fn emit(screen: &mut DiffScreen, width: usize, height: usize, lines: Vec<String>) -> Vec<u8> {
