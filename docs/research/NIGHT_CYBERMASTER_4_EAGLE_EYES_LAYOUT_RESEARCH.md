@@ -15,8 +15,15 @@ eagle_columns.rs`, `eagle_row.rs`, `eagle_table.rs`, `footer_grip.rs`).
 Every number below is measured on those frames or read from the named
 constant; the two candidate layouts are drawings, marked as such.
 
-This brief records the findings and two candidate refreshes. It changes
-no layout: the choice is the owner's.
+This brief records the findings and two candidate refreshes. The
+owner's decision (2027-01-01, same day): **option A**, landed as
+`da50042` (the title law and the reseat: titles centered, the
+retrans cell 9 wide and seated right of total, the full rung's
+threshold 62 -> 64) and `eb8c7ce` (the deep legend's retirement: the
+law line moved to `ee --help` and the `--depth` report's traffic
+section, the Full footer dropped to its ten pinned rows). Option B
+stays unlanded — the 2027 re-cut, its own task if the owner calls
+it; this record's frames are its before-evidence.
 
 ## 1. The reported collision: `upload retrans`
 

@@ -2018,30 +2018,31 @@ Color annotations follow the frame; the text layout is byte-exact
 with what the renderer draws.
 
 ```text
-╭───────────────────────────── zyntralium eagle-eyes ─────────────────────────────╮
-│                                                                              │
-│=> top process                                download     upload      total  │
-│──────────────────────────────────────────────────────────────────────────────│
-│    1  cg:7001 (brave)                        2.1 MB/s   180 KB/s    10.2 GB  │
-│    └ brave (4242) → tcp 142.250.185.78:443 [dl 2.0 MB/s | ul 88.0 KB/s]      │
-│    2  cg:73402 (firefox +1)                  3.4 MB/s   210 KB/s     901 MB  │
-│    └ firefox (4242) 3 sockets:                                               │
-│        ├ tcp 104.18.32.7:443 [dl 3.1 MB/s | ul 174.0 KB/s]                   │
-│        └ tcp 104.18.32.115:443 [dl 296.0 KB/s | ul 36.0 KB/s]                │
-│    3  cg:73511 (curl)                               —          —     4.2 MB  │
-│   (+19 more — ↑↓ scroll)                                                     │
-│──────────────────────────────────────────────────────────────────────────────│
-│  top consumer is brave                                                       │
-│  1.2K packets + 22 cgroups                                                   │
-│  total usage internet in 1h:20s = 11.1 GB                                    │
-│  peak arrival dl | ul = 24.6 MB/s | 1.2 MB/s                                 │
-│  avg arrival dl | ul = 2.9 MB/s | 143.6 KB/s                                 │
-│  limit target with 'sudo zyntralium s brave 100kb'                              │
-│                                                                              │
-│  1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section        │
-│                                                                              │
-│  v50.0.0-rc.1 (a1b2c3d) by oxyzenQ                                           │
-╰──────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────────── zyntralium eagle-eyes ──────────────────────────╮
+│                                                                            │
+│=> top process                   download    upload     total     retrans   │
+│    1  cg:7001 (brave)           2.1 MB/s   180 KB/s    10.2 GB         1   │
+│    └ brave (4242) → tcp 142.250.185.78:443 [dl 2.0 MB/s | ul 88.0 KB/s]    │
+│    rtt 19ms ±9ms · retrans 1/712 segs (0.14%) · 12 tcp eps                 │
+│    2  cg:73402 (firefox +1)     3.4 MB/s   210 KB/s     901 MB         0   │
+│    └ firefox (4242) 3 sockets:                                             │
+│        ├ tcp 104.18.32.7:443 [dl 3.1 MB/s | ul 174.0 KB/s]                 │
+│        └ tcp 104.18.32.115:443 [dl 296.0 KB/s | ul 36.0 KB/s]              │
+│    rtt 24ms ±11ms · retrans 0/288 segs (0.00%) · 3 tcp eps                 │
+│    3  cg:73511 (curl)                  —          —     4.2 MB         —   │
+│   (+19 more — ↑↓ scroll)                                                   │
+│────────────────────────────────────────────────────────────────────────────│
+│  top consumer is brave                                                     │
+│  1.2K packets + 22 cgroups                                                 │
+│  total usage internet in 1h:20s = 11.1 GB                                  │
+│  peak arrival dl | ul = 24.6 MB/s | 1.2 MB/s                               │
+│  avg arrival dl | ul = 2.9 MB/s | 143.6 KB/s                               │
+│  limit target with 'sudo zyntralium s brave 100kb'                         │
+│                                                                            │
+│  1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section       │
+│                                                                            │
+│  v50.0.0-rc.1 (a1b2c3d) by oxyzenQ                                         │
+╰────────────────────────────────────────────────────────────────────────────╯
 ```
 
 The header block:
