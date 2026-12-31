@@ -755,7 +755,8 @@ every CI job), three honest tiers:
   (the four above plus the margin-erosion monotonicity) are standing
   solver verdicts again, stronger than their pre-retirement forms,
   and the tier carries twelve theorems as one-harness matrix jobs
-  (the Z12 section below holds the record). The rate-domain note the
+  (the Z12 section below holds the record; night-cybermaster-3 moved
+  the grown roster onto eight shard jobs, one compile each). The rate-domain note the
   heavy theorems carried — the system's own ceiling (MAX_RATE, the
   parse family's refusal line) as the quantifier's bound — is
   RETIRED WITH THEM: the Z12 refill and enforce theorems quantify
@@ -1308,7 +1309,12 @@ estate's own. The measured verdicts (2-CPU sandbox, the conservative
 bound against the hosted runners): refill 1.5s, enforce 4.5s, ring
 0.02s + 1.2s, margin 0.1s, flow-key 0.2s, the six standing theorems
 unchanged (0.02–0.5s each). The tier table: twelve solver verdicts
-per push, rootless, no assumptions hidden.
+per push, rootless, no assumptions hidden. (Vehicle history: the
+Z12 matrix is the record above; night-cybermaster-3, 2026-12-31,
+re-cut the grown sixty-three-harness roster onto eight shard jobs
+that each compile once — `scripts/ci/kani-shard.sh` — after
+measuring the one-harness matrix at 672 s of solver work against
+63 jobs of setup and runner-slot contention, 11.4 minutes of wall.)
 
 **Why never-done**: no per-app bandwidth limiter in this class ships
 a machine-checked totality theorem over its verdict path — and none

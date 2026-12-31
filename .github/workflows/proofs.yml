@@ -38,6 +38,19 @@
 # in seconds on the 2-CPU sandbox, the conservative bound against
 # the hosted runners.
 #
+# night-cybermaster-3 (2026-12-31) re-cut the tier's vehicle on
+# measurement: the one-harness matrix had grown to sixty-three jobs
+# per push whose solver work summed to 672 s (median 2 s a harness,
+# eight seats at 25-79 s), each job paying about 40 s of setup and
+# all sixty-three competing with every other workflow for the
+# account's runner slots — on push 0ddb9ba the jobs started across
+# ten minutes and the lane read 11.4 minutes of wall. The roster is
+# now dealt round-robin over eight shard jobs that each compile the
+# crate once (scripts/ci/kani-shard.sh carries the dealing and
+# verdict laws): a verdict is still printed per harness and a failing
+# harness still fails its job naming itself, while a grind can hold
+# only its own shard to the runner's budget.
+#
 # The Z10 emission conformance theorem (night-frontier-Z10 rung 2)
 # stays out by signed census: its engine-heap circuits OOM the 4 GB
 # sandbox at every measured domain size (the record rides the
@@ -81,10 +94,10 @@
 #    landed and the live e2e lane falsified — certified and
 #    unshippable, the retirement-door record); the forward-clock
 #    refill fidelity lemma is retired by
-#    census, the record riding the research doc) — one harness
-#    per matrix job so a
-#    verdict is never lost to a sibling's budget and a grind can
-#    never starve a sibling's verdict.
+#    census, the record riding the research doc) — since
+#    night-cybermaster-3 dealt over eight shard jobs (one compile
+#    each), so a verdict is never lost to a sibling's budget and a
+#    grind can starve only its own shard.
 #  * loom-census: the signed census verdict's standing absence guard
 #    — a per-push scan that fails the day the census basis moves (a
 #    location-backed atomic lands outside the kernel crate's access
@@ -179,7 +192,7 @@ jobs:
         run: cd proofs && cargo test --locked
 
   kani:
-    name: Kani bounded model checking (${{ matrix.harness }})
+    name: Kani bounded model checking (shard ${{ matrix.shard }} of 8)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
@@ -190,224 +203,23 @@ jobs:
       # crate: the clean tree verifies under the flag, a planted unused
       # variable fails the build naming the lint (exit 101).
       RUSTFLAGS: "-D warnings"
-    # The for-all tier as a matrix of one-harness jobs (the return
-    # shape the header records): a grind can never starve a sibling's
-    # verdict, and every theorem's ceiling is the estate's own.
+    # The for-all tier as eight shard jobs (night-cybermaster-3, the
+    # measured shape): the roster rides the KANI_HARNESSES block of the
+    # theorem step below and scripts/ci/kani-shard.sh deals it
+    # round-robin — row i to shard i mod 8 — so every shard compiles the
+    # crate ONCE for its slice. The matrix this replaced paid one job per
+    # harness: 63 jobs per push, each about 40 s of checkout, toolchain
+    # and kani setup for a median 2 s of solver work (the whole tier is
+    # 672 s, eight seats at 25-79 s), and those 63 seats competed with
+    # every other workflow for the account's runner slots — on push
+    # 0ddb9ba the jobs STARTED across ten minutes and the lane read 11.4
+    # minutes of wall for eleven minutes of work. A grind now holds its
+    # shard to the runner's budget, never the tier; the shard count is
+    # the matrix's own length, read by the runner (no twin constant).
     strategy:
       fail-fast: false
       matrix:
-        harness:
-          # The six original decidable theorems (Z6).
-          - consume_sufficiency_is_decisive_for_all_inputs
-          - bucket_ladders_are_bounded_and_exact_for_all_inputs
-          - hint_learn_holds_its_state_machine_for_all_sightings
-          - memo_and_cache_table_hold_for_all_inputs
-          - share_note_keeps_its_word_laws_for_all_inputs
-          - window_domain_is_total_for_all_inputs
-          # The night-frontier-Z12 rebirths (lemma decomposition).
-          - refill_credits_is_total_and_domain_bounded_for_all_inputs
-          - enforce_is_total_and_clamped_for_all_hostile_states
-          - ring_index_is_bounded_for_all_clocks
-          - ring_book_stamps_lawfully_over_clock_range
-          - margin_erodes_both_edges_for_all_comparator_states
-          - flow_key_bounded_is_total_for_all_window_shapes
-          # The night-frontier-Z17 interleaving theorems (D17): the
-          # fidelity pins first (the anti-gimmick instrument — the
-          # machines must reproduce the kernel functions' bytes for
-          # all inputs), then the single-step preservation theorems
-          # (the induction that carries every schedule length).
-          # The belt family carries TWO seats, the pair the rung's
-          # own history priced: the SHIPPED belt (the
-          # zeroed-verdict gate since rung 8) rides the conservative
-          # family — the named quantum-bounded residual keeps P4 at
-          # that tier — and the QUIET belt (the re-observing close
-          # rung 4 first landed) carries the full law, certified
-          # and unshippable after the live e2e lane falsified its
-          # throughput shape (the census records the numbers). The
-          # pre-patch (ungated) belt's dead-law falsification stays
-          # pinned in the property lane (the deterministic legacy
-          # witnesses + the sampler's statistical pin), never as a
-          # red harness here.
-          - refill_actor_matches_kernel_refill_window_for_all_backward_clocks
-          - consume_actor_matches_kernel_try_consume_for_all_inputs
-          - debt_actors_match_kernel_debt_pair_for_all_inputs
-          - every_refill_seed_clamp_segment_preserves_the_laws_for_all_states
-          - every_refill_window_segment_preserves_the_laws_for_all_states
-          - every_refill_credit_segment_preserves_the_laws_for_all_states
-          - every_refill_cap_clamp_segment_preserves_the_laws_for_all_states
-          - every_refill_frac_write_segment_preserves_the_laws_for_all_states
-          - every_consume_segment_preserves_the_laws_for_all_states
-          - every_draw_segment_preserves_the_laws_for_all_states
-          - every_debt_segment_preserves_the_laws_for_all_states
-          - every_shipped_belt_segment_preserves_the_conservative_laws_for_all_states
-          - every_quiet_belt_segment_preserves_the_full_laws_for_all_states
-          - every_mutate_and_init_segment_preserves_the_laws_for_all_states
-          # night-frontier-Z20 (the tightness theorem, D20): the
-          # adversary/lower-bound family — the belt's one-word
-          # lower bound (three exhibits: the ungated, the
-          # mismatch-gated, and the stamp-reread forms, each
-          # breaking P4 under the racing-remnant adversary) plus
-          # the two-word control that makes them a theorem (the
-          # shipped gated belt holds under the SAME adversary), and
-          # the six-layer necessity census (window gate, seed
-          # clamp, window ownership, consume, debt pair, ring
-          # booking — one ablation witness per layer). The
-          # calibration record: both negative controls (the
-          # control's claim and exhibit A1's claim, each flipped)
-          # refuted in ~0.2s with concrete counterexamples — the
-          # harnesses bind to reachable states, never vacuous.
-          # The ledger gate (verifier-theorem-gate.py) asserts
-          # these rows stay in lockstep with the committed ledger.
-          - one_word_ungated_belt_breaks_p4_the_racing_remnant
-          - one_word_mismatch_gated_belt_breaks_p4_the_blind_write
-          - one_word_stamp_reread_belt_breaks_p4_the_unseen_stock
-          - the_two_word_control_holds_under_the_same_adversary
-          - layer1_window_gate_necessity_the_standing_contrapositive
-          - layer2_seed_clamp_necessity_the_minted_budget
-          - layer3_window_ownership_necessity_the_double_credit
-          - layer4_consume_necessity_the_resurrected_deduction
-          - layer5_debt_pair_necessity_the_lost_update
-          - layer6_ring_booking_necessity_the_unbooked_allow
-          # night-frontier-Z23 (the sampler soundness theorem, D23):
-          # the arithmetic/equivalence tier over the production
-          # sampler family — the histogram's (hist.rs, since
-          # night-frontier-2B) and the mirror's (selfcost.rs, Z22).
-          # Six theorems, one tier: the gate/tail equivalence (the
-          # sampled set a published row folds is the set the gate
-          # actually sampled — the fresh-slot carve-out named, the
-          # one wrap state named), the same gate law over the
-          # family's other member, the one-cadence family law
-          # (the constants' equality, never prose), the exact
-          # admission period (no interior admission — the "1 in
-          # 1024" density as a theorem), the count law's write
-          # half (one record: exactly one sample, the delta's full
-          # mass — the Z1 structural law's foundation), and the
-          # bucket ladder's totality over the full u64 domain.
-          # The calibration record: three negative controls (the
-          # equivalence inverted, the count law inverted, the
-          # family law inverted) refuted with concrete
-          # counterexamples on the local kani 0.69.0 / CBMC
-          # 6.11.0 run — the harnesses bind to reachable states,
-          # never vacuous. The ledger gate (verifier-sampler-gate.py)
-          # asserts these rows stay in lockstep with the committed
-          # verifier-sampler-ledger.json.
-          - the_gate_and_the_due_admit_the_same_packets_for_all_ticks
-          - the_histogram_sampler_carries_the_same_gate_law
-          - the_samplers_share_one_cadence_law
-          - the_admission_period_is_exact_for_all_admitted_ticks
-          - one_record_books_exactly_one_sample_and_its_full_mass
-          - the_bucket_ladder_is_total_and_exact_for_all_ns
-          # night-frontier-Z24 (the mirror's mirror, D24): the
-          # instrument's OWN weight — the nested self-weight window the
-          # Z22 mirror rides — at the for-all tier. Three laws, the
-          # same law file (selfcost.rs's Z24 fns, the bytes the kernel
-          # object tree builds): the containment law (the nested
-          # window never escapes the verdict window for every ordered
-          # clock triple — the monotone clock's promise plus the
-          # callee's program order as the premise, the arithmetic as
-          # the assertion), the mass law (the paired sw mass never
-          # exceeds the raw mass, the correction's subtraction exact
-          # while the containment holds), and the guard totality law
-          # (the corrected pair born only from a paired population —
-          # None on the absence and the anomaly classes, Some only as
-          # the exact removal, for every state). The pairing itself
-          # (one record per row per sampled invocation) stays the
-          # wiring tier's and the battery's live row's. The ledger
-          # gate's census moved 6 -> 9 with this family (the
-          # verifier-sampler-gate.py own schema).
-          - the_nested_window_stays_inside_the_outer_for_all_ordered_clocks
-          - the_correction_mass_is_exact_for_contained_populations
-          - the_corrected_pair_is_born_only_from_a_paired_population_for_all_states
-          # night-frontier-Z25 (the engine theorem, D25): the
-          # aggregate bound's own tier — the composed form of the
-          # conservation ledger (Z17's D17), the refill mass, the
-          # debt pairing, and the genesis contracts. Eight seats,
-          # three tiers: the per-call pairing lemma over the KERNEL's
-          # own debt_pay bytes (the call-site law's arithmetic half);
-          # the interleaved engine ORDER account's single-step
-          # preservation over every segment family (the clock band,
-          # the window chain, the debt ledger, the forgiveness
-          # pairing — the time tier the conservation ledger never
-          # carried, addition-only by construction); and the
-          # composition lemmas in the Z12-decomposed linear form
-          # (three conservative columns plus the tight row — the
-          # documented headline bound, machine-checked in its byte
-          # form with the products quotient pinned by its defining
-          # property, the Z24 multiply-and-compare discipline). The
-          # mass identity, the credit-segment's mass preservation,
-          # the assembled per-packet driver, and the monolithic
-          # composition shapes stand RETIRED BY CENSUS (the kani
-          # wall: the division-inversion and multiply-monotonicity
-          # circuit classes, measured at 36k-77k variables in every
-          # shape) — carried by the property lane's four Z25
-          # families (the mass identity over the kernel bytes, the
-          # split-product equality, the monotonicity micro-law, and
-          # the driver family asserting the FULL account and the
-          # composed bounds over random packet sequences). The
-          # ledger gate (verifier-engine-gate.py) asserts these
-          # rows stay in lockstep with the committed
-          # verifier-engine-ledger.json.
-          - debt_pay_never_forgives_more_than_it_pays_for_all_inputs
-          - every_refill_segment_preserves_the_engine_order_for_all_states
-          - every_verdict_segment_preserves_the_engine_order_for_all_states
-          - every_plumbing_segment_preserves_the_engine_order_for_all_states
-          - the_debt_column_never_exceeds_its_paid_and_capped_form_for_all_states
-          - the_stock_column_never_exceeds_its_mass_and_burst_form_for_all_states
-          - the_conservative_columns_compose_the_engine_bound_for_all_states
-          - the_tight_account_composes_the_engine_bound_for_all_states
-          # night-frontier-Z26 (the clamp conservation theorem, D26):
-          # the cooperative sender's wire-volume bound — the
-          # RECWN lane's schema-v25 claim ("cooperative TCP senders
-          # hold their in-flight bytes down before the bytes cross
-          # the link") turned into solver verdicts, the Z25 shape
-          # one lane over. Seven seats, three tiers: the clamp's
-          # own arithmetic over the KERNEL's own recwn.rs bytes
-          # (Tier 0 — the target window's totality and band for
-          # every hostile (u64 rate, u32 rtt), the plain u64
-          # multiply proven overflow-impossible for every input;
-          # the BDP ceiling in product form, never a division
-          # circuit); the conservation account's single-step
-          # preservation over the cooperative model's three
-          # segment families (Tier A — P1 the byte-conservation
-          # ledger, P2 the in-flight bound, the Z17 induction
-          # carrying every cooperative schedule of every length);
-          # and the window-integral composition (Tier C — the
-          # one-round recurrence with the stated round-trip lag
-          # premise, the three-round chained witness, the ingress
-          # twin of D25's aggregate bound at one window of
-          # convergence slack per round-trip). The two-call
-          # comparison laws (extend-never-shrink, sub-floor
-          # byte-exactness, srtt monotonicity) and the in-band
-          # quota conversion stand RETIRED BY CENSUS (measured:
-          # the duplicated const-division circuit at ~14.7k
-          # variables, the assembled conversion at 201k — the
-          # multiply-monotonicity class the Z12 census named) —
-          # carried by the property lane's four Z26 families
-          # (the reference equality, the order laws, the boundary
-          # vectors, and the cooperative driver asserting the
-          # FULL account and the composed window-integral bounds
-          # over random schedules). The ledger gate
-          # (verifier-clamp-gate.py) asserts these rows stay in
-          # lockstep with the committed verifier-clamp-ledger.json.
-          - the_target_window_is_total_and_banded_for_all_inputs
-          - the_window_never_exceeds_its_bdp_plus_the_band_floor_for_all_inputs
-          - every_send_segment_preserves_the_conservation_account_for_all_states
-          - every_ack_segment_preserves_the_conservation_account_for_all_states
-          - every_plumbing_segment_preserves_the_conservation_account_for_all_states
-          - the_one_round_recurrence_composes_for_all_states
-          - the_three_round_chain_witnesses_the_accumulation_for_all_states
-          # The night-frontier-Z30 fail-open observability-independence
-          # theorems (D30): the verdict path's independence from its own
-          # bookkeeping, for all inputs — the stats-blind enforce (the
-          # verdict and the bucket identical whether the stats row is
-          # bookable or absent, the row moving exactly its class's
-          # columns), the debt lane's cap-refusal (a charge lands only
-          # inside the 64 KiB cap, a refusal leaves the word
-          # bit-identical), and the rescue booking's exact seven-column
-          # law over hostile pre-states.
-          - book_moves_exactly_its_class_columns_for_all_states
-          - debt_charge_never_exceeds_the_cap_for_all_states
-          - book_rescue_moves_exactly_its_columns_for_all_states
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, NIGHT-hunt-20 SHA pin
@@ -447,13 +259,228 @@ jobs:
           key: proofs-kani-${{ runner.os }}-${{ hashFiles('proofs/Cargo.lock') }}
           restore-keys: proofs-kani-${{ runner.os }}-
 
-      # One harness per job (the matrix shape): the verdict is this
-      # job's own, a grind can never starve a sibling's, and each
-      # theorem's ceiling is the estate's own.
-      - name: For-all theorem (one harness, one job)
+      # This shard's slice of the roster, one compile. The roster stays
+      # in THIS file — the verifier gates (scripts/supermassive/
+      # verifier-*-gate.py) read the tier's rows here — and rides the
+      # step as the KANI_HARNESSES block: one "- name" row per line,
+      # "#" lines commentary. The runner reads the shard count from the
+      # matrix above and refuses an index the matrix does not list.
+      - name: For-all theorem (this shard's harnesses, one compile)
         env:
-          HARNESS: ${{ matrix.harness }}
-        run: cd proofs && cargo kani --lib --harness "$HARNESS"
+          SHARD_INDEX: ${{ matrix.shard }}
+          KANI_HARNESSES: |
+            # The six original decidable theorems (Z6).
+            - consume_sufficiency_is_decisive_for_all_inputs
+            - bucket_ladders_are_bounded_and_exact_for_all_inputs
+            - hint_learn_holds_its_state_machine_for_all_sightings
+            - memo_and_cache_table_hold_for_all_inputs
+            - share_note_keeps_its_word_laws_for_all_inputs
+            - window_domain_is_total_for_all_inputs
+            # The night-frontier-Z12 rebirths (lemma decomposition).
+            - refill_credits_is_total_and_domain_bounded_for_all_inputs
+            - enforce_is_total_and_clamped_for_all_hostile_states
+            - ring_index_is_bounded_for_all_clocks
+            - ring_book_stamps_lawfully_over_clock_range
+            - margin_erodes_both_edges_for_all_comparator_states
+            - flow_key_bounded_is_total_for_all_window_shapes
+            # The night-frontier-Z17 interleaving theorems (D17): the
+            # fidelity pins first (the anti-gimmick instrument — the
+            # machines must reproduce the kernel functions' bytes for
+            # all inputs), then the single-step preservation theorems
+            # (the induction that carries every schedule length).
+            # The belt family carries TWO seats, the pair the rung's
+            # own history priced: the SHIPPED belt (the
+            # zeroed-verdict gate since rung 8) rides the conservative
+            # family — the named quantum-bounded residual keeps P4 at
+            # that tier — and the QUIET belt (the re-observing close
+            # rung 4 first landed) carries the full law, certified
+            # and unshippable after the live e2e lane falsified its
+            # throughput shape (the census records the numbers). The
+            # pre-patch (ungated) belt's dead-law falsification stays
+            # pinned in the property lane (the deterministic legacy
+            # witnesses + the sampler's statistical pin), never as a
+            # red harness here.
+            - refill_actor_matches_kernel_refill_window_for_all_backward_clocks
+            - consume_actor_matches_kernel_try_consume_for_all_inputs
+            - debt_actors_match_kernel_debt_pair_for_all_inputs
+            - every_refill_seed_clamp_segment_preserves_the_laws_for_all_states
+            - every_refill_window_segment_preserves_the_laws_for_all_states
+            - every_refill_credit_segment_preserves_the_laws_for_all_states
+            - every_refill_cap_clamp_segment_preserves_the_laws_for_all_states
+            - every_refill_frac_write_segment_preserves_the_laws_for_all_states
+            - every_consume_segment_preserves_the_laws_for_all_states
+            - every_draw_segment_preserves_the_laws_for_all_states
+            - every_debt_segment_preserves_the_laws_for_all_states
+            - every_shipped_belt_segment_preserves_the_conservative_laws_for_all_states
+            - every_quiet_belt_segment_preserves_the_full_laws_for_all_states
+            - every_mutate_and_init_segment_preserves_the_laws_for_all_states
+            # night-frontier-Z20 (the tightness theorem, D20): the
+            # adversary/lower-bound family — the belt's one-word
+            # lower bound (three exhibits: the ungated, the
+            # mismatch-gated, and the stamp-reread forms, each
+            # breaking P4 under the racing-remnant adversary) plus
+            # the two-word control that makes them a theorem (the
+            # shipped gated belt holds under the SAME adversary), and
+            # the six-layer necessity census (window gate, seed
+            # clamp, window ownership, consume, debt pair, ring
+            # booking — one ablation witness per layer). The
+            # calibration record: both negative controls (the
+            # control's claim and exhibit A1's claim, each flipped)
+            # refuted in ~0.2s with concrete counterexamples — the
+            # harnesses bind to reachable states, never vacuous.
+            # The ledger gate (verifier-theorem-gate.py) asserts
+            # these rows stay in lockstep with the committed ledger.
+            - one_word_ungated_belt_breaks_p4_the_racing_remnant
+            - one_word_mismatch_gated_belt_breaks_p4_the_blind_write
+            - one_word_stamp_reread_belt_breaks_p4_the_unseen_stock
+            - the_two_word_control_holds_under_the_same_adversary
+            - layer1_window_gate_necessity_the_standing_contrapositive
+            - layer2_seed_clamp_necessity_the_minted_budget
+            - layer3_window_ownership_necessity_the_double_credit
+            - layer4_consume_necessity_the_resurrected_deduction
+            - layer5_debt_pair_necessity_the_lost_update
+            - layer6_ring_booking_necessity_the_unbooked_allow
+            # night-frontier-Z23 (the sampler soundness theorem, D23):
+            # the arithmetic/equivalence tier over the production
+            # sampler family — the histogram's (hist.rs, since
+            # night-frontier-2B) and the mirror's (selfcost.rs, Z22).
+            # Six theorems, one tier: the gate/tail equivalence (the
+            # sampled set a published row folds is the set the gate
+            # actually sampled — the fresh-slot carve-out named, the
+            # one wrap state named), the same gate law over the
+            # family's other member, the one-cadence family law
+            # (the constants' equality, never prose), the exact
+            # admission period (no interior admission — the "1 in
+            # 1024" density as a theorem), the count law's write
+            # half (one record: exactly one sample, the delta's full
+            # mass — the Z1 structural law's foundation), and the
+            # bucket ladder's totality over the full u64 domain.
+            # The calibration record: three negative controls (the
+            # equivalence inverted, the count law inverted, the
+            # family law inverted) refuted with concrete
+            # counterexamples on the local kani 0.69.0 / CBMC
+            # 6.11.0 run — the harnesses bind to reachable states,
+            # never vacuous. The ledger gate (verifier-sampler-gate.py)
+            # asserts these rows stay in lockstep with the committed
+            # verifier-sampler-ledger.json.
+            - the_gate_and_the_due_admit_the_same_packets_for_all_ticks
+            - the_histogram_sampler_carries_the_same_gate_law
+            - the_samplers_share_one_cadence_law
+            - the_admission_period_is_exact_for_all_admitted_ticks
+            - one_record_books_exactly_one_sample_and_its_full_mass
+            - the_bucket_ladder_is_total_and_exact_for_all_ns
+            # night-frontier-Z24 (the mirror's mirror, D24): the
+            # instrument's OWN weight — the nested self-weight window the
+            # Z22 mirror rides — at the for-all tier. Three laws, the
+            # same law file (selfcost.rs's Z24 fns, the bytes the kernel
+            # object tree builds): the containment law (the nested
+            # window never escapes the verdict window for every ordered
+            # clock triple — the monotone clock's promise plus the
+            # callee's program order as the premise, the arithmetic as
+            # the assertion), the mass law (the paired sw mass never
+            # exceeds the raw mass, the correction's subtraction exact
+            # while the containment holds), and the guard totality law
+            # (the corrected pair born only from a paired population —
+            # None on the absence and the anomaly classes, Some only as
+            # the exact removal, for every state). The pairing itself
+            # (one record per row per sampled invocation) stays the
+            # wiring tier's and the battery's live row's. The ledger
+            # gate's census moved 6 -> 9 with this family (the
+            # verifier-sampler-gate.py own schema).
+            - the_nested_window_stays_inside_the_outer_for_all_ordered_clocks
+            - the_correction_mass_is_exact_for_contained_populations
+            - the_corrected_pair_is_born_only_from_a_paired_population_for_all_states
+            # night-frontier-Z25 (the engine theorem, D25): the
+            # aggregate bound's own tier — the composed form of the
+            # conservation ledger (Z17's D17), the refill mass, the
+            # debt pairing, and the genesis contracts. Eight seats,
+            # three tiers: the per-call pairing lemma over the KERNEL's
+            # own debt_pay bytes (the call-site law's arithmetic half);
+            # the interleaved engine ORDER account's single-step
+            # preservation over every segment family (the clock band,
+            # the window chain, the debt ledger, the forgiveness
+            # pairing — the time tier the conservation ledger never
+            # carried, addition-only by construction); and the
+            # composition lemmas in the Z12-decomposed linear form
+            # (three conservative columns plus the tight row — the
+            # documented headline bound, machine-checked in its byte
+            # form with the products quotient pinned by its defining
+            # property, the Z24 multiply-and-compare discipline). The
+            # mass identity, the credit-segment's mass preservation,
+            # the assembled per-packet driver, and the monolithic
+            # composition shapes stand RETIRED BY CENSUS (the kani
+            # wall: the division-inversion and multiply-monotonicity
+            # circuit classes, measured at 36k-77k variables in every
+            # shape) — carried by the property lane's four Z25
+            # families (the mass identity over the kernel bytes, the
+            # split-product equality, the monotonicity micro-law, and
+            # the driver family asserting the FULL account and the
+            # composed bounds over random packet sequences). The
+            # ledger gate (verifier-engine-gate.py) asserts these
+            # rows stay in lockstep with the committed
+            # verifier-engine-ledger.json.
+            - debt_pay_never_forgives_more_than_it_pays_for_all_inputs
+            - every_refill_segment_preserves_the_engine_order_for_all_states
+            - every_verdict_segment_preserves_the_engine_order_for_all_states
+            - every_plumbing_segment_preserves_the_engine_order_for_all_states
+            - the_debt_column_never_exceeds_its_paid_and_capped_form_for_all_states
+            - the_stock_column_never_exceeds_its_mass_and_burst_form_for_all_states
+            - the_conservative_columns_compose_the_engine_bound_for_all_states
+            - the_tight_account_composes_the_engine_bound_for_all_states
+            # night-frontier-Z26 (the clamp conservation theorem, D26):
+            # the cooperative sender's wire-volume bound — the
+            # RECWN lane's schema-v25 claim ("cooperative TCP senders
+            # hold their in-flight bytes down before the bytes cross
+            # the link") turned into solver verdicts, the Z25 shape
+            # one lane over. Seven seats, three tiers: the clamp's
+            # own arithmetic over the KERNEL's own recwn.rs bytes
+            # (Tier 0 — the target window's totality and band for
+            # every hostile (u64 rate, u32 rtt), the plain u64
+            # multiply proven overflow-impossible for every input;
+            # the BDP ceiling in product form, never a division
+            # circuit); the conservation account's single-step
+            # preservation over the cooperative model's three
+            # segment families (Tier A — P1 the byte-conservation
+            # ledger, P2 the in-flight bound, the Z17 induction
+            # carrying every cooperative schedule of every length);
+            # and the window-integral composition (Tier C — the
+            # one-round recurrence with the stated round-trip lag
+            # premise, the three-round chained witness, the ingress
+            # twin of D25's aggregate bound at one window of
+            # convergence slack per round-trip). The two-call
+            # comparison laws (extend-never-shrink, sub-floor
+            # byte-exactness, srtt monotonicity) and the in-band
+            # quota conversion stand RETIRED BY CENSUS (measured:
+            # the duplicated const-division circuit at ~14.7k
+            # variables, the assembled conversion at 201k — the
+            # multiply-monotonicity class the Z12 census named) —
+            # carried by the property lane's four Z26 families
+            # (the reference equality, the order laws, the boundary
+            # vectors, and the cooperative driver asserting the
+            # FULL account and the composed window-integral bounds
+            # over random schedules). The ledger gate
+            # (verifier-clamp-gate.py) asserts these rows stay in
+            # lockstep with the committed verifier-clamp-ledger.json.
+            - the_target_window_is_total_and_banded_for_all_inputs
+            - the_window_never_exceeds_its_bdp_plus_the_band_floor_for_all_inputs
+            - every_send_segment_preserves_the_conservation_account_for_all_states
+            - every_ack_segment_preserves_the_conservation_account_for_all_states
+            - every_plumbing_segment_preserves_the_conservation_account_for_all_states
+            - the_one_round_recurrence_composes_for_all_states
+            - the_three_round_chain_witnesses_the_accumulation_for_all_states
+            # The night-frontier-Z30 fail-open observability-independence
+            # theorems (D30): the verdict path's independence from its own
+            # bookkeeping, for all inputs — the stats-blind enforce (the
+            # verdict and the bucket identical whether the stats row is
+            # bookable or absent, the row moving exactly its class's
+            # columns), the debt lane's cap-refusal (a charge lands only
+            # inside the 64 KiB cap, a refusal leaves the word
+            # bit-identical), and the rescue booking's exact seven-column
+            # law over hostile pre-states.
+            - book_moves_exactly_its_class_columns_for_all_states
+            - debt_charge_never_exceeds_the_cap_for_all_states
+            - book_rescue_moves_exactly_its_columns_for_all_states
+        run: scripts/ci/kani-shard.sh
 
   loom-census:
     name: Loom concurrency census (absence guard, signed verdict)
