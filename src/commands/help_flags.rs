@@ -94,9 +94,16 @@ pub(crate) fn print_flag_tables() {
         "--color-mode M",
         "Force color depth: 0 mono, 16 palette, 8 or 256 (cube), 24 or 32 (truecolor)",
     );
+    // night-oQs-1 (the owner's find): the default names the pipeline
+    // it rides — OKLab colors at the probed truecolor depth — and the
+    // ladder below it, so a reader never has to guess what "auto" means.
     println_safe!(
-        "                   (default auto-fallback; for terminals whose truecolor claim lies)"
+        "                   (default auto: OKLab colors at the terminal's truecolor depth,"
     );
+    println_safe!(
+        "                   then a fallback to the cube, palette, or mono; force a lower"
+    );
+    println_safe!("                   depth for terminals whose truecolor claim lies)");
     // night-dragon-fly-3: the NO_COLOR note rides the color section it
     // belongs to (the battery's placement find — it used to sit under
     // Rate formats, a screen away from the color controls a reader
