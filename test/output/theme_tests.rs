@@ -298,13 +298,14 @@ fn cybermaster2_whitelist_follows_the_fallback_contract() {
     // Warn/hot: the corner where the family holds, the rung where
     // the palette earns it. z_cyber_blade's soft amber joins the
     // khaki rung 221 (the retired night_cyber precedent) and its
-    // violet champion rides its true 135; codename_storm keeps the
+    // champion rides the saturated red corner 196 (night-cybermaster-3);
+    // codename_storm keeps the
     // curiosity lineage's khaki 221 and crimson corner 197; laser's
     // near-pure yellow warn takes the gold corner 220, its deep
     // crimson housing the 161 rung; aurora's pale gold takes 221,
     // its nitrogen-pink fringe the 204 corner.
     assert_eq!(idx256(Theme::ZCyberBlade, Slot::Warn), "\x1b[38;5;221m");
-    assert_eq!(idx256(Theme::ZCyberBlade, Slot::Hot), "\x1b[38;5;135m");
+    assert_eq!(idx256(Theme::ZCyberBlade, Slot::Hot), "\x1b[38;5;196m");
     assert_eq!(idx256(Theme::CodenameStorm, Slot::Warn), "\x1b[38;5;221m");
     assert_eq!(idx256(Theme::CodenameStorm, Slot::Hot), "\x1b[38;5;197m");
     assert_eq!(idx256(Theme::Laser, Slot::Warn), "\x1b[38;5;220m");
@@ -318,9 +319,9 @@ fn cybermaster2_whitelist_follows_the_fallback_contract() {
     // the BRIGHT red 91 with its champion on the dark red 31 so
     // identity outranks danger, aurora's green line the BRIGHT
     // green 92; z_cyber_blade's cyan needs no bright escape (its
-    // violet champion takes magenta 35, no collision).
+    // champion takes the BRIGHT red 91, no collision).
     assert_eq!(sgr16(Theme::ZCyberBlade, Slot::Brand), "\x1b[36m");
-    assert_eq!(sgr16(Theme::ZCyberBlade, Slot::Hot), "\x1b[35m");
+    assert_eq!(sgr16(Theme::ZCyberBlade, Slot::Hot), "\x1b[91m");
     assert_eq!(sgr16(Theme::CodenameStorm, Slot::Brand), "\x1b[95m");
     assert_eq!(sgr16(Theme::Laser, Slot::Brand), "\x1b[91m");
     assert_eq!(sgr16(Theme::Laser, Slot::Hot), "\x1b[31m");

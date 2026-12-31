@@ -11,7 +11,8 @@
 //! netrunner -> `oQs` (the estate's own brand spelling, encodings
 //! byte-identical to the pre-theme constants — the CLI's output
 //! cannot change), `z_cyber_blade` (the sci-fi fusion of electric
-//! blue and violet purple), and the three palettes ported from
+//! blue, its champion tier red like every theme's), and the three
+//! palettes ported from
 //! zenictra's measured pairs — `codename_storm` (darkviolet),
 //! `laser` (the He-Ne line), `aurora_borealis` (the aurora's own
 //! green line and its violet fringe) — beside `carbon`, the
@@ -76,8 +77,9 @@ pub(crate) enum Theme {
     /// the pre-theme constants, the estate's own brand spelling.
     Oqs,
     /// The sci-fi fusion (night-cybermaster-2): electric blue
-    /// #00C8FF brand x violet purple #A838FF champion — zenictra's
-    /// z-cyber-blade cyan on the blade's own hot edge.
+    /// #00C8FF brand x the hot red #FF3333 champion — zenictra's
+    /// z-cyber-blade cyan; the champion tier is red like every
+    /// theme's (night-cybermaster-3 retired the violet champion).
     ZCyberBlade,
     /// The storm violet (zenictra's codename-storm pair): CSS
     /// darkviolet #9400D3 brand, neon-mint status, crimson heat.
@@ -226,14 +228,16 @@ const fn table(theme: Theme, slot: Slot) -> SlotEncodings {
         // does not earn the pure gold corner, the crimson family
         // corner where it does); grey rides the uniform neutral
         // ramp, its TrueColor cell free to carry the theme's tint.
-        // z_cyber_blade: the fusion — electric blue brand, violet
-        // purple champion (the two named colors on the two loudest
-        // tiers), the blue-steel grey the cyber city always wore.
+        // z_cyber_blade: the fusion — electric blue brand, the hot
+        // red champion on the saturated red corner 196 with the
+        // BRIGHT red identity rung (night-cybermaster-3: the top
+        // consumer reads red in every theme), the blue-steel grey
+        // the cyber city always wore.
         (Theme::ZCyberBlade, Slot::Brand) => slot!(0, 200, 255, 45, 36),
         (Theme::ZCyberBlade, Slot::Ok) => slot!(0, 255, 170, 49, 32),
         (Theme::ZCyberBlade, Slot::Warn) => slot!(255, 200, 80, 221, 33),
         #[cfg(any(feature = "ebpf", test))]
-        (Theme::ZCyberBlade, Slot::Hot) => slot!(168, 56, 255, 135, 35),
+        (Theme::ZCyberBlade, Slot::Hot) => slot!(255, 51, 51, 196, 91),
         (Theme::ZCyberBlade, Slot::Grey) => slot!(107, 122, 143, 245, 90),
         // codename_storm (zenictra's pair): darkviolet brand on its
         // nearest cell 92, the neon-mint ok on 84, the curiosity

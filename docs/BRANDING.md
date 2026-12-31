@@ -271,7 +271,7 @@ Cycle order and palettes (source of truth:
 | # | Theme | Brand | Ok | Warn | Hot | Grey |
 |---|---|---|---|---|---|---|
 | 1 | `oQs` (default) | `#A855F7` | `#50FA7B` | `#FFEB3C` | `#FF3B30` | `#8B8B8B` |
-| 2 | `z_cyber_blade` | `#00C8FF` | `#00FFAA` | `#FFC850` | `#A838FF` | `#6B7A8F` |
+| 2 | `z_cyber_blade` | `#00C8FF` | `#00FFAA` | `#FFC850` | `#FF3333` | `#6B7A8F` |
 | 3 | `codename_storm` | `#9400D3` | `#48F08C` | `#FFC442` | `#FF2A55` | `#9484A8` |
 | 4 | `laser` | `#FF0048` | `#00E676` | `#FFEA00` | `#DC143C` | `#8B8B8B` |
 | 5 | `carbon` | `#D6D6D6` | `#AAFFB2` | `#F5C518` | `#FF4D4D` | `#9E9E9E` |
@@ -282,9 +282,11 @@ six (the retired eleven — night_cyber, forest, spaceflight,
 atomic, cafe, server, moonlight, hacker, depth_sea, curiosity —
 live on in git history, never in the table). `oQs` is the estate's
 own brand purple. `z_cyber_blade` is the sci-fi fusion the owner
-named: electric blue `#00C8FF` brand x violet purple `#A838FF`
-champion — the two named colors on the two loudest tiers, the
-blue-steel grey the cyber city always wore. `codename_storm`
+named: electric blue `#00C8FF` brand x the hot red `#FF3333`
+champion — the champion tier red like every theme's, since
+night-cybermaster-3 retired the violet champion the owner read as
+the one theme whose top consumer did not — the blue-steel grey the
+cyber city always wore. `codename_storm`
 ports zenictra's storm violet — CSS darkviolet `#9400D3` brand,
 neon-mint status, the curiosity lineage's khaki warn and crimson
 heat, violet-tinted grey. `laser` ports zenictra's measured pair —
@@ -304,14 +306,14 @@ cube match (z_cyber_blade 45/49, codename_storm 92/84, laser
 197/42, aurora_borealis 118/42), warn/hot on the visibility
 precedents (the khaki rung 221 where the amber does not earn the
 pure gold corner — z_cyber_blade, codename_storm, aurora_borealis
-— the gold corner 220 for laser's near-pure yellow; the violet
-champion 135, the crimson corners 197/161, the pink corner 204),
+— the gold corner 220 for laser's near-pure yellow; the red
+corner 196, the crimson corners 197/161, the pink corner 204),
 and the 16-color picks keep the pairwise-distinct contract with
 the brand on a bright rung where the identity must outrank data
 (codename_storm's bright magenta 95, laser's bright red 91 with
 its champion on the dark red 31, aurora_borealis's bright green
-92; z_cyber_blade's cyan needs no bright escape — its violet
-champion takes magenta 35, no collision).
+92; z_cyber_blade's cyan needs no bright escape — its champion
+takes the bright red 91, no collision).
 
 Each slot of every theme carries all three capability encodings
 (TrueColor RGB, xterm-256 index, 16-color SGR) plus their bold
