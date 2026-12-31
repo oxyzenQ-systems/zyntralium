@@ -13,7 +13,7 @@
 //! schema anchor.
 
 /// BPF schema version. Must match `SCHEMA_VERSION` in
-/// `ebpf/src/bin/limiter.rs`.
+/// `ebpf/src/schema.rs`.
 /// Increment both when BPF struct layouts or semantics change. Userspace checks
 /// the pinned schema_version map on attach — if mismatch, cleans up + reloads.
 /// The v1..v30 history ledger moved verbatim to schema_ledger.rs

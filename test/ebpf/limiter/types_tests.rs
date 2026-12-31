@@ -154,7 +154,7 @@ fn test_truncation_error_without_fractional() {
 
 #[test]
 fn test_schema_version_constant() {
-    // Must match SCHEMA_VERSION in ebpf/src/bin/limiter.rs.
+    // Must match SCHEMA_VERSION in ebpf/src/schema.rs.
     // When this changes, the BPF code must also change.
     // v11 (NIGHT-think-like-light-years-3): the init-path
     // inserts ride BPF_NOEXIST — the first-packet init race
