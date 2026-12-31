@@ -8,7 +8,8 @@
 > Audit date: 2026-12-31 (night-cybermaster-2). Verified against the
 > tree at `37150c3` with the fixes named below. Every number here was
 > recomputed for this record; the scripts that produced them are
-> named beside the figures.
+> named beside the figures. Re-verified against `a408a9d` the same
+> day; the one finding of that pass is section 8.
 
 ## 1. The questions and the verdicts
 
@@ -17,6 +18,7 @@
 | Should eagle-eyes use eBPF for its data? | It already does for every byte it counts; nothing to move |
 | Do the themes match their sources? | Yes: six of six brand colors byte-identical to zenictra |
 | Does the frame adapt to a resize without blinking? | It adapts in one 50 ms wake; one blank window existed on the reset and is fixed (`7ab9d51`) |
+| Does the footer engraving follow the theme? | Yes; its pin held no teeth on a Mono host and now does (section 8) |
 | Is OKLab the default color pipeline? | Yes at TrueColor; the 256-color tier keeps legacy bytes by contract (section 5) |
 | Can session history survive an accidental exit? | Not within the architecture: rejected structurally, left undone (section 6) |
 | Is kernel 7.5 out for the frontier leg? | No: 7.4 is the newest mainline, and the leg is pinned to it (section 7) |
@@ -181,6 +183,34 @@ Kernel 7.5 is not released. The supermassive e2e matrix already
 boots the mainline leg anchored to the v7.4 family
 (`.github/workflows/supermassive-e2e.yml`, landed in `e373e74`) and
 walks onto each 7.4.x as it ships; the frontier leg stays on 7.4.
+
+## 8. The footer engraving's pin (re-verification)
+
+The signature line — `v<version> (<commit>) by <identity>`, the
+bottom row of every frame — is painted per frame in the active
+theme's brand tier (`signature_footer_into`, `src/output/mod.rs`):
+the text is materialized once and the paint is composed on every
+call, so a `t` cycle repaints it with the frame. That fix was
+already in the tree. Its pin was not holding.
+
+`signature_stamp_paint_follows_the_active_theme` compared the stamp
+with the brand escape at the AMBIENT depth. On a host without a
+color terminal (a CI runner is one) the probe answers Mono, and at
+Mono every theme paints an empty string. Both sides of the pin were
+empty for every theme, so the pin passed with the paint deliberately
+frozen to the default's purple: the owner's original defect,
+reproduced in the working tree, left the pin green.
+
+The seam is `signature_footer_into_at(out, cap)`: the same three
+`&'static str` pushes at a named depth, with `signature_footer_into`
+now the ambient wrapper around it (the shipped bytes are unchanged).
+The pin holds all four depths explicitly and, at every color-capable
+one, asserts that the two themes' stamps differ. Against the correct
+code it passes; with `theme::active()` replaced by `Theme::Oqs`
+inside the seam it fails at TrueColor, naming the purple the cycled
+stamp leads with. The blank-window pins of section 4 were put
+through the same test: with the reset's erase moved back ahead of
+its rewrite, two of them fail, each naming read cut 6.
 
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--

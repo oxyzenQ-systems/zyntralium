@@ -260,10 +260,27 @@ fn signature_footer_text() -> &'static str {
 /// (night-cybermaster-2: the color follows the theme, the text
 /// stays process-constant, and the frontier stage's pooled-row
 /// discipline is kept whole — three `&'static str` pushes, zero
-/// allocation).
+/// allocation). The depth is the ambient probe; the
+/// [`signature_footer_into_at`] seam names it, so the pin can hold
+/// TrueColor on a Mono host (night-cybermaster-2's re-verification:
+/// under the ambient probe alone the footer pin was a tautology
+/// there — every theme paints an empty string at Mono — and a
+/// frozen paint passed it).
 #[cfg(feature = "ebpf")]
 pub(crate) fn signature_footer_into(out: &mut String) {
-    out.push_str(color::brand_open());
+    signature_footer_into_at(out, color::capability());
+}
+
+/// [`signature_footer_into`] at an explicit capability depth: the
+/// active theme's brand open, the process-constant text, the reset.
+#[cfg(feature = "ebpf")]
+pub(crate) fn signature_footer_into_at(out: &mut String, cap: ColorCapability) {
+    out.push_str(theme::escape_for(
+        theme::active(),
+        theme::Slot::Brand,
+        false,
+        cap,
+    ));
     out.push_str(signature_footer_text());
     out.push_str(color::reset());
 }

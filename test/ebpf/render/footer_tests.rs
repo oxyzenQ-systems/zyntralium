@@ -467,14 +467,16 @@ fn footer_discovery_pair_renders_with_the_autodetect_name() {
 /// default's purple into every theme the monitor cycled to (the
 /// owner's footer find); the text stays process-constant
 /// (night-frontier-Z13's law) and the paint is composed per call
-/// from the theme's own brand escape at the probed capability — so
-/// the pin holds at every depth, and under any color-capable
-/// terminal the two themes' paints must differ.
+/// from the theme's own brand escape. The pin keeps its teeth at an
+/// EXPLICIT depth (night-cybermaster-2's re-verification): the
+/// ambient probe on a CI host is Mono, where every theme paints an
+/// empty string, so a pin written against the probe alone passed a
+/// deliberately frozen paint. The explicit depths below cannot.
 #[test]
 fn signature_stamp_paint_follows_the_active_theme() {
-    use crate::output::capability;
+    use crate::output::ColorCapability;
     use crate::output::theme::{Slot, Theme, escape_for};
-    use crate::output::{reset, signature_footer_into};
+    use crate::output::{reset, signature_footer_into, signature_footer_into_at};
 
     struct Restore;
     impl Drop for Restore {
@@ -484,51 +486,63 @@ fn signature_stamp_paint_follows_the_active_theme() {
     }
     let _guard = Restore;
 
-    let stamp = |theme: Theme| {
+    let stamp_at = |theme: Theme, cap: ColorCapability| {
         crate::output::theme::set(theme);
         let mut out = String::new();
-        signature_footer_into(&mut out);
+        signature_footer_into_at(&mut out, cap);
         out
     };
-    let brand_open = |theme: Theme| escape_for(theme, Slot::Brand, false, capability());
+    let brand_open =
+        |theme: Theme, cap: ColorCapability| escape_for(theme, Slot::Brand, false, cap);
 
-    let oqs = stamp(Theme::Oqs);
-    let laser = stamp(Theme::Laser);
-    let oqs_open = brand_open(Theme::Oqs);
-    let laser_open = brand_open(Theme::Laser);
+    for cap in [
+        ColorCapability::TrueColor,
+        ColorCapability::Color256,
+        ColorCapability::Color16,
+        ColorCapability::Mono,
+    ] {
+        let oqs = stamp_at(Theme::Oqs, cap);
+        let laser = stamp_at(Theme::Laser, cap);
+        let (oqs_open, laser_open) = (brand_open(Theme::Oqs, cap), brand_open(Theme::Laser, cap));
 
-    // The paint is the active theme's brand escape, closed by the
-    // reset — at every capability depth (Mono paints nothing, the
-    // composition still holds).
-    assert!(
-        oqs.starts_with(oqs_open),
-        "the default's stamp leads with the default's brand open: {oqs:?}"
-    );
-    assert!(
-        laser.starts_with(laser_open),
-        "the cycled stamp leads with the cycled theme's brand open: {laser:?}"
-    );
-    assert!(oqs.ends_with(reset()) && laser.ends_with(reset()));
-
-    // The texts are the same process-constant engraving — only the
-    // paint moved.
-    let oqs_text = &oqs[oqs_open.len()..oqs.len() - reset().len()];
-    let laser_text = &laser[laser_open.len()..laser.len() - reset().len()];
-    assert_eq!(
-        oqs_text, laser_text,
-        "the engraving's text is theme-independent"
-    );
-    assert!(
-        oqs_text.starts_with('v'),
-        "the stamp reads v<version> (<commit>) by <identity>: {oqs_text:?}"
-    );
-
-    // Under any color-capable terminal the two paints differ — the
-    // frozen-purple regression cannot return silently.
-    if !matches!(capability(), crate::output::ColorCapability::Mono) {
-        assert_ne!(
-            oqs_open, laser_open,
-            "the estate purple and the laser rose are different paints"
+        // The paint is the active theme's brand escape at THIS depth,
+        // closed by the reset.
+        assert!(
+            oqs.starts_with(oqs_open),
+            "{cap:?}: the default's stamp leads with the default's brand open: {oqs:?}"
         );
+        assert!(
+            laser.starts_with(laser_open),
+            "{cap:?}: the cycled stamp leads with the cycled theme's brand open: {laser:?}"
+        );
+        assert!(oqs.ends_with(reset()) && laser.ends_with(reset()));
+
+        // The texts are the same process-constant engraving — only the
+        // paint moved.
+        let oqs_text = &oqs[oqs_open.len()..oqs.len() - reset().len()];
+        let laser_text = &laser[laser_open.len()..laser.len() - reset().len()];
+        assert_eq!(
+            oqs_text, laser_text,
+            "the engraving's text is theme-independent"
+        );
+        if !matches!(cap, ColorCapability::Mono) {
+            // The teeth: under every color-capable depth the two
+            // themes' stamps differ — a frozen paint fails here.
+            assert_ne!(
+                oqs, laser,
+                "{cap:?}: the estate purple and the laser rose are different paints"
+            );
+        }
     }
+
+    // The stamp reads v<version> (<commit>) by <identity>.
+    let bare = stamp_at(Theme::Oqs, ColorCapability::Mono);
+    assert!(bare.starts_with('v'), "the stamp's text: {bare:?}");
+
+    // The ambient wrapper composes exactly what the explicit seam
+    // does at the probed depth.
+    let probed = stamp_at(Theme::Laser, crate::output::capability());
+    let mut ambient = String::new();
+    signature_footer_into(&mut ambient);
+    assert_eq!(ambient, probed, "the wrapper rides the probed depth");
 }
