@@ -1121,12 +1121,15 @@ fi
 # ── 28. Commit Trailer Gate (night-cybermaster-1) ─────────────────────────
 # The fixture matrix first: a trailer gate that had broken into
 # pass-everything would otherwise be invisible from its own OK. Then
-# the commits: HEAD, or every commit of the push when the CI lane
-# exports TRAILER_GATE_RANGE — the wholesale arm behind the
-# commit-msg shim.
+# the commits: the tip alone, or every commit of the push when the
+# CI lane exports TRAILER_GATE_RANGE — the wholesale arm behind the
+# commit-msg shim. Unset, the range argument is omitted rather than
+# defaulted to the word HEAD: the gate reads a range through
+# rev-list, and a bare HEAD lists the whole history (minutes per
+# local run) where the gate's own default reads the tip alone.
 header "Commit Trailer Gate (check-commit-trailers.sh)"
 if [ -f scripts/gates/check-commit-trailers.sh ]; then
-	if bash -c 'bash scripts/gates/check-commit-trailers.sh --self-test >/dev/null 2>&1 && bash scripts/gates/check-commit-trailers.sh --check "${TRAILER_GATE_RANGE:-HEAD}"' 2>&1; then
+	if bash -c 'bash scripts/gates/check-commit-trailers.sh --self-test >/dev/null 2>&1 && bash scripts/gates/check-commit-trailers.sh --check ${TRAILER_GATE_RANGE:+"${TRAILER_GATE_RANGE}"}' 2>&1; then
 		info "no vendor attribution trailer rides a commit (fixture matrix green, commits scanned)"
 		PASS=$((PASS + 1))
 	else
