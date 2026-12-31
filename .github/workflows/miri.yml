@@ -24,9 +24,12 @@
 #
 # Two lanes, one run (NIGHT-ask-2's compile-lane split): the --during
 # grammar, the status renderers, and --print-json sit inside
-# src/ebpf/** behind the `ebpf` feature, the color/ux/argv/theme/diff
-# pins ride the dormant lane — so the runner walks both, and this
-# workflow installs the eBPF stack (the dated nightly pin with
+# src/ebpf/** behind the `ebpf` feature, the color/ux/argv/theme pins
+# ride the dormant lane, and the frame differ rides the ebpf lane
+# (src/terminal is cfg(feature = "ebpf"); night-cybermaster-3 moved the
+# diff family there after finding it matching zero tests on the dormant
+# lane, and made every family's match a checked fact) — so the runner
+# walks both, and this workflow installs the eBPF stack (the dated nightly pin with
 # rust-src, plus the prebuilt bpf-linker) that build.rs's nested
 # cross-build preflights. The BPF side itself stays out of miri's
 # jurisdiction by design: the eBPF crate targets the kernel's

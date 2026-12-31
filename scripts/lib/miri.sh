@@ -76,7 +76,18 @@
 #   - output::theme::      the theme catalog
 #   - cli::ux::            the CLI UX contract pins (incl. the color law)
 #   - cli::argv::          the argv pre-scan pins
-#   - terminal::diff::     the frame differ
+#   - terminal::diff::     the frame differ (the ebpf lane: src/terminal
+#                          is cfg(feature = "ebpf"), night-cybermaster-3)
+#
+# Every family must MATCH: after each lane walk the runner counts the
+# tests each family ran (libtest's "test <path> ... ok" lines) and a
+# family that matched none fails the run — a scope entry whose module
+# moved, was renamed, or sits behind a feature the lane does not build
+# is a drift, never a pass. night-cybermaster-3 (2026-12-31) found the
+# shape: terminal::diff:: rode the dormant lane since the scope was
+# written while its module is ebpf-gated, so the family matched zero
+# tests on every CI run and the total-level "0 tests" check never saw
+# it — 33 frame-differ pins went uninterpreted beside a green lane.
 #
 # Verification status is cached in target/miri-stamp (key=value format)
 # so a build does not re-run miri; a banner at the start of every
@@ -120,12 +131,12 @@ readonly MIRI_AUDIT_MODULES_DORMANT=(
 	"output::theme::"
 	"cli::ux::"
 	"cli::argv::"
-	"terminal::diff::"
 )
 readonly MIRI_AUDIT_MODULES_EBPF=(
 	"limiter::during::"
 	"ebpf::display::"
 	"display_json::"
+	"terminal::diff::"
 )
 
 # show_miri_status — print the one-line stamp banner. Called from
@@ -179,6 +190,27 @@ show_miri_status() {
 		log_info "Miri: unknown status '${stamp_status}' at ${stamp_short}."
 		;;
 	esac
+}
+
+# family_census <family>...: every scope family must have run at least
+# one test (libtest prints one "test <path> ... <verdict>" line per test
+# it ran; the match is the substring law the lane's own filters use, so
+# the census counts exactly what the filter selected). A family with no
+# line matched NOTHING on its lane — the module
+# moved, was renamed, or sits behind a feature the lane does not build —
+# and that is a drift the run must fail on, never a pass. The verdict
+# counts (passed/failed) stay the log summary's job; this is the scope's
+# own check, so it reads the log the walk just wrote.
+family_census() {
+	local family matched bad=0
+	for family in "$@"; do
+		matched=$(grep -cE "^test [A-Za-z0-9_:]*${family}[A-Za-z0-9_:]* \.\.\. " "${MIRI_LOG_FILE}" 2>/dev/null || true)
+		if [ "${matched}" -eq 0 ]; then
+			log_error "scope family '${family}' matched no test — the lane built without it (a rename, a move, or a feature gate the lane does not build). The family is NOT verified by this run; fix the scope list or the wiring."
+			bad=1
+		fi
+	done
+	return "${bad}"
 }
 
 # run_miri — run Miri verification on the pure-Rust module families
@@ -268,7 +300,8 @@ run_miri() {
 	#    the scope names lives on two compile lanes (NIGHT-ask-2): the
 	#    --during grammar, the status renderers, and --print-json sit
 	#    inside src/ebpf/** — gated behind the `ebpf` feature — while
-	#    the color/ux/argv/theme/diff pins ride the dormant lane. One
+	#    the color/ux/argv/theme pins ride the dormant lane (the diff
+	#    pins ride the ebpf lane: src/terminal is ebpf-gated). One
 	#    lane alone would verify half the estate, so the runner walks
 	#    both: dormant first (no prerequisites), then the full-feature
 	#    lane, which in a git checkout drives build.rs's nested eBPF
@@ -337,6 +370,9 @@ run_miri() {
 
 	log_step "Lane 1/2: the dormant lane (--no-default-features), ${#dormant_args[@]} families..."
 	run_miri_lane dormant "${dormant_args[@]}" || miri_exit=1
+	if [ -z "${filter}" ] && [ "${full}" != "1" ]; then
+		family_census "${dormant_args[@]}" || miri_exit=1
+	fi
 
 	local ebpf_stack=1
 	rustup toolchain list 2>/dev/null | grep -q '^nightly-2026-09-18' || ebpf_stack=0
@@ -347,6 +383,9 @@ run_miri() {
 			lanes_run="dormant+ebpf"
 		else
 			miri_exit=1
+		fi
+		if [ -z "${filter}" ] && [ "${full}" != "1" ]; then
+			family_census "${ebpf_args[@]}" || miri_exit=1
 		fi
 	else
 		log_warning "ebpf lane skipped — the eBPF stack is missing (the nightly-2026-09-18 pin with rust-src, bpf-linker on PATH). Install: ./scripts/dev/bootstrap-ebpf.sh. The ${#ebpf_args[@]} ebpf-lane families went unverified; the stamp records the partial scope."
