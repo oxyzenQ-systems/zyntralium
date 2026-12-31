@@ -140,24 +140,16 @@ pub(super) fn build_grip_footer_into(
     crate::ebpf::limiter::format_bytes_wide_into(census.grand, &mut line);
     line.push_str(reset());
     footer.push(line);
-    // The deep legend (night-netrunner-4, the netrunner-3 design's
-    // section 4.3): the figure family is the monitor's default since
-    // night-cybermaster-3, so whenever the footer holds the Full
-    // tier one grey line joins the census
-    // family, above the speed pair — the three laws the deep figures
-    // ride, spelled once (the figures on screen never outrun the
-    // space to explain them). Compact/Minimal/Tiny drop it: the tier
-    // ladder's own degradation.
-    if tier == FooterTier::Full {
-        // night-frontier-Z11: pooled row, the legend's own String
-        // appended (deep-only, the ranked frame never runs it).
-        let mut line = pooled_line();
-        line.push_str("  ");
-        line.push_str(grey_open());
-        line.push_str(super::deep::footer_legend_line());
-        line.push_str(reset());
-        footer.push(line);
-    }
+    // The deep legend's retirement (night-cybermaster-4 option A):
+    // the law line that rode every Full-tier frame since
+    // night-netrunner-4 left the live footer — a static sentence on
+    // a realtime screen is documentation wearing the census's
+    // clothes (and below 120 columns the frame cut it mid-word,
+    // `quic = [enc`). Its two homes now: the `ee --help` reference
+    // and the `--depth` report's traffic section
+    // (`deep::deep_law_line`, one source for both). The Full tier
+    // drops to the ten rows its pin always counted.
+
     // The NIGHT-engrave-6 speed pair (Full/Compact — the census
     // family; Minimal is survival height, where the total row alone
     // carries the story): the owner's data-center lines, directly

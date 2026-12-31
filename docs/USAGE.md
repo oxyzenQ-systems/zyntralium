@@ -1556,7 +1556,13 @@ endpoint line `[rtt X ±Y | retrans N/M (P%)]`, every UDP line
 `[encrypted/quic]`, every raw line `[no l4 truth]`. The figures
 refresh on the walk (the 3s TTL) — snapshot truth at the cadence
 it is honest at, RFC 6298's own smoothing, no per-frame jitter
-theater; the Full-tier footer spells the laws once. A TCP row whose read was refused renders the em-dash pair —
+theater. The three laws the figures ride — `deep: rtt ± is RFC
+6298 rttvar · retrans counted per 3s walk · quic =
+[encrypted/quic]` — spell once where reading happens
+(night-cybermaster-4 option A: the law line retired from the live
+footer, whose Full tier dropped to the ten rows its pin counts;
+its homes are the `--depth` report's traffic section and the
+`ee --help` reference). A TCP row whose read was refused renders the em-dash pair —
 a different absence from the tag, never conflated.
 
 The `--depth` report IS the deep surface (no option needed): every

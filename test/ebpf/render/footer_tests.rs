@@ -141,24 +141,30 @@ fn eagle_frame_builds_lines() {
     // The NIGHT-engrave-6 speed pair rides directly below the total
     // row — honest zeroes on an idle board (the idle census's
     // discipline: `0 B/s`, never the limiter's BLOCKED verdict).
-    // The deep legend (night-cybermaster-3: the family is the default,
-    // so the Full-tier footer carries its law line above the pair).
+    // night-cybermaster-4 option A: the deep legend LEFT the live
+    // footer (the law line rode every Full-tier frame since
+    // night-netrunner-4 and read as census data; its homes are the
+    // --depth report and `ee --help` now) — so the pair rides
+    // DIRECTLY below the total row, and no frame row carries the
+    // law sentence anymore.
     assert!(
-        lines[total_idx + 1].starts_with(" │  deep: rtt ± is RFC 6298 rttvar"),
-        "the deep legend rides above the speed pair (fit to the inset): {}",
+        !lines
+            .iter()
+            .any(|l| l.contains("deep: rtt ± is RFC 6298 rttvar")),
+        "the deep law line is gone from the live frame (option A): {:?}",
+        lines
+    );
+    assert_eq!(
+        lines[total_idx + 1],
+        flanked("  peak arrival dl | ul = 0 B/s | 0 B/s"),
+        "the idle max line renders honest zeroes: {}",
         lines[total_idx + 1]
     );
     assert_eq!(
         lines[total_idx + 2],
-        flanked("  peak arrival dl | ul = 0 B/s | 0 B/s"),
-        "the idle max line renders honest zeroes: {}",
-        lines[total_idx + 2]
-    );
-    assert_eq!(
-        lines[total_idx + 3],
         flanked("  avg arrival dl | ul = 0 B/s | 0 B/s"),
         "the idle avg line divides zero legs by the uptime: {}",
-        lines[total_idx + 3]
+        lines[total_idx + 2]
     );
     assert_eq!(
         lines[total_idx - 2],
@@ -167,7 +173,7 @@ fn eagle_frame_builds_lines() {
         lines[total_idx - 2]
     );
     assert_eq!(
-        lines[total_idx + 4],
+        lines[total_idx + 3],
         flanked("  (identities unresolved — labels show raw cgroup IDs)"),
         "the rare note rides below the speed pair, before the status line"
     );
@@ -281,22 +287,24 @@ fn footer_layout_pins_to_the_bottom() {
         .position(|l| l.contains("total usage internet in"))
         .unwrap_or_else(|| panic!("no total row in: {joined}"));
     // The NIGHT-engrave-6 speed pair, seated directly below the
-    // story row: MAX is the peak of the single frame's deltas
+    // story row (night-cybermaster-4 option A: the deep legend that
+    // rode between them left the frame — the pair closes on the
+    // story row now): MAX is the peak of the single frame's deltas
     // (interval 1s — the raw figures ARE the rates), AVG is the
     // session legs divided by the 70s uptime (1.4 MB/70s = 20.0
     // KB/s, 240.0 KB/70s = 3.4 KB/s) — the same legs the `= 1.6 MB`
     // grand totals and the same clock the story row renders.
     assert_eq!(
-        lines[total_row + 2],
+        lines[total_row + 1],
         flanked("  peak arrival dl | ul = 1.4 MB/s | 240.0 KB/s"),
         "the max line renders the session's peak per-direction rates: {}",
-        lines[total_row + 2]
+        lines[total_row + 1]
     );
     assert_eq!(
-        lines[total_row + 3],
+        lines[total_row + 2],
         flanked("  avg arrival dl | ul = 20.0 KB/s | 3.4 KB/s"),
         "the avg line divides the session legs by the uptime: {}",
-        lines[total_row + 3]
+        lines[total_row + 2]
     );
     let limit_idx = lines
         .iter()
@@ -309,7 +317,7 @@ fn footer_layout_pins_to_the_bottom() {
     );
     assert_eq!(census_idx + 1, total_row, "census above the total row");
     assert_eq!(
-        total_row + 4,
+        total_row + 3,
         limit_idx,
         "the limit suggestion below the speed pair"
     );

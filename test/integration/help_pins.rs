@@ -428,6 +428,14 @@ fn test_help_pro_mode_documents_every_advanced_flag() {
             "--help must document the '{flag}' flag in Pro mode, got:\n{stdout}"
         );
     }
+    // night-cybermaster-4 option A: the deep family's three laws
+    // ride the reference surface — the live footer's legend row
+    // retired to here and the --depth report (a realtime screen
+    // repeats; a law line needs reading once).
+    assert!(
+        stdout.contains("rtt ± is RFC 6298 rttvar"),
+        "--help must state the deep figure laws in the Deep inspection section, got:\n{stdout}"
+    );
     // The one grammar law worth its own line on the reference: the
     // duration-only revision refuses the removed shapes by name.
     // NIGHT-improve-52 tightened the law line to a standalone

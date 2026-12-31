@@ -330,14 +330,23 @@ fn capped_rows<I: Iterator<Item = String>>(rows: I) -> Vec<String> {
 
 /// The report's network-traffic section (pure): the header line,
 /// the capped endpoint rows (movers first, each carrying its
-/// `[dl X | ul Y]` suffix), and the honest overflow note when the
+/// `[dl X | ul Y]` suffix), the honest overflow note when the
 /// census outgrows the readable cap — the same SOCKET_LINES_CAP
-/// contract the basic listing carried (every row rides --print-json).
+/// contract the basic listing carried (every row rides
+/// --print-json) — and the deep family's law line closing the
+/// section (night-cybermaster-4 option A: the sentence retired from
+/// the live footer rides here, where the deep figures it explains
+/// actually render; the em-dash/absence laws above stay pinned in
+/// the render module).
 pub(crate) fn traffic_section_lines(focus: &TrafficFocus) -> Vec<String> {
     let mut lines = vec![focus.header()];
     lines.extend(capped_rows(
         focus.endpoints.iter().map(|e| e.row(focus.window_secs)),
     ));
+    // The law line (night-cybermaster-4): the report is the
+    // reference surface — the sentence explains the bracketed deep
+    // figures the rows above just rendered.
+    lines.push(grey(&format!("  {}", super::deep::deep_law_line())));
     lines
 }
 
@@ -394,6 +403,9 @@ pub(crate) fn traffic_section(
 // The traffic pins live under the single test/ tree (cosmostrix
 // Pattern C), #[path]-wired exactly like the report pins they
 // extend.
+#[cfg(test)]
+#[path = "../../../test/ebpf/render/depth_traffic_protocol_tests.rs"]
+mod protocol_tests;
 #[cfg(test)]
 #[path = "../../../test/ebpf/render/depth_traffic_tests.rs"]
 mod tests;

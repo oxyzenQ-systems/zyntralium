@@ -176,10 +176,13 @@ pub(crate) fn push_endpoint_deep_suffix(
     }
 }
 
-/// The footer legend's one line (the design's section 4.3, Full
-/// tier only): the three laws the deep figures ride, spelled once —
-/// the figures on screen never outrun the space to explain them.
-pub(crate) fn footer_legend_line() -> &'static str {
+/// The deep family's law line (the design's section 4.3; retired
+/// from the live footer by night-cybermaster-4 option A): the three
+/// laws the deep figures ride, spelled once — the figures on screen
+/// never outrun the space to explain them. Two homes since the
+/// retirement: the `--depth` report's traffic section (below) and
+/// the `ee --help` reference.
+pub(crate) fn deep_law_line() -> &'static str {
     "deep: rtt ± is RFC 6298 rttvar · retrans counted per 3s walk · quic = [encrypted/quic]"
 }
 

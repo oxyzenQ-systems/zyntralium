@@ -278,6 +278,14 @@ pub(crate) fn print_flag_tables() {
     );
     println_safe!("                   enforcement ledger, the traffic focus (JSON via");
     println_safe!("                   {}).", grey("--print-json"));
+    // The deep family's three laws (night-cybermaster-4 option A):
+    // the sentence rode every live footer frame since
+    // night-netrunner-4 and retired to the reference surfaces —
+    // here and the --depth report's traffic section. The live
+    // frame's figures stay unannotated: a realtime screen repeats,
+    // a law line needs reading once.
+    println_safe!("                   Deep figure laws: rtt ± is RFC 6298 rttvar ·");
+    println_safe!("                   retrans counted per 3s walk · quic = [encrypted/quic].");
     flag_row(
         "    ",
         "--focus SEC",

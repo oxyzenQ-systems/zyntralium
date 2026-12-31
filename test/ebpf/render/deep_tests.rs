@@ -311,12 +311,15 @@ fn retrans_share_shows_count_and_ratio() {
     assert_eq!(retrans_share(3, 900), "3/900 segs (0.33%)");
 }
 
-/// The legend line is fixed text — the contract a script (or a
-/// screenshot diff) can pin byte-for-byte.
+/// The deep family's law line is fixed text — the contract a
+/// script (or a screenshot diff) can pin byte-for-byte. Its homes
+/// since night-cybermaster-4 option A: the --depth report's traffic
+/// section and the `ee --help` reference (the live footer's legend
+/// row retired).
 #[test]
-fn footer_legend_is_the_pinned_sentence() {
+fn deep_law_line_is_the_pinned_sentence() {
     assert_eq!(
-        footer_legend_line(),
+        deep_law_line(),
         "deep: rtt ± is RFC 6298 rttvar · retrans counted per 3s walk · quic = [encrypted/quic]"
     );
 }
