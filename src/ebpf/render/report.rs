@@ -35,7 +35,7 @@ use std::time::Duration;
 use crate::ebpf::connections::CgroupConnections;
 use crate::ebpf::identity::depth::{CgroupDepth, ProcessFacts};
 use crate::ebpf::limiter::{LimiterStatsRaw, PolicyRaw, format_bytes, format_count};
-use crate::output::{fit_to_width, grey, ok, pad_to_width};
+use crate::output::{fit_to_width, grey, ok, pad_to_width, sanitize_comm};
 
 use super::depth_traffic::{TrafficFocus, traffic_section};
 use super::hist_section::HistSection;
@@ -107,26 +107,36 @@ pub struct DepthReport {
 /// names the cgroup; without one, the cgroup path's basename does
 /// ("/cat-test" -> "cat-test", a systemd scope names itself); a
 /// cgroup seen only as a bare id stays honestly "unknown".
+///
+/// night-oQs-1: both rungs are sanitized here, at the sink. A cgroup
+/// directory name is an attacker's choice — `cgroup_mkdir` refuses
+/// every byte but '\n' — and the depth report prints this ladder as
+/// its headline (text) and its `name` field (JSON). The identity map
+/// already sanitizes at ingestion; the sink holds the line on its own
+/// so no future producer can hand it a raw path.
 #[must_use]
 pub fn package_name(comm: Option<&str>, rel_path: Option<&str>) -> String {
     if let Some(comm) = comm
         && !comm.is_empty()
     {
-        return comm.to_string();
+        return sanitize_comm(comm);
     }
     if let Some(path) = rel_path
         && let Some(base) = path.rsplit('/').find(|seg| !seg.is_empty())
     {
-        return base.to_string();
+        return sanitize_comm(base);
     }
     "unknown".to_string()
 }
 
 /// The cgroup's absolute path, composed the same way the identity
 /// resolver resolves ids (the canonical /sys/fs/cgroup mount).
+/// Sanitized at the sink (night-oQs-1) — the same attacker-named
+/// bytes as [`package_name`], here riding the report's `cgroup` row
+/// and the JSON `cgroup_path` field.
 #[must_use]
 pub fn cgroup_abs_path(rel: Option<&str>) -> Option<String> {
-    rel.map(|r| format!("/sys/fs/cgroup{r}"))
+    rel.map(|r| format!("/sys/fs/cgroup{}", sanitize_comm(r)))
 }
 
 /// The directory of a path (pure, "" for a bare name).
@@ -492,6 +502,12 @@ pub fn depth_report_lines(reports: &[DepthReport], width: usize) -> Vec<String> 
 #[cfg(test)]
 #[path = "../../../test/ebpf/render/report_tests.rs"]
 mod tests;
+
+// night-oQs-1: the cgroup-path sanitization contract — one file per
+// contract, the lanes_tests split lineage.
+#[cfg(test)]
+#[path = "../../../test/ebpf/render/report_sanitization_tests.rs"]
+mod sanitization_tests;
 
 // night-netrunner-4: the LANES verdict pins took their own file when
 // the report pins grew past the cap — the detail_tests split

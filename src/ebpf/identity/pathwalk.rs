@@ -111,14 +111,16 @@ fn inode_is(ino: u64, target: u32) -> bool {
 /// The mount-relative path with the leading slash — the exact
 /// shape the /proc lane prints: "/a/b" for a nested bed, "/" for
 /// the mount root itself (a memberless root the /proc lane can
-/// never name; the walk resolves it by inode).
+/// never name; the walk resolves it by inode). Sanitized at
+/// ingestion (night-oQs-1), the /proc lane's own posture: a cgroup
+/// directory name is an attacker's choice.
 fn rel_path_of(dir: &Path) -> String {
     let rel = dir.strip_prefix("/sys/fs/cgroup").unwrap_or(dir);
     let rendered = rel.to_string_lossy();
     if rendered.is_empty() {
         "/".to_string()
     } else {
-        format!("/{rendered}")
+        format!("/{}", crate::output::sanitize_comm(&rendered))
     }
 }
 

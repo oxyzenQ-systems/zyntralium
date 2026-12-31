@@ -157,3 +157,12 @@ fn census_past_the_bounds_is_inconclusive() {
     // And a ceiling that DOES admit the tree completes.
     assert!(collect_id_set(&tree.0, 4096, 32).is_some());
 }
+
+/// night-oQs-1: a cgroup directory name is an attacker's choice; the
+/// walk's path never carries a control byte to the report.
+#[test]
+fn rel_path_of_sanitizes_control_bytes() {
+    let walked = rel_path_of(Path::new("/sys/fs/cgroup/a/\x1b]52;c;eA==\x07b"));
+    assert!(!walked.chars().any(char::is_control), "{walked:?}");
+    assert!(walked.starts_with("/a/?]52;c;"), "{walked:?}");
+}

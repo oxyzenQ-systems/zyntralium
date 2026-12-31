@@ -102,14 +102,16 @@ pub fn cgroup_resources(rel_path: Option<&str>) -> CgroupResources {
 /// The cgroup v2 path from a member's /proc/<pid>/cgroup line (the
 /// "0::<path>" shape), first line, trimmed — None when the line
 /// parses to an empty path (the hybrid-v1 controller-line shape
-/// included).
+/// included). Sanitized at ingestion (night-oQs-1): the directory
+/// name is whoever created the cgroup's choice, and every byte but
+/// '\n' reaches this line.
 fn pid_cgroup_rel_path(pid: u32) -> Option<String> {
     let content = fs::read_to_string(format!("/proc/{pid}/cgroup")).ok()?;
     let path = content.lines().next()?.split("::").nth(1)?.trim();
     if path.is_empty() {
         None
     } else {
-        Some(path.to_string())
+        Some(crate::output::sanitize_comm(path))
     }
 }
 
