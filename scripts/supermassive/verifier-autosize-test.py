@@ -33,12 +33,23 @@ read while the member is still alive.
     to u32::MAX), the stack's own pacing rate sizes the super-packet, and
     the hook sees the 64 KiB floor again: max past every paced bound. The
     instrument's teeth: a dead histogram would pass the paced legs alone.
-  * paced-40mb — an observation, not a verdict: across three runs the
-    shared per-CPU tick recorded no egress sample for this leaf while the
-    same leaf's ingress samples landed (docs/INNOVATIONS.md names the
-    observation). The leg still moves its mass, prints its evidence and
-    the kernel map's own view when the half is absent, and asserts the
-    bound whenever a sample does land.
+  * paced-40mb — an observation, not a verdict: the shared per-CPU
+    tick's yield on a paced leg varies run after run (docs/INNOVATIONS.md
+    records the figures: three runs with no egress sample for this leaf,
+    then 18 samples all 37,700 bytes). The leg still moves its mass,
+    prints its evidence and the kernel map's own view when the half is
+    absent, and asserts the bound whenever a sample does land.
+  * the tick scrambler — a paced stream is periodic (the pacer's
+    hrtimer) and its hook cycle on one CPU has a fixed shape, so the
+    shared per-CPU 1-in-1024 tick can alias against that cycle and
+    starve the stream's egress samples (one run left the 10 mb leaf's
+    egress half empty while the 40 mb leaf sampled 18). The uploader and
+    a jittered UDP stream on the harness's own unpolicied leaf are
+    pinned to one CPU, so every datagram lands its ticks on the counter
+    the paced packets are counted against and each paced packet's phase
+    against the boundary is random again — the uniform share the
+    sampler was designed for. The datapath and the stream under test
+    are untouched.
 Rates ride the parser's own unit (1 mb = 1,000,000 bytes per second).
 Each leg also prints the depth row's full evidence (the buckets, the
 tail, the download half, the status row's allowed/dropped bytes) and the
@@ -60,6 +71,7 @@ and the live leg's own verdict logic driven on recorded shapes.
 import argparse
 import json
 import os
+import random
 import re
 import select
 import shutil
@@ -68,6 +80,7 @@ import socket
 import struct
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -95,6 +108,22 @@ PREFIX = 24
 NETEM_DELAY_MS = 20
 NETEM_LIMIT = 100_000
 SINK_PORT = 47311
+# The tick scrambler's datagrams (the sampler finding, docs/INNOVATIONS.md):
+# jittered UDP on the harness's own unpolicied leaf, pinned to the SAME
+# CPU as the uploader so every datagram lands two ticks (its egress, its
+# ingress on the far socket) on the one per-CPU counter the paced
+# super-packets are counted against. A paced stream is periodic (the
+# pacer's hrtimer) and its hook cycle on that CPU has a fixed shape, so
+# a boundary every 2^10 ticks can alias against it and starve the
+# stream's egress samples run after run; a random tick count per cycle
+# (about 2.5 datagrams per 0-400 us, ~12k per second) makes each paced
+# packet's phase against the boundary random again — the uniform
+# 1-in-1024 share the sampler was designed for. The datapath is
+# untouched; the stream under test is untouched (UDP, another socket,
+# another leaf).
+SINK_UDP_PORT = 47312
+SCRAMBLE_BURST = (1, 4)
+SCRAMBLE_SLEEP_S = (0.0, 0.0004)
 
 # The largest MSS the lab's veth (MTU 1500) can carry: IPv4, timestamps on.
 MSS_MAX = 1460
@@ -108,9 +137,11 @@ MSS_MAX = 1460
 # are 64 KiB, so it moves more mass for the same sample count.
 # The 40 mb leg is an observation (gated=False): across three runs the
 # tick recorded no egress sample for it (2.7k, 3.3k and 11k super-packets
-# moved) while the same leaf's ingress samples landed. The gated legs
-# stand where the instrument demonstrably records: the two-segment floor
-# (1 mb) and the tracking band (10 mb).
+# moved) while the same leaf's ingress samples landed, and a fourth run
+# sampled it 18 times. The gated legs stand on the two-segment floor
+# (1 mb) and the tracking band (10 mb), with the scrambler below holding
+# the tick's share uniform; the observation leg stays named until its
+# yield is seen steady across runs.
 LEGS = (
     ("paced-1mb", "1mb", 24 * 1024 * 1024, 120, True),
     ("paced-10mb", "10mb", 60 * 1024 * 1024, 90, True),
@@ -357,9 +388,16 @@ def self_test() -> int:
 # ── The live legs ────────────────────────────────────────────────────
 
 SINK_PROGRAM = r"""
-import socket, sys
+import socket, sys, threading
 port = int(sys.argv[1])
 log = sys.argv[2]
+udp_port = int(sys.argv[3])
+udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+udp.bind(("10.201.0.2", udp_port))
+def discard():
+    while True:
+        udp.recvfrom(2048)
+threading.Thread(target=discard, daemon=True).start()
 srv = socket.socket()
 srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 srv.bind(("10.201.0.2", port))
@@ -432,7 +470,7 @@ def lab_down() -> None:
     run(["ip", "link", "del", VETH_HOST], check=False)
 
 
-def uploader(cg_procs: Path, total: int, done_w: int) -> None:
+def uploader(cg_procs: Path, total: int, done_w: int, pin_cpu: int) -> None:
     """The child: join the cgroup BEFORE the socket exists (sk_cgroup is
     fixed at creation), connect, push `total` bytes in large writes, tell
     the parent, then stay alive until the parent's kill (the depth read
@@ -441,6 +479,11 @@ def uploader(cg_procs: Path, total: int, done_w: int) -> None:
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
     with open(cg_procs, "w", encoding="utf-8") as handle:
         handle.write(str(os.getpid()))
+    # Pinned BEFORE the socket exists: the pacer's hrtimer is
+    # HRTIMER_MODE_ABS_PINNED_SOFT, armed on the CPU that runs the
+    # write path, so the uploader's CPU is where every super-packet
+    # leaves and where the scrambler must sit (see SINK_UDP_PORT).
+    os.sched_setaffinity(0, {pin_cpu})
     sock = socket.socket()
     # The law's floor is the default autosize floor: a congestion
     # control module may override the segment goal (the head's
@@ -526,7 +569,40 @@ def hist_forensics(cgid: int) -> str:
     return f"depth_hist_ul entries={entries} leaf_key={present}"
 
 
-def run_leg(binary: str, name: str, rate: str, total: int, wall: int, gated: bool = True) -> None:
+def scrambler(stop: threading.Event, pin_cpu: int, sent: list) -> None:
+    """The tick scrambler (SINK_UDP_PORT's comment): pinned to the
+    uploader's CPU, jittered datagrams to the sink's UDP discard port
+    until `stop`; `sent[0]` carries the count that left, printed as
+    evidence with the legs."""
+    os.sched_setaffinity(0, {pin_cpu})
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    payload = b"\x00" * 60
+    rng = random.Random()
+    count = 0
+    try:
+        while not stop.is_set():
+            for _ in range(rng.randint(*SCRAMBLE_BURST)):
+                sock.sendto(payload, (NS_ADDR, SINK_UDP_PORT))
+                count += 1
+            time.sleep(rng.uniform(*SCRAMBLE_SLEEP_S))
+    except OSError:
+        pass
+    finally:
+        sent[0] = count
+        sock.close()
+
+
+def run_leg(
+    binary: str,
+    name: str,
+    rate: str,
+    total: int,
+    wall: int,
+    gated: bool = True,
+    pin_cpu: int | None = None,
+) -> None:
+    pin_cpu = min(os.sched_getaffinity(0)) if pin_cpu is None else pin_cpu
+
     cg = CG_ROOT / f"zauto-{name}"
     cg.mkdir(exist_ok=False)
     cgid = os.stat(cg).st_ino
@@ -540,7 +616,7 @@ def run_leg(binary: str, name: str, rate: str, total: int, wall: int, gated: boo
     if child == 0:
         os.close(done_r)
         try:
-            uploader(cg / "cgroup.procs", total, done_w)
+            uploader(cg / "cgroup.procs", total, done_w, pin_cpu)
         except BaseException as exc:  # the child never returns
             os.write(2, f"Z31: uploader failed: {exc}\n".encode())
             os._exit(97)
@@ -630,6 +706,7 @@ def live(binary: str) -> int:
                 SINK_PROGRAM,
                 str(SINK_PORT),
                 str(SINK_LOG),
+                str(SINK_UDP_PORT),
             ],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -644,8 +721,17 @@ def live(binary: str) -> int:
             return 1
         finally:
             probe.close()
+        stop = threading.Event()
+        sent = [0]
+        scrambler_thread = threading.Thread(
+            target=scrambler, args=(stop, min(os.sched_getaffinity(0)), sent), daemon=True
+        )
+        scrambler_thread.start()
         for leg in LEGS:
             run_leg(binary, *leg)
+        stop.set()
+        scrambler_thread.join(timeout=5)
+        info(f"scrambler sent {sent[0]} jittered datagrams beside the legs")
         # The wire's truth beside the instrument: the sink counted every
         # byte the uploads delivered, so a leg that moved nothing can
         # never pass as a quiet instrument.
