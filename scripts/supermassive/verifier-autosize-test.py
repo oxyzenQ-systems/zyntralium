@@ -1,0 +1,545 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# OS: Linux only — zyntralium is a Linux eBPF tool; no other OS is supported.
+
+"""verifier-autosize-test.py — the autosize law's live witness (night-frontier-Z31, D33).
+
+THE LAW (the ledger's D33): the pacing lane pins SO_MAX_PACING_RATE on a
+policed cgroup's TCP sockets; the kernel clamps its own pacing rate by that
+ceiling (net/ipv4/tcp_input.c tcp_update_pacing_rate) and sizes every
+super-packet the write path builds from the same rate (net/ipv4/tcp_output.c
+tcp_tso_autosize — the same arithmetic on the 6.6 floor and on the head):
+segments = max(bytes / mss, 2), bytes = min(rate >> 10 + rtt_term, 64 KiB),
+the RTT term gone once the socket's min RTT sits past the autosize window.
+So on a path past that window the egress hook never sees, from a paced
+socket, a super-packet larger than about one millisecond of the policy's own
+rate floored at two segments — the budget law's +64 KiB slack collapses on
+the paced TCP lane to max(2 x MSS, rate / 1024) bytes plus headers.
+
+THE WITNESS (runner-native: the supermassive micro-VM carries no sch_netem):
+a network namespace joined to the host by a veth pair (MTU 1500) with a
+20 ms netem delay on each side (RTT ~40 ms, far past the 16.4 ms window
+edge), a plain TCP sink inside the namespace, and an uploader joined to a
+fresh cgroup per leg. The depth histogram's exact `max` word is the
+instrument — the egress hook sees the super-packet BEFORE segmentation —
+read while the member is still alive.
+  * paced-10mb, paced-80mb — the law: max <= the twin's bound, and the
+    lane's own commanded pacing rate is the policy's byte rate (the
+    premise the law rides, read back from status --print-json).
+  * control-1tb — the ceiling cannot bind (the lane clamps the uapi field
+    to u32::MAX), the stack's own pacing rate sizes the super-packet, and
+    the hook sees the 64 KiB floor again: max past every paced bound. The
+    instrument's teeth: a dead histogram would pass the paced legs alone.
+Loopback cannot witness this law (a sub-512-us path reads the whole GSO
+ceiling as its RTT term); the legs refuse a host without netem.
+
+Usage:
+  sudo python3 scripts/supermassive/verifier-autosize-test.py --binary /usr/local/bin/zyntralium
+  python3 scripts/supermassive/verifier-autosize-test.py --self-test
+Root, sch_netem, veth and netns ARE required for the live legs; --self-test
+needs none of them: the twin's table (the rows
+test/ebpf/limiter/autosize_tests.rs pins, cross-read from that file so the
+two instruments cannot drift), the byte bound over every MSS, monotonicity,
+and the live leg's own verdict logic driven on recorded shapes.
+"""
+
+import argparse
+import json
+import os
+import re
+import select
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parent.parent
+RUST_TWIN = REPO_ROOT / "test/ebpf/limiter/autosize_tests.rs"
+CG_ROOT = Path("/sys/fs/cgroup")
+
+# The kernel defaults the law rides (the Rust twin's constants).
+SK_PACING_SHIFT = 10
+TSO_RTT_LOG = 9
+MIN_TSO_SEGS = 2
+GSO_MAX_SIZE = 65_536
+HEADER_CEILING = 100
+RTT_TERM_ABSENT_SHIFT = 32
+PACING_RATE_MAX_BPS = 2**32 - 1  # the lane's uapi clamp (ebpf/src/pace.rs)
+
+# The lab: a netns named zauto, a veth pair, 20 ms of netem on each side.
+NETNS = "zauto"
+VETH_HOST = "zauto-h"
+VETH_NS = "zauto-n"
+HOST_ADDR = "10.201.0.1"
+NS_ADDR = "10.201.0.2"
+PREFIX = 24
+NETEM_DELAY_MS = 20
+NETEM_LIMIT = 100_000
+SINK_PORT = 47311
+
+# The largest MSS the lab's veth (MTU 1500) can carry: IPv4, timestamps on.
+MSS_MAX = 1460
+
+# The legs: (name, applied upload rate, bytes to move, wall seconds). The
+# paced legs move enough super-packets for the 1-in-1024 sampler to land a
+# handful of samples (a 2-segment super-packet is ~2.9 KB, a 6-segment one
+# ~8.7 KB); the control's super-packets are 64 KiB, so it moves more mass
+# for the same sample count.
+LEGS = (
+    ("paced-10mb", "10mb", 16 * 1024 * 1024, 75),
+    ("paced-80mb", "80mb", 48 * 1024 * 1024, 60),
+    ("control-1tb", "1tb", 320 * 1024 * 1024, 90),
+)
+MIN_SAMPLES_PACED = 2
+MIN_SAMPLES_CONTROL = 1
+
+# The uploader writes in large chunks so the stack builds whole super-packets.
+WRITE_CHUNK = 256 * 1024
+
+FAILURES: list[str] = []
+
+
+def fail(msg: str) -> None:
+    FAILURES.append(msg)
+    print(f"FAIL: {msg}")
+    print(f"::error::{msg}")
+
+
+def info(msg: str) -> None:
+    print(f"Z31: {msg}")
+
+
+# ── The twin (the Rust pins' arithmetic, line for line) ──────────────
+
+
+def tso_autosize_bytes(pacing_rate_bps: int, min_rtt_us: int) -> int:
+    bytes_ = pacing_rate_bps >> SK_PACING_SHIFT
+    r = min_rtt_us >> TSO_RTT_LOG
+    if r < RTT_TERM_ABSENT_SHIFT:
+        bytes_ += GSO_MAX_SIZE >> r
+    return min(bytes_, GSO_MAX_SIZE)
+
+
+def tso_segments(pacing_rate_bps: int, mss_now: int, min_rtt_us: int) -> int:
+    if mss_now == 0:
+        return MIN_TSO_SEGS
+    segs = tso_autosize_bytes(pacing_rate_bps, min_rtt_us) // mss_now
+    segs = max(segs, MIN_TSO_SEGS)
+    if segs > 1 and segs * mss_now > GSO_MAX_SIZE:
+        segs = max(GSO_MAX_SIZE // mss_now, 1)
+    return segs
+
+
+def paced_super_packet_bound(policy_bytes_per_s: int, mss_max: int = MSS_MAX) -> int:
+    budget = min(policy_bytes_per_s >> SK_PACING_SHIFT, GSO_MAX_SIZE)
+    return HEADER_CEILING + max(budget, 2 * mss_max)
+
+
+def rate_to_bytes_per_s(rate: str) -> int:
+    """Decimal SI, the parser's law: 1kb = 1000 bits per second."""
+    units = {"kb": 1000, "mb": 1_000_000, "gb": 1_000_000_000, "tb": 1_000_000_000_000}
+    m = re.fullmatch(r"(\d+)([kmgt]b)", rate)
+    if not m:
+        raise ValueError(rate)
+    return int(m.group(1)) * units[m.group(2)] // 8
+
+
+# ── The verdict logic (pure: the live legs and the self-test share it) ──
+
+
+def judge_leg(
+    name: str, rate: str, hist_size: dict | None, pacing_rate_bytes: int | None
+) -> list[str]:
+    """Return the findings of one leg (empty = the leg holds)."""
+    findings: list[str] = []
+    rate_bytes = rate_to_bytes_per_s(rate)
+    if hist_size is None:
+        return [f"{name}: the upload size half is absent (no sample ever landed)"]
+    samples = hist_size.get("samples", 0)
+    max_seen = hist_size.get("max", 0)
+    min_seen = hist_size.get("min", 0)
+    min_samples = MIN_SAMPLES_CONTROL if name.startswith("control") else MIN_SAMPLES_PACED
+    if samples < min_samples:
+        findings.append(f"{name}: only {samples} sample(s), the instrument needs {min_samples}")
+    if max_seen <= 0 or min_seen <= 0:
+        findings.append(f"{name}: a torn or empty aggregate pair (min {min_seen}, max {max_seen})")
+    if pacing_rate_bytes != min(rate_bytes, PACING_RATE_MAX_BPS):
+        findings.append(
+            f"{name}: the lane commands pacing_rate_bytes={pacing_rate_bytes}, "
+            f"the law's premise is {min(rate_bytes, PACING_RATE_MAX_BPS)}"
+        )
+    if name.startswith("control"):
+        if max_seen <= paced_super_packet_bound(rate_to_bytes_per_s("80mb")):
+            findings.append(
+                f"{name}: max {max_seen} sits under the paced bounds — the instrument "
+                "never saw the 64 KiB floor"
+            )
+    else:
+        bound = paced_super_packet_bound(rate_bytes)
+        if max_seen > bound:
+            findings.append(f"{name}: max {max_seen} past the autosize bound {bound}")
+    return findings
+
+
+# ── The self-test ────────────────────────────────────────────────────
+
+RUST_TABLE_ROW = re.compile(r'\("(\w+)", ([\d_]+), (\d+), ([\d_]+)\)')
+
+
+def rust_table() -> list[tuple[str, int, int, int]]:
+    """The collapse table as the Rust pins spell it (the lockstep read)."""
+    text = RUST_TWIN.read_text(encoding="utf-8")
+    rows = []
+    for name, rate, segs, bound in RUST_TABLE_ROW.findall(text):
+        rows.append((name, int(rate.replace("_", "")), int(segs), int(bound.replace("_", ""))))
+    return rows
+
+
+def self_test() -> int:
+    bad: list[str] = []
+
+    def check(cond: bool, msg: str) -> None:
+        if not cond:
+            bad.append(msg)
+
+    rows = rust_table()
+    check(len(rows) == 6, f"the Rust collapse table reads {len(rows)} rows, expected 6")
+    for name, rate, segs, bound in rows:
+        check(
+            tso_segments(rate, 1448, 40_000) == segs,
+            f"{name}: segments {tso_segments(rate, 1448, 40_000)} != the Rust pin {segs}",
+        )
+        check(
+            paced_super_packet_bound(rate) == bound,
+            f"{name}: bound {paced_super_packet_bound(rate)} != the Rust pin {bound}",
+        )
+        check(
+            judge_leg(f"paced-{name}", f"{name}", {"samples": 4, "min": 52, "max": bound}, rate)
+            == [],
+            f"{name}: a sample exactly at the bound must pass",
+        )
+        check(
+            len(
+                judge_leg(
+                    f"paced-{name}", f"{name}", {"samples": 4, "min": 52, "max": bound + 1}, rate
+                )
+            )
+            == 1,
+            f"{name}: one byte past the bound must fail",
+        )
+    # The RTT term: the whole ceiling below 512 us, then the shifted
+    # ceiling, then nothing past the window edge.
+    for rtt, expect in (
+        (0, 45),
+        (511, 45),
+        (512, 22),
+        (4096, 2),
+        (15_872, 2),
+        (16_384, 2),
+        (40_000, 2),
+    ):
+        check(
+            tso_segments(12_500, 1448, rtt) == expect,
+            f"min RTT {rtt} us: {tso_segments(12_500, 1448, rtt)}",
+        )
+    check(tso_autosize_bytes(0, 511) == 65_536, "the RTT term below the first step")
+    check(tso_autosize_bytes(0, 16_384) == 0, "the RTT term past the window edge")
+    # The byte bound covers every MSS the lab can meet.
+    for rate in (12_500, 125_000, 1_250_000, 10_000_000, 64_000_000, 125_000_000):
+        for mss in range(1200, MSS_MAX + 1):
+            goal = tso_segments(rate, mss, 40_000) * mss
+            check(
+                goal + HEADER_CEILING <= paced_super_packet_bound(rate),
+                f"rate {rate} mss {mss}: goal {goal} past the bound",
+            )
+    # Monotone in the rate; never under the floor; never past the cap.
+    prev = 0
+    rate = 0
+    for _ in range(64):
+        segs = tso_segments(rate, 1448, 40_000)
+        check(segs >= prev, f"rate {rate}: {segs} below {prev}")
+        check(segs >= 1, f"rate {rate}: {segs} under the floor")
+        prev = segs
+        rate = rate * 2 + 1
+    for mss in (536, 1200, 1448, 1460, 8960, 65_483):
+        segs = tso_segments(2**64 - 1, mss, 0)
+        check(segs * mss <= GSO_MAX_SIZE, f"mss {mss}: {segs} x {mss} past the GSO ceiling")
+    # The verdict logic's teeth on recorded shapes.
+    check(
+        judge_leg(
+            "control-1tb", "1tb", {"samples": 3, "min": 52, "max": 65_536}, PACING_RATE_MAX_BPS
+        )
+        == [],
+        "control holds",
+    )
+    check(
+        len(
+            judge_leg(
+                "control-1tb", "1tb", {"samples": 3, "min": 52, "max": 3_000}, PACING_RATE_MAX_BPS
+            )
+        )
+        == 1,
+        "a control under the paced bounds must fail",
+    )
+    check(
+        len(judge_leg("paced-10mb", "10mb", {"samples": 1, "min": 52, "max": 2_972}, 1_250_000))
+        == 1,
+        "one sample must fail the paced floor",
+    )
+    check(
+        len(judge_leg("paced-10mb", "10mb", {"samples": 4, "min": 52, "max": 2_972}, 999)) == 1,
+        "a wrong commanded pacing rate must fail the premise",
+    )
+    check(judge_leg("paced-10mb", "10mb", None, 1_250_000) != [], "an absent half must fail")
+    check(rate_to_bytes_per_s("10mb") == 1_250_000, "the decimal SI rate law")
+    for msg in bad:
+        print(f"FAIL: {msg}")
+    print(f"Z31: self-test: {len(bad)} failed, {len(rows)} Rust table rows cross-read")
+    return 1 if bad else 0
+
+
+# ── The live legs ────────────────────────────────────────────────────
+
+SINK_PROGRAM = r"""
+import socket, sys
+port = int(sys.argv[1])
+srv = socket.socket()
+srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+srv.bind(("10.201.0.2", port))
+srv.listen(16)
+while True:
+    conn, _ = srv.accept()
+    while True:
+        data = conn.recv(1 << 20)
+        if not data:
+            break
+    conn.close()
+"""
+
+
+def run(argv, timeout: int = 120, check: bool = False) -> subprocess.CompletedProcess:
+    proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+    if check and proc.returncode != 0:
+        raise RuntimeError(f"{argv}: rc={proc.returncode} {proc.stderr.strip()[:300]}")
+    return proc
+
+
+def lab_up() -> None:
+    for tool in ("ip", "tc"):
+        if shutil.which(tool) is None:
+            raise RuntimeError(f"{tool} is not installed")
+    run(["modprobe", "sch_netem"], check=False)
+    lab_down()
+    run(["ip", "netns", "add", NETNS], check=True)
+    run(["ip", "link", "add", VETH_HOST, "type", "veth", "peer", "name", VETH_NS], check=True)
+    run(["ip", "link", "set", VETH_NS, "netns", NETNS], check=True)
+    run(["ip", "addr", "add", f"{HOST_ADDR}/{PREFIX}", "dev", VETH_HOST], check=True)
+    run(["ip", "link", "set", VETH_HOST, "up"], check=True)
+    run(["ip", "netns", "exec", NETNS, "ip", "link", "set", "lo", "up"], check=True)
+    run(
+        ["ip", "netns", "exec", NETNS, "ip", "addr", "add", f"{NS_ADDR}/{PREFIX}", "dev", VETH_NS],
+        check=True,
+    )
+    run(["ip", "netns", "exec", NETNS, "ip", "link", "set", VETH_NS, "up"], check=True)
+    netem = [
+        "tc",
+        "qdisc",
+        "add",
+        "dev",
+        VETH_HOST,
+        "root",
+        "netem",
+        "delay",
+        f"{NETEM_DELAY_MS}ms",
+        "limit",
+        str(NETEM_LIMIT),
+    ]
+    run(netem, check=True)
+    shown = run(["tc", "qdisc", "show", "dev", VETH_HOST]).stdout
+    if "netem" not in shown or f"delay {NETEM_DELAY_MS}ms" not in shown:
+        raise RuntimeError(f"netem did not take on {VETH_HOST}: {shown.strip()}")
+    netem_ns = [*netem]
+    netem_ns[netem_ns.index(VETH_HOST)] = VETH_NS
+    run(["ip", "netns", "exec", NETNS, *netem_ns], check=True)
+    shown_ns = run(["ip", "netns", "exec", NETNS, "tc", "qdisc", "show", "dev", VETH_NS]).stdout
+    if "netem" not in shown_ns:
+        raise RuntimeError(f"netem did not take on {VETH_NS}: {shown_ns.strip()}")
+
+
+def lab_down() -> None:
+    run(["ip", "netns", "del", NETNS], check=False)
+    run(["ip", "link", "del", VETH_HOST], check=False)
+
+
+def uploader(cg_procs: Path, total: int, done_w: int) -> None:
+    """The child: join the cgroup BEFORE the socket exists (sk_cgroup is
+    fixed at creation), connect, push `total` bytes in large writes, tell
+    the parent, then stay alive until the parent's kill (the depth read
+    needs a live member)."""
+    os.setpgid(0, 0)
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    with open(cg_procs, "w", encoding="utf-8") as handle:
+        handle.write(str(os.getpid()))
+    sock = socket.socket()
+    # The law's floor is the default autosize floor: a congestion
+    # control module may override the segment goal (the head's
+    # ca_ops->tso_segs hook, BBR's larger floor), so the uploader pins
+    # cubic on its own socket — the premise, stated where it is set.
+    sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_CONGESTION, b"cubic")
+    sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    sock.connect((NS_ADDR, SINK_PORT))
+    chunk = b"\x00" * WRITE_CHUNK
+    sent = 0
+    while sent < total:
+        n = min(WRITE_CHUNK, total - sent)
+        sock.sendall(chunk[:n])
+        sent += n
+    sock.shutdown(socket.SHUT_WR)
+    os.write(done_w, b"d")
+    while True:
+        time.sleep(60)
+
+
+def depth_upload_size(binary: str, cgid: int) -> dict | None:
+    proc = run([binary, "ee", f"cg:{cgid}", "--depth", "--print-json"])
+    if proc.returncode != 0:
+        fail(f"cg:{cgid}: the depth read refused: {proc.stderr.strip()[:200]}")
+        return None
+    doc = json.loads(proc.stdout)
+    for target in doc.get("targets", []):
+        if target.get("cgroup_id") == cgid:
+            hist = target.get("histogram") or {}
+            upload = hist.get("upload") or {}
+            return upload.get("size")
+    return None
+
+
+def status_pacing_rate(binary: str, cgid: int) -> int | None:
+    proc = run([binary, "status", "--print-json"])
+    if proc.returncode != 0:
+        return None
+    doc = json.loads(proc.stdout)
+    for row in doc.get("limits", []):
+        if row.get("cgroup_id") == cgid:
+            value = row.get("pacing_rate_bytes")
+            return int(value) if value is not None else None
+    return None
+
+
+def run_leg(binary: str, name: str, rate: str, total: int, wall: int) -> None:
+    cg = CG_ROOT / f"zauto-{name}"
+    cg.mkdir(exist_ok=False)
+    cgid = os.stat(cg).st_ino
+    info(f"{name}: cg:{cgid} upload policy {rate}, moving {total >> 20} MiB")
+    apply = run([binary, "strict", f"cg:{cgid}", "-u", rate, "--no-test"])
+    if apply.returncode != 0:
+        fail(f"{name}: the apply refused: {apply.stderr.strip()[:200]}")
+        return
+    done_r, done_w = os.pipe()
+    child = os.fork()
+    if child == 0:
+        os.close(done_r)
+        try:
+            uploader(cg / "cgroup.procs", total, done_w)
+        except BaseException as exc:  # the child never returns
+            os.write(2, f"Z31: uploader failed: {exc}\n".encode())
+            os._exit(97)
+    os.close(done_w)
+    started = time.monotonic()
+    settled = False
+    try:
+        while time.monotonic() - started < wall:
+            ready, _, _ = select.select([done_r], [], [], 1.0)
+            if ready:
+                settled = os.read(done_r, 1) == b"d"
+                break
+        took = time.monotonic() - started
+        if not settled:
+            fail(f"{name}: the upload did not settle in {wall} s")
+        pacing_rate = status_pacing_rate(binary, cgid)
+        hist_size = depth_upload_size(binary, cgid)
+        if hist_size:
+            info(
+                f"{name}: samples={hist_size.get('samples')} max={hist_size.get('max')} "
+                f"min={hist_size.get('min')} sum={hist_size.get('sum')} "
+                f"pacing_rate_bytes={pacing_rate} took={took:.1f}s"
+            )
+        for finding in judge_leg(name, rate, hist_size, pacing_rate):
+            fail(finding)
+        if not FAILURES:
+            info(f"{name}: holds")
+    finally:
+        os.close(done_r)
+        os.killpg(child, signal.SIGTERM)
+        os.waitpid(child, 0)
+        run([binary, "u", f"cg:{cgid}"], check=False)
+        try:
+            cg.rmdir()
+        except OSError:
+            run([binary, "recover"], check=False)
+            try:
+                cg.rmdir()
+            except OSError as exc:
+                info(f"{name}: cgroup dir left behind: {exc}")
+
+
+def live(binary: str) -> int:
+    if os.geteuid() != 0:
+        fail("the live legs need root (the eBPF attach and the netns lab)")
+        return 1
+    if not (os.path.isfile(binary) and os.access(binary, os.X_OK)):
+        fail(f"the binary is not executable: {binary}")
+        return 1
+    sink = None
+    try:
+        lab_up()
+        sink = subprocess.Popen(
+            ["ip", "netns", "exec", NETNS, sys.executable, "-c", SINK_PROGRAM, str(SINK_PORT)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        time.sleep(1.0)
+        probe = socket.socket()
+        probe.settimeout(2.0)
+        try:
+            probe.connect((NS_ADDR, SINK_PORT))
+        except OSError as exc:
+            fail(f"the sink is unreachable at {NS_ADDR}:{SINK_PORT}: {exc}")
+            return 1
+        finally:
+            probe.close()
+        for leg in LEGS:
+            run_leg(binary, *leg)
+    except (RuntimeError, subprocess.TimeoutExpired, OSError) as exc:
+        fail(f"the lab: {exc}")
+    finally:
+        if sink is not None:
+            sink.terminate()
+            sink.wait(timeout=10)
+        lab_down()
+    return 1 if FAILURES else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument(
+        "--binary", default="/usr/local/bin/zyntralium", help="the installed zyntralium binary"
+    )
+    ap.add_argument(
+        "--self-test", action="store_true", help="the rootless audit (no root, no kernel)"
+    )
+    args = ap.parse_args()
+    if args.self_test:
+        return self_test()
+    verdict = live(args.binary)
+    print(f"Z31: VERDICT {'FAIL' if verdict else 'PASS'} ({len(FAILURES)} finding(s))")
+    return verdict
+
+
+if __name__ == "__main__":
+    sys.exit(main())

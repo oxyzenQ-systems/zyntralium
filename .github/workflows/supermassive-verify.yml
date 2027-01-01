@@ -305,6 +305,25 @@ jobs:
           echo "--- cleanup (the pin hygiene the sibling legs share) ---"
           sudo zyntralium u --all
 
+      # night-frontier-Z31 (D33, the autosize law): the paced lane's
+      # super-packet, measured on the real kernel. The pacing ceiling the
+      # lane pins is also the input the TCP stack sizes its super-packets
+      # from (tcp_tso_autosize), so on a long path the egress hook sees
+      # about one millisecond of the policy's own rate per packet, floored
+      # at two segments — the +64 KiB budget slack collapses on the paced
+      # lane. This lane is runner-native ON PURPOSE: the micro-VM carries
+      # no sch_netem and loopback cannot witness the law (a sub-512-us
+      # path reads the whole GSO ceiling as its RTT term). The harness
+      # owns its lab (netns + veth + 20 ms netem each side, a TCP sink, a
+      # fresh cgroup per leg) and its teardown; the depth histogram's
+      # exact max word is the instrument. Self-test: ci.yml.
+      - name: "Phase 1.6 — night-frontier-Z31 autosize law: the paced super-packet collapses (netem witness)"
+        run: |
+          set -euo pipefail
+          echo "===== PHASE 1.6: AUTOSIZE LAW (paced super-packet bound) ====="
+          sudo python3 scripts/supermassive/verifier-autosize-test.py \
+            --binary "$(command -v zyntralium)"
+
       - name: "Phase 2 — v32 sk_storage: socket death, ghost rows, pin leaks"
         run: |
           set -euo pipefail

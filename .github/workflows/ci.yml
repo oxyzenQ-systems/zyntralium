@@ -237,6 +237,17 @@ jobs:
       - name: Harness sensitivity census engine self-test
         run: python3 scripts/supermassive/harness-sensitivity-census.py --self-test
 
+      # night-frontier-Z31 (D33, the autosize law): the live witness's
+      # rootless half — the twin's collapse table cross-read from the
+      # Rust pins (test/ebpf/limiter/autosize_tests.rs) so the two
+      # instruments cannot drift, the byte bound over every MSS the
+      # lab can meet, and the verdict logic's teeth on recorded
+      # shapes. The LIVE legs (netem + veth, the real kernel) ride
+      # supermassive-verify.yml, the runner-native lane; the micro-VM
+      # carries no sch_netem.
+      - name: Autosize law harness self-test (the D33 twin, rootless)
+        run: python3 scripts/supermassive/verifier-autosize-test.py --self-test
+
       # night-frontier-Z28: the build-script unit tests, finally
       # EXECUTED. The seat's landing audit caught a dead tier: cargo
       # test does not compile or run build script unit tests (proven

@@ -306,7 +306,13 @@ stack's internal pacer (net/ipv4/tcp_output.c's
 tcp_internal_pacing on every kernel the floor covers) hrtimer-limits the write
 path while no pacing qdisc claims the socket, so upload quota is
 saved without a loss event (no over-budget burst, no drop, no CE
-mark). The attribution rides the same architecture Layer 1
+mark). The ceiling the lane pins is a hard one (the stack clamps its
+own pacing rate by it on every ACK) and it also sizes the super-packet
+the egress hook sees from the paced socket — the autosize law
+(night-frontier-Z31, D33, the section below): on a long path the
+budget's +64 KiB slack collapses on this lane to about one
+millisecond of the policy's own rate, floored at two segments. The
+attribution rides the same architecture Layer 1
 proved: the egress hook primes the cookie hint on the policed
 path (sock_ops still cannot resolve its own cgroup on any kernel
 the floor covers — the 5.15-era and 6.6 sock_ops helper sets
@@ -3417,6 +3423,123 @@ hosted-arm-fleet silicon, and the supermassive kernel envelope
 pair (6.6 LTS plus the resolved head) remains the x86_64 VM lane's
 contract until an arm64 kernel lane is commissioned — named, not
 hidden.
+
+## night-frontier-Z31 — the autosize law (D33): the paced super-packet bound
+
+The pacing lane (#15, schema v27) pins `SO_MAX_PACING_RATE` on a
+policed cgroup's TCP sockets and the ledger stopped at "the stack
+paces the stream at the policy's byte rate". Two kernel laws it had
+never priced sit underneath that sentence, and together they
+tighten the engine's own bound on the paced lane. No mechanism moved
+to land this rung: the datapath bytes are untouched, no map, no
+schema, no surface — the law was already in force on every kernel
+the floor admits; it had simply never been read.
+
+**Law one — the ceiling is hard.** The TCP stack recomputes its own
+pacing rate on every ACK and clamps it by the ceiling the lane
+pinned (`net/ipv4/tcp_input.c` `tcp_update_pacing_rate`, the v6.6
+source: `WRITE_ONCE(sk->sk_pacing_rate, min_t(u64, rate,
+sk->sk_max_pacing_rate))`). The automatic rate is the congestion
+window over the smoothed RTT, inflated by the stack's own ratios
+(200 % in slow start, 120 % in congestion avoidance — the
+`tcp_pacing_ss_ratio` and `tcp_pacing_ca_ratio` sysctls); the lane's
+ceiling cuts all of it. A paced socket never paces above its policy:
+the Layer-3 claim "no over-budget burst" stands on a kernel store,
+not on a hope.
+
+**Law two — the same rate sizes the packet.** The super-packet the
+write path builds (`tcp_tso_segs` over `tcp_tso_autosize`,
+`net/ipv4/tcp_output.c`, the same arithmetic on the v6.6 floor and
+on the head — the head adds a zero-MSS guard and an explicit byte
+clamp in `tcp_tso_segs`, both twinned) aims at
+`segments = max(bytes / mss, 2)` with
+`bytes = min(sk_pacing_rate >> 10 + rtt_term, 64 KiB)`, where the
+RTT term is `64 KiB >> (min_rtt_us >> 9)` while that shift stays
+below 32 and nothing past it. The shift is the socket's default
+pacing shift (`sk_pacing_shift` = 10: the budget is about one
+millisecond of the socket's own rate), the log is
+`tcp_tso_rtt_log` (9: the min RTT read in 512 µs units), the floor
+is `tcp_min_tso_segs` (2), and the cap is the device's
+`gso_max_size`. On law one's ceiling the pacing term is the POLICY's
+own rate over 1024 — and on a path whose min RTT sits past the RTT
+window (16.4 ms; the term is already below one byte from 8.2 ms) the
+RTT term is absent. So the egress hook, which sees the super-packet
+BEFORE segmentation, never sees from a paced socket a packet larger
+than `headers + max(2 x MSS, rate / 1024)`.
+
+**The consequence for the budget law.** The engine's aggregate bound
+carries a `+ 64 KiB` slack — `ECN_DEBT_CAP`, the `GSO_ADMIT_FLOOR`
+the drr core names, the largest super-packet the hook can be handed.
+On the paced TCP lane that slack collapses: the per-admit quantum is
+the autosize bound, not the floor. For every rate below ~3 MB/s the
+two-segment floor binds (about 2.9 KB — twenty-two times tighter
+than 64 KiB); the bound then tracks the rate up to the point where
+one millisecond of policy reaches the ceiling (a 1 gb policy: the
+collapse has nothing left to give and the bound IS the floor). The
+lane's honest bound reads
+`rate x t + burst + max(2 x MSS, rate / 1024) + headers`, the
+D25/D26 family composed with a kernel law. The scope is exact: UDP,
+QUIC and every non-TCP flow keep the 64 KiB floor (nothing sizes
+their datagrams down); a congestion-control module that overrides
+the segment goal (the head's `ca_ops->tso_segs` hook — BBR asks for
+a larger floor) widens the floor for its own sockets; and the law is
+a LONG-path law — a sub-512 µs path (loopback) reads the whole GSO
+ceiling as its RTT term and still hands the hook 64 KiB
+super-packets, which is why the CI loopback physics can never
+witness the collapse and the live leg rides netem.
+
+**The tiers.** The rootless twin
+(`test/ebpf/limiter/autosize_tests.rs`, eight pins): the collapse
+table across the policy rates the live leg drives, the RTT term
+priced step by step to its vanishing edge, loopback keeping the full
+floor, the segment floor and the GSO cap for every rate and MSS the
+lab can meet (the head's clamp included), monotonicity in the rate,
+the byte bound covering every MSS from 1200 to 1460, and the
+slack-tightening statement itself. The harness's own rootless half
+(`scripts/supermassive/verifier-autosize-test.py --self-test`,
+ci.yml): the same arithmetic with the collapse table CROSS-READ
+from the Rust pins — the two instruments meet at one table and
+cannot drift — plus the verdict logic's teeth on recorded shapes
+(a sample one byte past the bound fails, a control under the paced
+bounds fails, a wrong commanded pacing rate fails the premise). The
+live tier (`supermassive-verify.yml` Phase 1.6, the runner-native
+lane): a lab the harness owns — a network namespace on a veth pair
+(MTU 1500) with 20 ms of netem on each side (RTT ~40 ms, far past
+the window edge), a TCP sink inside the namespace, an uploader that
+joins a fresh cgroup before its socket exists and pins cubic on it
+(the floor's premise, stated where it is set) — and three legs:
+`paced-10mb` and `paced-80mb` assert the depth histogram's exact
+`max` word (the egress hook's own record, read while the member is
+alive) stays under the twin's bound and that the lane's commanded
+`pacing_rate_bytes` equals the policy's byte rate (the premise,
+read back from `status --print-json`); `control-1tb` applies a
+ceiling the lane clamps to the uapi field's `u32::MAX` so it cannot
+bind, and requires the `max` word to sit PAST every paced bound —
+the instrument's teeth, the row that keeps a dead histogram from
+passing the paced legs alone. The sampler is one packet in 1024 per
+CPU, so each leg moves enough super-packets to land a handful of
+samples and refuses to pass on fewer; the measured `max` is a lower
+bound of the true maximum, which is exactly what the one-sided
+assertion `max <= bound` needs.
+
+**Honest limits.** The bound is conditional on the path class — the
+RTT term is decided per socket by its windowed minimum RTT, and a
+fleet mixing short and long paths is served by the long-path bound
+only for its long-path sockets. The `max` witness is sampled, never
+exhaustive. The live lane runs on the runner's own kernel (the
+resolved head); the floor's arithmetic is pinned by the twin from
+the v6.6 source, not measured live. The measured figures of the
+first live run are recorded in the ledger entry that follows the
+run, never ahead of it.
+
+Why never-done: the autosize arithmetic is the stack's own, public
+in the source tree since the 4.12 TSO autosize series (the RTT term
+on every kernel the floor covers) and cited nowhere as a policer's
+slack term — no per-app limiter in this class bounds the super-packet
+its hook sees from the sockets it paces, and none composes that
+bound with a machine-checked aggregate. The estate's own search
+found no prior statement of the composition; that is a search
+result, not a proof of absence.
 
 ## The Quota Saver — the Workload-Conditional Claim
 

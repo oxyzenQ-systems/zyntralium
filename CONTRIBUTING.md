@@ -438,6 +438,20 @@ scripts/
                 builders in two environments producing
                 byte-identical objects tied to the shipped lane's
                 manifest pins — is dualbuilder.yml's per-push run
+    verifier-autosize-test.py — the autosize law's live witness
+                (night-frontier-Z31, D33): the pacing ceiling's effect
+                on the super-packet the egress hook sees, measured on
+                the real kernel against the Rust twin's bound
+                (test/ebpf/limiter/autosize_tests.rs). Two paced legs
+                and a 1tb control over a lab the harness owns (netns +
+                veth + 20 ms netem each side, a TCP sink, a fresh
+                cgroup per leg); the depth histogram's exact max word
+                is the instrument. --self-test is rootless (ci.yml's
+                check job: the collapse table cross-read from the Rust
+                pins so the two instruments cannot drift); the live
+                legs ride supermassive-verify.yml (runner-native — the
+                micro-VM carries no sch_netem, and loopback cannot
+                witness the law)
 ```
 
 ## Coding Standards

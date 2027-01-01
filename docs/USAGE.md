@@ -453,7 +453,13 @@ the 8-second credit any rate at or above ~65 KB/s earns. Under
 extreme many-CPU bursts on one bucket the consume path retries
 contention-lost deductions up to four times (schema v8), so a
 concurrent deduction between one packet's read and its CAS no
-longer falsely drops an affordable packet.
+longer falsely drops an affordable packet. The floor is the largest
+packet class the hook sees in general — on the paced TCP upload
+lane it is far from the rule: the pacing ceiling also sizes the
+super-packet, so a long-path paced socket hands the hook about one
+millisecond of the policy's own rate per packet, floored at two
+segments (the autosize law, D33 in
+[INNOVATIONS.md](INNOVATIONS.md#night-frontier-z31--the-autosize-law-d33-the-paced-super-packet-bound)).
 
 The command answers with the affirmative epilogue (NIGHT-improve-28):
 a green `OK.` and the follow-up commands in the same green tier —
