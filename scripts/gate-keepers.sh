@@ -181,6 +181,16 @@
 #       TRAILER_GATE_RANGE — the wholesale arm behind the
 #       .githooks/commit-msg shim, the one that still sees a commit
 #       made with --no-verify or on an unwired clone)
+#  29.  Brand-origin anchor (night-anchor-1 —
+#       scripts/gates/check-brand-origin-anchor.sh: the
+#       Bitcoin-anchored BRAND_ORIGIN.md bytes are frozen by the
+#       receipt and its sha256 sidecar — the one coreutils
+#       command the declaration itself documents now runs on
+#       every wholesale pass, so a sweep that rewrites the
+#       anchored bytes can never ship silently again; the
+#       2027-01-01 orphan (the year sweep edited the header
+#       line, both anchor lanes went red, no gate had the
+#       sidecar) is the incident that armed this seat)
 # Pre-commit hook (NIGHT-dinner-1): the first wholesale run on a
 # clone self-installs .githooks/pre-commit (git config
 # core.hooksPath=.githooks — repo-local, never --global), so every
@@ -1137,6 +1147,25 @@ if [ -f scripts/gates/check-commit-trailers.sh ]; then
 	fi
 else
 	skip "check-commit-trailers.sh not found — skipping"
+fi
+
+# ── 29. Brand-Origin Anchor (night-anchor-1) ───────────────────────────────
+# The anchored-declaration freeze: the sidecar's one coreutils
+# command (sha256sum -c BRAND_ORIGIN.md.sha256sum) plus the
+# anchor-set existence check. The receipt's own ots verify stays
+# an owner-console protocol (the ots binary is not a pinned CI
+# tool) — this seat enforces the digest lane the receipt rides,
+# the same division signature-assets.md draws for its .asc lane.
+header "Brand-Origin Anchor (check-brand-origin-anchor.sh)"
+if [ -f scripts/gates/check-brand-origin-anchor.sh ]; then
+	if bash scripts/gates/check-brand-origin-anchor.sh 2>&1; then
+		info "BRAND_ORIGIN.md matches its pinned digest — the anchored bytes are intact"
+		PASS=$((PASS + 1))
+	else
+		fail "the anchored BRAND_ORIGIN.md drifted off its sidecar pin — the bytes are frozen by the Bitcoin receipt; see the gate output above"
+	fi
+else
+	skip "check-brand-origin-anchor.sh not found — skipping"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────

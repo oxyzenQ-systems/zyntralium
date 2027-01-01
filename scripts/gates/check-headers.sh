@@ -47,6 +47,17 @@
 #   docs/archive/, where it carries the license header the
 #   PRE_V11 archive file established — so this root regex arm is
 #   the old-checkout shield now, not the live exemption.
+# Excluded: BRAND_ORIGIN.md — the Bitcoin-anchored declaration
+#   (block 980558, receipt BRAND_ORIGIN.md.ots, sidecar
+#   BRAND_ORIGIN.md.sha256sum): its bytes are frozen by the anchor's
+#   own law ("any edit changes the digest and orphans the anchor;
+#   corrected by a new dated record beside it, never rewritten"),
+#   so the file keeps its as-anchored header — the 2025-2026 the
+#   bytes carried at stamping time — while every living sibling
+#   speaks 2025-2027 (night-anchor-1 healed the orphan the
+#   2027-01-01 year sweep carved into the anchored bytes; the
+#   sidecar gate scripts/gates/check-brand-origin-anchor.sh now
+#   enforces the freeze the header gate exempts).
 #
 # Usage: bash scripts/gates/check-headers.sh
 
@@ -121,6 +132,7 @@ done < <(
 		grep -E '\.(rs|c|h|py|sh|toml|yml|yaml|md)$' |
 		grep -v -E '^CHANGELOG(-V(11|20)-ERA)?\.md$' |
 		grep -v -E '^docs/archive/CHANGELOG' |
+		grep -v -E '^BRAND_ORIGIN\.md$' |
 		while IFS= read -r line; do
 			printf '%s\0' "${REPO_ROOT}/${line}"
 		done
