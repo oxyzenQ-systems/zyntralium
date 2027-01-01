@@ -39,7 +39,9 @@ default, is the one that counts bytes. The canonical definition:
 > six-layer verdict path that turns a binary allow/drop hook into a
 > smooth shaper. MMSPA resolves which budget owns a packet (subtree
 > truth); the token pool refills with sub-byte precision, SMP-safe,
-> no false drops; DRR shares it fair across processes (learned-share,
+> false drops of affordable packets kept off the measured burst
+> window (the extreme many-CPU residue errs to drop, never
+> over-allow); DRR shares it fair across processes (learned-share,
 > starvation killed); CAKE-shaped flow buckets keep the quiet flow's
 > latency; QUIC-aware attribution restores the fair unit for HTTP/3;
 > and the ECN-first debt law converts the would-be drop into a CE
