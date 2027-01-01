@@ -182,9 +182,17 @@ fn the_mirror_sits_at_the_kernel_row_offsets() {
             )*
         };
     }
-    same_offset!(size, srtt, size_sum, size_min, size_max, srtt_sum, srtt_min, srtt_max, tail);
-    assert_eq!(core::mem::offset_of!(HistTailRaw, ts_ns), core::mem::offset_of!(hist::HistTail, ts_ns));
-    assert_eq!(core::mem::offset_of!(HistTailRaw, size), core::mem::offset_of!(hist::HistTail, size));
+    same_offset!(
+        size, srtt, size_sum, size_min, size_max, srtt_sum, srtt_min, srtt_max, tail
+    );
+    assert_eq!(
+        core::mem::offset_of!(HistTailRaw, ts_ns),
+        core::mem::offset_of!(hist::HistTail, ts_ns)
+    );
+    assert_eq!(
+        core::mem::offset_of!(HistTailRaw, size),
+        core::mem::offset_of!(hist::HistTail, size)
+    );
     assert_eq!(
         core::mem::offset_of!(HistTailRaw, srtt_us),
         core::mem::offset_of!(hist::HistTail, srtt_us)

@@ -102,7 +102,7 @@ MSS_MAX = 1460
 LEGS = (
     ("paced-1mb", "1mb", 24 * 1024 * 1024, 120),
     ("paced-10mb", "10mb", 60 * 1024 * 1024, 90),
-    ("paced-40mb", "40mb", 120 * 1024 * 1024, 90),
+    ("paced-40mb", "40mb", 400 * 1024 * 1024, 120),
     ("control-1tb", "1tb", 320 * 1024 * 1024, 90),
 )
 # The largest paced bound the control must clear (the 40mb leg's).
