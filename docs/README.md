@@ -29,6 +29,7 @@ question well, and this page says which.
 | Read the 100+ year survival strategy | [LONGEVITY.md](LONGEVITY.md) |
 | Read the project rules | [RULES.md](RULES.md) |
 | See how the v11 era compares to v10 | [research/NIGHT_DINNER_5_V10_V11_ERA_COMPARISON.md](research/NIGHT_DINNER_5_V10_V11_ERA_COMPARISON.md) |
+| Contact the owner the right way | [../PUBLICATION_POLICY.md](../PUBLICATION_POLICY.md) |
 
 ## Architecture & Design
 
@@ -281,7 +282,7 @@ readable in every checkout, never rewritten.
 | [../QA.md](../QA.md) | Owner question ledger — questions asked and answered, with dates |
 | [../CHANGELOG.md](../CHANGELOG.md) + [archive/CHANGELOG_PRE_V11.md](archive/CHANGELOG_PRE_V11.md) | What shipped: the v11-era active file and the pre-v11 archive (the frozen v11 campaign history lives in git history alone — NIGHT-dinner-19 removed the root duplicate) |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute: the gate battery, commit discipline |
-| [../CLA.md](../CLA.md), [../COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md), [../TRADEMARK.md](../TRADEMARK.md), [../NOTICE](../NOTICE) | Contribution licensing, commercial terms, trademark policy, root legal notice |
+| [../CLA.md](../CLA.md), [../COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md), [../TRADEMARK.md](../TRADEMARK.md), [../NOTICE](../NOTICE), [../PUBLICATION_POLICY.md](../PUBLICATION_POLICY.md) | Contribution licensing, commercial terms, trademark policy, root legal notice, the publication policy (the official channels, and what is declined by design) |
 
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--

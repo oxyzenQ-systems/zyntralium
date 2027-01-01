@@ -16,6 +16,10 @@ precision and honest discussion, and the short version of its standards is
 "boring and serious": report anything abusive to
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
 
+Business and outreach contact is governed by the
+[Publication Policy](PUBLICATION_POLICY.md): the official channels live
+there, one owner per channel, and what that policy declines stays declined.
+
 ## Contributor License Agreement
 
 zyntralium is dual-licensed (AGPL-3.0-only + Commercial), so contributions
