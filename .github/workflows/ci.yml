@@ -259,6 +259,24 @@ jobs:
       - name: Boot-clock span harness self-test (the D34 verdict logic, rootless)
         run: python3 scripts/supermassive/verifier-bootclock-test.py --self-test
 
+      # night-frontier-Z32 (D35): the path certificate's recognizer
+      # self-tests the same rootless way — the decoder vectors and the
+      # addend rule (the D31 half) beside the certificate's red team:
+      # the sound shapes priced by hand (a straight line, a diamond, a
+      # backward goto that closes nothing, the counted loop at exactly
+      # 2 + 32 x 4 + 1), every broken loop shape refused by name (an
+      # increment by two, no init on the path, a load between the init
+      # and the entry, a latch against a register, a bound below the
+      # init), and the pricer against a brute-force search over 25
+      # random DAGs. The certificate itself — the shipped bytes' own
+      # bounds, locked to the ledger and the binary's constants — rides
+      # the supermassive battery's census row (--assert); this row is
+      # the recognizer's plumbing proof, the same engine-shape
+      # contract the rows above carry. No kernel, no binary, no ELF,
+      # nothing installed — synthetic instruction streams only.
+      - name: Path certificate self-test (the D35 recognizer's red team, rootless)
+        run: python3 scripts/supermassive/verifier-wcet-census.py --self-test
+
       # night-frontier-Z28: the build-script unit tests, finally
       # EXECUTED. The seat's landing audit caught a dead tier: cargo
       # test does not compile or run build script unit tests (proven

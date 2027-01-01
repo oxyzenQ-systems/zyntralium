@@ -61,7 +61,10 @@
      },
      "insns": 3094,
      "ja": 88,
-     "ldimm64": 118
+     "ldimm64": 118,
+     "cfg_cycles": 1,
+     "loop_bound": 32,
+     "path_bound": 2520
     },
     "enforce_ul": {
      "atomic_dw": 109,
@@ -89,7 +92,10 @@
      },
      "insns": 3051,
      "ja": 87,
-     "ldimm64": 118
+     "ldimm64": 118,
+     "cfg_cycles": 1,
+     "loop_bound": 32,
+     "path_bound": 2496
     },
     "zyntralium_pace": {
      "atomic_dw": 0,
@@ -105,7 +111,10 @@
      },
      "insns": 52,
      "ja": 1,
-     "ldimm64": 4
+     "ldimm64": 4,
+     "cfg_cycles": 0,
+     "loop_bound": 0,
+     "path_bound": 51
     },
     "zyntralium_recwn": {
      "atomic_dw": 0,
@@ -121,7 +130,10 @@
      },
      "insns": 74,
      "ja": 2,
-     "ldimm64": 7
+     "ldimm64": 7,
+     "cfg_cycles": 0,
+     "loop_bound": 0,
+     "path_bound": 65
     }
    }
   },
@@ -158,7 +170,10 @@
      },
      "insns": 58,
      "ja": 2,
-     "ldimm64": 6
+     "ldimm64": 6,
+     "cfg_cycles": 0,
+     "loop_bound": 0,
+     "path_bound": 57
     },
     "observe_ingress": {
      "atomic_dw": 3,
@@ -174,7 +189,10 @@
      },
      "insns": 58,
      "ja": 2,
-     "ldimm64": 6
+     "ldimm64": 6,
+     "cfg_cycles": 0,
+     "loop_bound": 0,
+     "path_bound": 57
     }
    }
   }
@@ -189,13 +207,18 @@
    "kind": "re-pin",
    "reason": "night-frontier-Z31 (D34, schema v38): the object's one clock moved from bpf_ktime_get_ns (id 5) to bpf_ktime_get_boot_ns (id 125) - two call sites per enforcement program (the verdict path's now and the inlined mirror gate), the same count, the same static mass; every other field of the census answered the walk unchanged",
    "source": "the Z31 landing commit's own walk (scripts/supermassive/verifier-wcet-census.py over the refreshed ebpf-prebuilt/zyntralium-limiter.o, built through build.rs's validated pipeline on the pinned nightly-2026-09-18 and bpf-linker 0.11.1)"
+  },
+  {
+   "kind": "certificate",
+   "source": "night-frontier-Z32 (2027-01-02): the D31 WCET refusal reopened and closed on the bytes as they ship — zero object bytes changed",
+   "reason": "enforce_dl path_bound 2520 / enforce_ul 2496 / recwn 65 / pace 51 / observers 57, each with cfg_cycles and the counted loop's proven trip count 32; static masses, helper and b2b censuses, exits and the backward-jump counts unchanged — no growth, a new field on every program row"
   }
  ],
  "law": {
   "growth_law": "Any drift between the object walk and this ledger is a red row (the Z9 growth law verbatim): a change to the verdict path changes the static mass, and the raise names its number and reason in the row's history - the mass is a review event, never a silent pass. A new program or callee without a ledger row fails the completeness direction; a ledger row naming nothing fails the other.",
-  "wcet_refusal": "The certified per-path worst-case instruction bound is REFUSED for the current bytes, and the refusal is recorded as a finding: the verdict programs carry bounded retry loops (53 back edges on enforce_dl, 48 on enforce_ul - the init-race re-lookup family and the merged-epilogue gotos, whose bounds live in the verifier's proof, not in the ELF) and a single merged exit per program (the verdict register arrives by dataflow, never a folded constant), so a longest-path bound would either ignore loop iterations it cannot count or invent a number the bytes do not state. The runtime envelope stays the mirror's measured distribution (night-frontier-Z22/Z24); the walk multiplier (the verifier's own price over this mass) stays a derived fact the census recomputes beside the D7 pins - 46.29x dl / 44.12x ul against the head envelope's 143228/134599 at the landing. The reopen levers, named: a loop-free reshape of the object, or a kernel lane that exposes the verifier's proven loop bounds.",
-  "what": "The verdict path's static instruction census, pinned from the shipped bytes (night-frontier-Z30, D31): the exact per-program static mass, exit and loop shapes, the helper census by id, the b2b call census by resolved callee, and the per-callee masses of the .text family \u2014 the numbers the verifier-wcet-census.py walk derives from the two prebuilt objects (the byte-identical-by-construction lane the dual-builder witness ties to the manifest pins). The companion publication (src/ebpf/render/verdict_bound.rs -> the verdict_bound JSON block on both machine-scope surfaces) carries the two enforcement programs' figures, and the three-way lock holds: object <-> this ledger <-> the binary's own constants, asserted per push by the verifier battery's census row.",
-  "z18_reconciliation": "This census's per-section atomic-DW counts equal the committed verifier-atomic-shape.json populations, object for object, section for section (the two instruments meet at a number; neither can drift while the other holds)."
+  "what": "The verdict path's static instruction census, pinned from the shipped bytes (night-frontier-Z30, D31): the exact per-program static mass, exit and loop shapes, the helper census by id, the b2b call census by resolved callee, and the per-callee masses of the .text family — the numbers the verifier-wcet-census.py walk derives from the two prebuilt objects (the byte-identical-by-construction lane the dual-builder witness ties to the manifest pins). The companion publication (src/ebpf/render/verdict_bound.rs -> the verdict_bound JSON block on both machine-scope surfaces) carries the two enforcement programs' figures, and the three-way lock holds: object <-> this ledger <-> the binary's own constants, asserted per push by the verifier battery's census row.",
+  "z18_reconciliation": "This census's per-section atomic-DW counts equal the committed verifier-atomic-shape.json populations, object for object, section for section (the two instruments meet at a number; neither can drift while the other holds).",
+  "path_certificate": "The per-path instruction certificate (night-frontier-Z32, the D31 reopen closed): on any input a verdict program executes at most `path_bound` BPF instructions — its own bytes, every callee it calls inlined at the site (a b2b call is one instruction plus the callee's longest run), every helper call counted as one instruction, ldimm64 as one. The proof rides three laws the census refuses by name: the call graph is acyclic, every reached body is a DAG or carries the one counted for-loop whose trip count the bytes state (a 32-bit latch `if R != C` on a callee-saved counter with exactly one writer inside the cycle — the increment by +-1 — and an immediate init outside it with no writer between it and the cycle's unique entry), and every helper is plain. `cfg_cycles` is the TRUE cycle census (Tarjan over the real edges); `loop_bound` is the proven trip count of the counted loop, 0 where there is none. The first refusal (D31) read the 53/48 backward jumps as bounded retry loops whose bounds lived in the verifier's proof: the SCC census found that only ONE backward jump per enforcement program closes a cycle (the MMSPA ancestor walk: MMSPA_MAX_DEPTH = 32 levels, one skb_ancestor_cgroup_id call and one policy-map lookup per level, the helper's 0 as the early exit), its bound sits in the ELF as the latch immediate, and the rest are merged-epilogue gotos that close nothing; the three cyclic compiler builtins (bcmp, memcmp, memmove) are dead emissions no program reaches. Branch feasibility is not modeled — the bound is the CFG's longest path, sound on every input and possibly loose (a branch the bytes cannot take may still be counted). The reshape lever (one attempt plus fail-open) stays an owner act for tightness, not a precondition of the certificate."
  },
  "schema": 1
 }

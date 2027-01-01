@@ -23,24 +23,33 @@
 //! against each other on every push (a drift in any one reddens the
 //! battery before it can ride a release out).
 //!
-//! THE WCET REFUSAL, carried here because the surface is where a
-//! license evaluator reads it: the obvious prize — a certified
-//! per-path worst-case instruction bound — is REFUSED for these
-//! bytes, and the refusal is a finding, not an apology: the verdict
-//! programs carry bounded retry loops (the init-race re-lookup
-//! family: 53 back edges on the download program, 48 on the upload
-//! program — the merged-epilogue gotos and the get-or-create
-//! reloops whose bounds live in the VERIFIER's proof, not in the
-//! ELF) and a single merged exit (the verdict register arrives by
-//! dataflow, never a folded constant), so a longest-path "bound"
-//! would either ignore loop iterations it cannot count or invent a
-//! number the bytes do not state. The runtime envelope stays the
-//! mirror's measured distribution; the static mass stays what this
-//! block publishes; the walk multiplier (the verifier's own price
-//! over this mass — 46x / 44x against the D7 head pins at the
-//! landing) stays a ledger fact the census recomputes. The reopen
-//! levers, named: a loop-free reshape of the object, or a kernel
-//! lane that exposes the verifier's proven loop bounds.
+//! THE PATH CERTIFICATE (night-frontier-Z32, the D31 reopen
+//! closed): on any input a verdict program executes at most
+//! `path_bound` BPF instructions — its own bytes, every callee it
+//! calls inlined at the site (a b2b call is one instruction plus the
+//! callee's longest run), every helper call as one instruction,
+//! ldimm64 as one. The proof rides three laws the census refuses by
+//! name: the call graph is acyclic, every reached body is a DAG or
+//! carries the one counted for-loop whose trip count the bytes
+//! state (`loop_bound`: a 32-bit latch `if R != C` on a
+//! callee-saved counter with exactly one writer inside the cycle and
+//! an immediate init outside it with no writer between it and the
+//! cycle's unique entry), and every helper is plain. `cfg_cycles`
+//! is the TRUE cycle census (Tarjan over the real edges). The first
+//! refusal (D31) read the 53/48 backward jumps as bounded retry
+//! loops whose bounds lived in the verifier's proof; the SCC census
+//! found that only ONE backward jump per enforcement program closes a
+//! cycle — the MMSPA ancestor walk (`for level in 0..MMSPA_MAX_DEPTH`,
+//! one bpf_skb_ancestor_cgroup_id call and one policy-map lookup per
+//! level, the helper's 0 as the early exit), its bound sitting in the
+//! ELF as the latch immediate (32 = MMSPA_MAX_DEPTH) — and the rest
+//! are merged-epilogue gotos that close nothing, while the three
+//! cyclic compiler builtins (bcmp, memcmp, memmove) are dead
+//! emissions no program reaches. Branch feasibility is not modeled:
+//! the bound is the CFG's longest path, sound on every input and
+//! possibly loose (a branch the bytes cannot take may still be
+//! counted). The reshape lever (one attempt plus fail-open) stays an
+//! owner act for tightness, never a precondition of the certificate.
 //!
 //! Schema: NO BUMP. The block is display-only (no map byte moves,
 //! no kernel-state meaning changes — the additive JSON contract the
@@ -61,6 +70,9 @@ pub const ENFORCE_DL_BACK_EDGES: u64 = 53;
 pub const ENFORCE_DL_ATOMIC_DW: u64 = 109;
 pub const ENFORCE_DL_HELPER_CALLS: u64 = 81;
 pub const ENFORCE_DL_B2B_CALLS: u64 = 15;
+pub const ENFORCE_DL_CFG_CYCLES: u64 = 1;
+pub const ENFORCE_DL_LOOP_BOUND: u64 = 32;
+pub const ENFORCE_DL_PATH_BOUND: u64 = 2520;
 
 pub const ENFORCE_UL_INSNS: u64 = 3051;
 pub const ENFORCE_UL_EXITS: u64 = 1;
@@ -68,17 +80,24 @@ pub const ENFORCE_UL_BACK_EDGES: u64 = 48;
 pub const ENFORCE_UL_ATOMIC_DW: u64 = 109;
 pub const ENFORCE_UL_HELPER_CALLS: u64 = 81;
 pub const ENFORCE_UL_B2B_CALLS: u64 = 15;
+pub const ENFORCE_UL_CFG_CYCLES: u64 = 1;
+pub const ENFORCE_UL_LOOP_BOUND: u64 = 32;
+pub const ENFORCE_UL_PATH_BOUND: u64 = 2496;
 
 /// The wire contract (the S1 law: field order = declaration order,
 /// one compact line, numeric-only): one row per enforcement
 /// program, the fields the census pins — `insns` (the exact static
 /// instruction mass), `exits` (the merged single exit the shipped
-/// bytes carry), `back_edges` (the bounded retry loops and epilogue
-/// gotos, counted — the WCET refusal's own exhibit), `atomic_dw`
+/// bytes carry), `back_edges` (the backward jumps, counted — the
+/// exhibit the first WCET refusal read as loops), `atomic_dw`
 /// (the BPF_ATOMIC RMW population, reconciled with the Z18 census),
-/// `helper_calls` (the kernel helper invocations), and `b2b_calls`
+/// `helper_calls` (the kernel helper invocations), `b2b_calls`
 /// (the bpf2bpf call sites — the Z14 callee family plus the
-/// compiler builtins).
+/// compiler builtins), then the path certificate's three:
+/// `cfg_cycles` (the TRUE cycle census over the real edges),
+/// `loop_bound` (the counted loop's proven trip count, 0 where
+/// none), and `path_bound` (the per-path instruction bound — the
+/// most BPF instructions any input executes, callees inlined).
 pub(crate) fn write_verdict_bound_json(out: &mut String) {
     out.push_str("{\"enforce_dl\":{\"insns\":");
     write_number(out, ENFORCE_DL_INSNS);
@@ -92,6 +111,12 @@ pub(crate) fn write_verdict_bound_json(out: &mut String) {
     write_number(out, ENFORCE_DL_HELPER_CALLS);
     out.push_str(",\"b2b_calls\":");
     write_number(out, ENFORCE_DL_B2B_CALLS);
+    out.push_str(",\"cfg_cycles\":");
+    write_number(out, ENFORCE_DL_CFG_CYCLES);
+    out.push_str(",\"loop_bound\":");
+    write_number(out, ENFORCE_DL_LOOP_BOUND);
+    out.push_str(",\"path_bound\":");
+    write_number(out, ENFORCE_DL_PATH_BOUND);
     out.push_str("},\"enforce_ul\":{\"insns\":");
     write_number(out, ENFORCE_UL_INSNS);
     out.push_str(",\"exits\":");
@@ -104,5 +129,11 @@ pub(crate) fn write_verdict_bound_json(out: &mut String) {
     write_number(out, ENFORCE_UL_HELPER_CALLS);
     out.push_str(",\"b2b_calls\":");
     write_number(out, ENFORCE_UL_B2B_CALLS);
+    out.push_str(",\"cfg_cycles\":");
+    write_number(out, ENFORCE_UL_CFG_CYCLES);
+    out.push_str(",\"loop_bound\":");
+    write_number(out, ENFORCE_UL_LOOP_BOUND);
+    out.push_str(",\"path_bound\":");
+    write_number(out, ENFORCE_UL_PATH_BOUND);
     out.push_str("}}");
 }

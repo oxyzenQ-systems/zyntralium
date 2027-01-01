@@ -3269,7 +3269,7 @@ rather carry a gray column than fake a certainty. The prerequisite
 IS the architecture; the lane is the proof the prerequisite was
 worth building.
 
-## night-frontier-Z30 — the certified nanosecond verdict: the fail-open theorem (D30), the static census and the WCET refusal (D31), the ISA third seat (D32)
+## night-frontier-Z30 — the certified nanosecond verdict: the fail-open theorem (D30), the static census and the first WCET refusal (D31 — reopened and closed at D35), the ISA third seat (D32)
 
 The arc the Z22 mirror opened — the datapath that publishes its own
 per-packet cost — left two questions unpinned and one axis unwitnessed.
@@ -3333,7 +3333,7 @@ theorem plus a fault battery plus a capacity-saturated kernel leg,
 and the third tier (real maps, real E2BIG, the binary's own
 surfaces) is the one no whitepaper can fake.
 
-**D31 — the static instruction census and the WCET refusal.** The
+**D31 — the static instruction census and the first WCET refusal.** The
 estate priced its verifier walk (Z9, verified_insns) and measured
 its runtime cost (Z22/Z24, the mirror); nothing pinned what the
 shipped bytes themselves carry. The census
@@ -3349,10 +3349,12 @@ verified against the shipped bytes: call@778, imm 1146, .text
 law verbatim — any drift is a red row, a raise names its number
 and reason): per program the exact static mass (enforce_dl 3094,
 enforce_ul 3051, recwn 74, pace 52, the observers 58 each), the
-exit and loop shapes (ONE merged exit per program — the verdict
-register arrives by dataflow, never a folded constant; 53 back
-edges dl, 48 ul — the bounded init-retry loops and the
-merged-epilogue gotos), the helper census by id (81 helper sites
+exit and jump shapes (ONE merged exit per program — the verdict
+register arrives by dataflow, never a folded constant; 53 backward
+jumps dl, 48 ul — the syntactic count this depth read as bounded
+init-retry loops beside the merged-epilogue gotos; the TRUE cycle
+census is D35's below: one counted loop per enforcement program,
+the rest of the backward jumps closing nothing), the helper census by id (81 helper sites
 per enforcement program: the map family, the clock, the cgroup
 and cookie attributions, the QUIC header reads, the CE setter,
 the sk_storage prime), the b2b census by callee (15 sites:
@@ -3377,24 +3379,30 @@ the census walks, the ledger the battery gates, and the constants
 the binary publishes (src/ebpf/render/verdict_bound.rs) all name
 the same numbers, all asserted per push, the live publication row
 checking the INSTALLED binary's own status document against the
-object walk. **The WCET refusal, recorded as a finding** (the
-obvious prize — a certified per-path worst-case instruction bound
-— is refused for the current bytes, and the refusal is the
-honesty): the verdict programs carry bounded retry loops whose
-bounds live in the VERIFIER's proof, not in the ELF, and the
-merged single exit makes every return path dataflow-carried, so a
-longest-path bound would either ignore loop iterations it cannot
-count or invent a number the bytes do not state. The reopen levers
-are named: a loop-free reshape of the object, or a kernel lane
-that exposes the verifier's proven loop bounds. Until one lands,
-the runtime envelope stays the mirror's measured distribution, the
-static mass stays what the census pins, and no claim is made the
-bytes cannot carry. Why never-done: every "WCET for eBPF" story in
-the literature leans on the verifier's walk count as if it were a
-per-path cost (it is a state-exploration price, 46x the static
-mass here) or hand-waves loop bounds; the estate instead pins what
-the bytes state exactly, publishes it from the binary itself, and
-refuses the rest with the refusal machine-audited.
+object walk. **The WCET refusal, recorded as a finding — and its
+correction.** The obvious prize — a certified per-path worst-case
+instruction bound — was REFUSED at this depth on a miscount: the
+53/48 backward jumps were read as bounded init-retry loops whose
+bounds live in the VERIFIER's proof, not in the ELF, and the reopen
+levers were named (a loop-free reshape of the object, or a kernel
+lane exposing the verifier's proven loop bounds). The refusal was
+machine-audited and published exactly as it stood, which is what
+let the next depth check it: a backward jump is SYNTAX, not a
+cycle — over the real edges only ONE backward jump per enforcement
+program closes a cycle (the rest are merged-epilogue gotos), and
+that one loop's bound sits in the ELF as the latch immediate.
+night-frontier-Z32 (D35, its own section below) reopened and closed
+the refusal on the same bytes, zero of them changed. What this
+depth got right stands unchanged: the runtime envelope is the
+mirror's measured distribution, never a static figure; the static
+mass is what the census pins; and the verifier's walk count is a
+state-exploration price (46x the static mass), never a per-path
+cost. Why never-done: the "WCET for eBPF" stories the estate
+read lean on that walk count as if it were a per-path cost, measure
+runtimes, or hand-wave loop bounds (the prior-art reading rides the
+D35 section); the estate instead pins what the bytes state exactly,
+publishes it from the binary itself, and records every refusal —
+and its correction — where the ledger's own history can be read.
 
 **D32 — the ISA third seat, and the finding the witness measured.**
 The dual-builder witness (Z28) proved the objects a function of the
@@ -3716,6 +3724,148 @@ timer; none reads the kernel's boot clock inside the datapath so a
 kernel-enforced span survives a sleep with no resident process. The
 estate's own search found no prior statement; that is a search
 result, not a proof of absence.
+
+## night-frontier-Z32 — the per-path instruction certificate (D35): the first WCET refusal reopened and closed on the shipped bytes
+
+D31 refused the obvious prize — a certified per-path worst-case
+instruction bound — with a named reopen lever: a loop-free reshape
+of the object (53 / 48 back edges), the owner's approved lever.
+Before reshaping one byte, the estate re-asked the question the
+refusal rested on: ARE the backward jumps loops? The bytes answered
+no, and the certificate landed with ZERO object bytes changed — the
+D7 / D18 / D19 / D30 ledgers and the dual-builder pins untouched,
+no prebuilt regeneration, no schema bump.
+
+**The finding.** A backward jump is syntax, not a cycle. The census
+builds each body's real CFG from the bytes the decoder already
+walks — JA by its 16-bit offset, BOTH sides of every conditional
+jump, the LD_IMM64 companion slot skipped, a bpf2bpf call's target
+resolved through the relocation (the helper call has no edge) —
+and runs Tarjan over those edges. Result: of the 53 backward jumps
+in enforce_dl and the 48 in enforce_ul exactly ONE per program
+closes a cycle. The rest are merged-epilogue gotos closing nothing.
+The three compiler builtins that do carry cycles (bcmp, memcmp,
+memmove) have ZERO call sites — dead LLVM emissions, named in the
+census as unreached-cyclic and never silently ignored (the day a
+program reaches one, the bound refuses by name). The one true
+cycle is the MMSPA ancestor walk (`ebpf/src/mmspa_resolve.rs`,
+`for level in 0..MMSPA_MAX_DEPTH`): the init `w6 = 0` at dl slot
+790, the `ja` into the head at 791, the increment `w6 += 1` at 792,
+the latch `if w6 != 32 goto 809` at 793, the head at 809 — one
+`bpf_skb_ancestor_cgroup_id` call and one `cgroup_policy` map
+lookup per level, the helper's 0 as the early exit — the ul twin the
+same shape 25 slots earlier. The trip count the first refusal went
+looking for in the verifier's proof sits in the ELF as the latch
+immediate: 32, `MMSPA_MAX_DEPTH`.
+
+**The three laws (each refuses by name).** One: the call graph is
+acyclic — recursion is a cycle the inlining cannot unfold. Two:
+every reached body is a DAG or the ONE counted for-loop whose trip
+count the bytes state — a unique entry from outside; one
+conditional latch jumping back to that head, its other side leaving
+the cycle, its only in-edge the increment; a callee-saved counter
+(r6-r9 — the helpers clobber r0-r5) with exactly one writer inside
+the cycle, the increment by +-1; the init is the one immediate
+move that reaches the entry with no other writer between it and
+the head, and it dominates the entry (the register is free for the
+rest of the body to reuse — r6 is written 121 times in enforce_dl,
+the increment among them, and no other write sits between the init
+and the head); the latch and increment a 32-bit pair, the init a
+32-bit-range immediate, 0 <= init < bound < 2^31. Three: every
+helper is PLAIN (an allowlist by id — a tail
+call, a callback helper, or a loop helper voids the bound: it can
+re-enter BPF code the inliner never priced). Anything else — a
+second cycle, a latch against a register, an increment by two, a
+bound below the init — refuses the whole program's bound: a number
+the bytes do not state is invented, never estimated.
+
+**The pricing.** The longest path in BPF instructions from the
+entry to the exit: every callee inlined at its call site (a b2b
+call is one instruction plus the callee's own longest run — every
+exit of a callee returns to the same site), every helper call as
+one instruction, LD_IMM64 as one. Evaluated in reverse
+topological order (Kahn), never by recursion — a DAG may legally
+point backward thousands of insns, the shape that fooled the first
+refusal. The counted loop rides at its proven trips: the latch
+gains (trips - 1) extra iterations, each the longest head-to-latch
+run. The numbers, every one locked object <-> ledger <-> the
+binary's constants:
+
+| program      | static insns | true cycles | trips | path bound |
+|--------------|-------------:|------------:|------:|-----------:|
+| enforce_dl   |         3094 |           1 |    32 |       2520 |
+| enforce_ul   |         3051 |           1 |    32 |       2496 |
+| recwn        |           74 |           0 |     0 |         65 |
+| pace         |           52 |           0 |     0 |         51 |
+| observers    |           58 |           0 |     0 |         57 |
+
+The bound is 81% of the static mass on each enforcement program as
+a ratio (2520 / 3094, 2496 / 3051) — a length that counts the
+loop's repeats, never a coverage claim, and nothing is claimed about
+which arm a real packet takes. The ancestor walk is where the
+repetition hides: its 31 extra iterations at 15 instructions are 465
+of the dl bound, and a depth-6 socket pays 7 of the 31 (the walk's
+own early exit).
+
+**The tiers.** The recognizer's red team rides the census's
+`--self-test` as a rootless ci.yml row (the D33 / D34 precedent —
+no kernel, no binary, no ELF, nothing installed): the counted loop
+priced at exactly 131 (two in, 32 trips of four, one out); five
+broken loop shapes refused by name (an increment by two, no init on
+the path, a load between the init and the entry, a latch against a
+register, a bound below the init); the last-unobstructed-move rule
+priced at 23 trips; the ISA refusals (an indirect ja, a target on
+a companion slot, a target past the end); and the pricer against a
+brute-force DFS over 25 random DAGs. The supermassive battery's
+census row (`--assert`) and live publication row hold the ledger,
+the object, and the INSTALLED binary's own status document to the
+same numbers per push; the two exact-wire pins
+(`test/ebpf/display_json_selfcost_tests.rs`,
+`test/ebpf/render/depth_json_selfcost_tests.rs`) pin the three new
+fields on both machine-scope surfaces — display-only, additive,
+NO schema bump. The ledger's history carries the certificate as
+its own entry: "the D31 WCET refusal reopened and closed on the
+bytes as they ship".
+
+**Honest limits.** Branch feasibility is not modeled: the bound is
+the CFG's longest path, SOUND on every input and possibly loose (a
+branch the bytes cannot take may still be counted; 81% is not a
+tightness claim). The unit is the instruction by design — a helper
+call is one instruction, its kernel-internal work unpriced, so NO
+nanosecond figure is derived from the bound; the runtime envelope
+stays the mirror's measured distribution, and the verifier's walk
+count (46x the static mass, 57x the bound) stays a
+state-exploration price, never a per-path cost. The reshape lever
+(one lookup attempt plus fail-open) would cut at most the 465 —
+18% of the bound — and it changes the bytes, so it stays an owner
+act for tightness, never a precondition of the certificate.
+
+**Prior art, read honestly.** Sahu and Williams (eBPF '23) built a
+BPF Runtime ESTIMATOR for production kernels — the program's static
+structure combined with dynamic measurement of black-box helper
+costs through `bpf_ktime_get_ns` — a hybrid that yields nanosecond
+estimates a runtime policy can act on, measured per run rather than
+proven: the runtime side of the question, an estimate, not a
+per-path instruction bound read off the shipped ELF. µBPF (Kubica,
+Imperial College, 2024) reaches a WCET through a bounded
+interpreter it owns on microcontrollers — its verification doubles
+as the WCET analysis so indefinitely-running code cannot load — a
+runtime it controls, not the stock kernel's verifier over a shipped
+stock-kernel ELF. The estate's own search found no work that reads a
+per-path instruction bound off a stock-kernel-verified, shipped
+ELF's own bytes, proves the loop's trip count from the latch
+immediate, and publishes it from the binary itself; that is a
+search result, not a proof of absence.
+
+Why never-done: the certificate needed no new mechanism because the
+kernel verifier already refuses what would void it (unbounded loops,
+unknown jumps) — the shipped bytes are loop-bounded in the
+verifier's own terms, and what the search found nobody doing is
+reading that bound IN the bytes. The estate's own first refusal is
+the exhibit: it counted syntax, published the count as loops, and
+the miscount stood until a depth re-asked the bytes. The correction
+is recorded where it happened — the ledger's history, the census's
+own docstring, this section — never erased.
 
 ## The Quota Saver — the Workload-Conditional Claim
 

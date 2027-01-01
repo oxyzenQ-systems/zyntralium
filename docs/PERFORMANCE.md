@@ -1060,9 +1060,41 @@ the `verdict_bound` block publishes the census (enforce_dl 3094 /
 enforce_ul 3051 static insns, the loop and exit shapes, the call
 censuses) beside the mirror's measured distribution, and the walk
 multiplier (46.29x / 44.12x against the D7 head pins) names the
-decomposition the budget ledger rides on. The WCET refusal is part
-of the posture, not a gap in it: no per-path worst-case number is
-claimed for the bytes, because the bytes cannot carry one.
+decomposition the budget ledger rides on. The WCET refusal this
+depth recorded (no per-path worst-case number claimed, because "the
+bytes cannot carry one") stood on a miscount — the section below
+closes it on the same bytes.
+
+## night-frontier-Z32 — the per-path instruction certificate's A/B posture (2027-01-02)
+
+The D31 refusal above read the 53 / 48 backward jumps as bounded
+retry loops. The Z32 census walks the REAL edges (Tarjan over the
+CFG — JA by its 16-bit offset, both sides of every conditional jump,
+the LD_IMM64 companion slot skipped): exactly one backward jump per
+enforcement program closes a cycle — the MMSPA ancestor walk, `for
+level in 0..MMSPA_MAX_DEPTH`, whose trip count sits in the ELF as
+the latch immediate — and the rest are merged-epilogue gotos closing
+nothing. The certificate lands with ZERO datapath bytes changed
+(the identity A/B again: the dual-builder witness, the ISA third
+seat, and the verifier budget ledger all pin unchanged), so the
+runtime half of the story did not move — the measured distribution
+stays the mirror's. What moved is the static half: the
+`verdict_bound` block gains `cfg_cycles` / `loop_bound` /
+`path_bound` — the most BPF instructions any input can execute
+through the verdict path, every callee inlined at its call site, a
+helper call as one instruction, the counted loop at its proven
+trips. enforce_dl 2520 / enforce_ul 2496 (81% of the static mass
+each), recwn 65, pace 51, the observers 57. The ancestor walk's 31
+extra iterations at 15 instructions are 465 of the dl bound — a
+depth-6 socket pays 7 of them (the walk's own early exit). The unit
+is the instruction, deliberately: nanoseconds stay the mirror's
+measurement, and the verifier's walk count (46.29x the static mass,
+56.8x the bound) stays a state-exploration price, never a per-path
+cost. Branch feasibility is not modeled — the bound is sound on
+every input and possibly loose (a branch the bytes cannot take may
+still be counted). A reshape to one lookup plus fail-open would cut
+at most the 465; it changes the bytes, so it stays an owner act,
+never a precondition of the certificate.
 
 ## BPF Instruction Budget
 

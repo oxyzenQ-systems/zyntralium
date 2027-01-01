@@ -37,7 +37,7 @@ fn json_self_cost_block_rides_null_while_absent() {
         "the inert fixture's lane stays absent (the pin's own sanity)"
     );
     assert!(
-        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15}}}"),
+        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2520},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2496}}}"),
         "the mirror block rides before the static census, the bound last"
     );
 }
@@ -47,7 +47,10 @@ fn json_self_cost_block_rides_null_while_absent() {
 /// the bytes it embeds, never of a session), its figures exactly the
 /// census walk pins, the ledger holds, and the verifier battery
 /// asserts against the shipped object (the three-way lock's
-/// test-tree side).
+/// test-tree side). night-frontier-Z32 (D35): the path certificate's
+/// three fields ride the same block — the TRUE cycle census, the
+/// counted loop's proven trip count, the per-path instruction bound
+/// (the exact figure rides the document-tail pin above).
 #[test]
 fn json_verdict_bound_block_carries_the_static_census() {
     let json = status_json(
@@ -91,6 +94,20 @@ fn json_verdict_bound_block_carries_the_static_census() {
             block[prog]["b2b_calls"].as_u64(),
             Some(15),
             "the callee census"
+        );
+        assert_eq!(
+            block[prog]["cfg_cycles"].as_u64(),
+            Some(1),
+            "the TRUE cycle census — one counted loop, not the backward jumps"
+        );
+        assert_eq!(
+            block[prog]["loop_bound"].as_u64(),
+            Some(32),
+            "the counted loop's trip count, read from the latch immediate"
+        );
+        assert!(
+            block[prog]["path_bound"].as_u64().is_some(),
+            "the per-path instruction bound rides the wire (the exact figure rides the tail pin)"
         );
     }
 }

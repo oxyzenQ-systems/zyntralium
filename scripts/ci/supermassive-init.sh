@@ -798,17 +798,19 @@ verifier | all)
 	# committed atomic shape's populations - the two instruments
 	# meet at a number), and the publication law (the Rust constants
 	# the binary publishes equal the object walk - the three-way
-	# lock: object, ledger, and the binary's own words). The WCET
-	# refusal is recorded in the ledger with its reopen levers: the
-	# verdict programs carry bounded retry loops whose bounds live in
-	# the verifier's proof, not in the ELF, and the longest-path
-	# bound is refused until a loop-free reshape or a kernel lane
-	# that exposes them.
+	# lock: object, ledger, and the binary's own words) and the path
+	# certificate (night-frontier-Z32): the TRUE cycle census, the
+	# counted loop's trip count read from the latch immediate, and
+	# the per-path instruction bound - on any input the verdict path
+	# executes at most path_bound BPF instructions, proved from the
+	# shipped bytes with zero bytes changed (the first refusal read
+	# the backward jumps as loops; one backward jump per enforcement
+	# program closes a cycle, and its bound sits in the ELF).
 	if python3 scripts/supermassive/verifier-wcet-census.py \
 		--assert; then
-		note "static census - the shipped bytes' own inventory (night-frontier-Z30)" PASS
+		note "static census + path certificate - the shipped bytes' own inventory (night-frontier-Z30/Z32)" PASS
 	else
-		note "static census - the shipped bytes' own inventory (night-frontier-Z30)" FAIL
+		note "static census + path certificate - the shipped bytes' own inventory (night-frontier-Z30/Z32)" FAIL
 	fi
 	# night-frontier-Z30 (D31): the publication check, LIVE - the
 	# binary this leg installed must publish its own static mass on
@@ -818,9 +820,9 @@ verifier | all)
 	# row exists to catch).
 	if python3 scripts/supermassive/verifier-wcet-census.py --live \
 		--binary /opt/zyntralium/zyntralium; then
-		note "verdict_bound publication - the binary names its own mass (night-frontier-Z30)" PASS
+		note "verdict_bound publication - the binary names its own mass and path bound (night-frontier-Z30/Z32)" PASS
 	else
-		note "verdict_bound publication - the binary names its own mass (night-frontier-Z30)" FAIL
+		note "verdict_bound publication - the binary names its own mass and path bound (night-frontier-Z30/Z32)" FAIL
 	fi
 	# night-frontier-Z30 (D30): the fail-open law's live legs - the
 	# real-kernel tier of the observability-independence family. The

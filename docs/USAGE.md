@@ -3017,20 +3017,37 @@ division by zero). The text section and this object come from the
 ONE audit value per invocation — they cannot disagree within a
 single run; cross-invocation deltas are window churn, not drift.
 
-`verdict_bound` (night-frontier-Z30, D31) is the static half of the
+`verdict_bound` (night-frontier-Z30, D31 — the census; the path
+certificate night-frontier-Z32, D35) is the static half of the
 mirror's story: the verdict path's own instruction census, derived
 from the shipped eBPF bytes themselves and published by the binary
 ALWAYS (a property of the binary, never of a session — the key rides
 the document tail on every status and depth read):
-`{"enforce_dl":{"insns":3094,"exits":1,"back_edges":53,"atomic_dw":109,"helper_calls":81,"b2b_calls":15},"enforce_ul":{...}}`
-— `insns` the exact static mass, `exits` the merged single exit the
-bytes carry, `back_edges` the bounded retry-loop population (the
-WCET refusal's own exhibit: their bounds live in the verifier's
-proof, not the ELF, so no per-path worst-case number is claimed),
-`atomic_dw` the RMW population (reconciled with the Z18 census),
-`helper_calls`/`b2b_calls` the call censuses. The figures are held
-by a three-way lock — object, ledger, and the binary's constants —
-asserted per push by the verifier battery.
+`{"enforce_dl":{"insns":3094,"exits":1,"back_edges":53,"atomic_dw":109,"helper_calls":81,"b2b_calls":15,"cfg_cycles":1,"loop_bound":32,"path_bound":2520},"enforce_ul":{...}}`
+— `insns` the exact static mass (an LD_IMM64 pair counts as one
+instruction), `exits` the merged single exit the bytes carry,
+`back_edges` the backward-jump count (syntax: 53 / 48 — of which
+exactly ONE closes a cycle), `atomic_dw` the RMW population
+(reconciled with the Z18 census), `helper_calls`/`b2b_calls` the call
+censuses, and the path certificate's three: `cfg_cycles` the TRUE
+cycle census over the real edges (Tarjan — one per enforcement
+program, the MMSPA ancestor walk; the cyclic compiler builtins no
+program reaches are named in the census, not counted),
+`loop_bound` the counted loop's proven trip count (read from the
+bytes: the latch immediate IS `MMSPA_MAX_DEPTH`; 0 where no loop),
+and `path_bound` the per-path instruction bound — the most BPF
+instructions any input can execute through the verdict path, every
+callee inlined at its call site (a bpf2bpf call is one instruction
+plus the callee's longest run, a helper call one). The bound is
+SOUND on every input and possibly loose (branch feasibility is not
+modeled — a branch the bytes cannot take may still be counted; the
+walk's own early exit only cuts the trips). The unit is the
+instruction, never the nanosecond — the runtime half stays the
+mirror's measurement, and a certified nanosecond figure is NOT
+claimed. The figures are held by a three-way lock — object, ledger,
+and the binary's constants — asserted per push by the verifier
+battery's census row, and the installed binary's own status
+document is checked against the object walk live.
 
 `self_cost` (night-frontier-Z22, schema v36) is the mirror:
 the enforcement's OWN per-packet verdict-path wall time, measured by

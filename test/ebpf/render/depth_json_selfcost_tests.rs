@@ -31,7 +31,7 @@ fn json_self_cost_block_is_null_while_absent() {
     // the bound is a binary property, always present), and the
     // absent measured block is exactly the null form before it.
     assert!(
-        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15}}}"),
+        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2520},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2496}}}"),
         "the static census rides the depth doc's true tail"
     );
 }
@@ -39,7 +39,9 @@ fn json_self_cost_block_is_null_while_absent() {
 /// night-frontier-Z30 (D31): the depth document's static census pins —
 /// the SAME writer the status surface rides (one block, two
 /// documents, one wire law), the figures the census walk pins and
-/// the ledger holds.
+/// the ledger holds. night-frontier-Z32 (D35): the path certificate's
+/// three fields ride the same block — the TRUE cycle census, the
+/// counted loop's proven trip count, the per-path instruction bound.
 #[test]
 fn json_verdict_bound_block_carries_the_static_census() {
     let doc = depth_doc_json(&[report_fixture(Enforcement::Unlimited)], &[], None, None);
@@ -52,6 +54,13 @@ fn json_verdict_bound_block_carries_the_static_census() {
     assert_eq!(block["enforce_ul"]["back_edges"].as_u64(), Some(48));
     assert_eq!(block["enforce_dl"]["atomic_dw"].as_u64(), Some(109));
     assert_eq!(block["enforce_ul"]["b2b_calls"].as_u64(), Some(15));
+    // The path certificate's three fields ride the same block.
+    assert_eq!(block["enforce_dl"]["cfg_cycles"].as_u64(), Some(1));
+    assert_eq!(block["enforce_ul"]["cfg_cycles"].as_u64(), Some(1));
+    assert_eq!(block["enforce_dl"]["loop_bound"].as_u64(), Some(32));
+    assert_eq!(block["enforce_ul"]["loop_bound"].as_u64(), Some(32));
+    assert_eq!(block["enforce_dl"]["path_bound"].as_u64(), Some(2520));
+    assert_eq!(block["enforce_ul"]["path_bound"].as_u64(), Some(2496));
 }
 
 /// The sampled block's wire shape, byte-pinned through the parse
