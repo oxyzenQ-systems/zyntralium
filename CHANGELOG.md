@@ -97,8 +97,11 @@ v80.0.0
   sites per enforcement program, every other field unchanged). Pins:
   test/ebpf/limiter/bootclock_tests.rs (four); the live witness
   scripts/supermassive/verifier-bootclock-test.py rides
-  supermassive-verify.yml and skips its post-sleep row where the host
-  cannot sleep, never passing on a guess.
+  supermassive-verify.yml; it asks a host for a sleep on bare metal
+  only (two hosted runners hung their jobs on rtcwake, mem and freeze
+  alike) and skips its post-sleep row on a virtual host or one that
+  cannot sleep, never passing on a guess (--suspend-mode mem is the
+  laptop witness).
 
 - **night-art-2: the demo pair's second capture refresh, the whole
   evidence estate riding along.** The owner's 2026-12-18 supplied

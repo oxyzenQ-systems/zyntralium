@@ -24,21 +24,15 @@ edge), a plain TCP sink inside the namespace, and an uploader joined to a
 fresh cgroup per leg. The depth histogram's exact `max` word is the
 instrument — the egress hook sees the super-packet BEFORE segmentation —
 read while the member is still alive.
-  * paced-1mb, paced-10mb — the law: max <= the twin's bound at two
-    points of the collapse (the two-segment floor, then the bound tracking
-    the rate), and the lane's own commanded pacing rate is the policy's
-    byte rate (the premise the law rides, read back from status
-    --print-json).
+  * paced-1mb, paced-10mb, paced-40mb — the law: max <= the twin's
+    bound at three points of the collapse (the two-segment floor, the
+    bound tracking the rate, the top of the band), and the lane's own
+    commanded pacing rate is the policy's byte rate (the premise the
+    law rides, read back from status --print-json).
   * control-1tb — the ceiling cannot bind (the lane clamps the uapi field
     to u32::MAX), the stack's own pacing rate sizes the super-packet, and
     the hook sees the 64 KiB floor again: max past every paced bound. The
     instrument's teeth: a dead histogram would pass the paced legs alone.
-  * paced-40mb — an observation, not a verdict: the shared per-CPU
-    tick's yield on a paced leg varies run after run (docs/INNOVATIONS.md
-    records the figures: three runs with no egress sample for this leaf,
-    then 18 samples all 37,700 bytes). The leg still moves its mass,
-    prints its evidence and the kernel map's own view when the half is
-    absent, and asserts the bound whenever a sample does land.
   * the tick scrambler — a paced stream is periodic (the pacer's
     hrtimer) and its hook cycle on one CPU has a fixed shape, so the
     shared per-CPU 1-in-1024 tick can alias against that cycle and
@@ -128,35 +122,23 @@ SCRAMBLE_SLEEP_S = (0.0, 0.0004)
 # The largest MSS the lab's veth (MTU 1500) can carry: IPv4, timestamps on.
 MSS_MAX = 1460
 
-# (name, applied upload rate, bytes to move, wall seconds, gated). The
-# paced legs move enough super-packets for the shared 1-in-1024 per-CPU
-# tick to land a handful of samples (the law predicts ~1,000 super-packets
-# per second wherever the budget tracks the rate, ~340 per second at the
-# two-segment floor: the first run moved ~2,700 per leg and landed none,
-# so each gated leg now moves 6,000-8,000); the control's super-packets
-# are 64 KiB, so it moves more mass for the same sample count.
-# The 40 mb leg is an observation (gated=False): across three runs the
-# tick recorded no egress sample for it (2.7k, 3.3k and 11k super-packets
-# moved) while the same leaf's ingress samples landed, and a fourth run
-# sampled it 18 times. The gated legs stand on the two-segment floor
-# (1 mb) and the tracking band (10 mb), with the scrambler below holding
-# the tick's share uniform; the observation leg stays named until its
-# yield is seen steady across runs.
-# The masses: with the scrambler beside the legs the paced legs' egress
+# (name, applied upload rate, bytes to move, wall seconds). The paced
+# legs move enough super-packets for the shared 1-in-1024 per-CPU tick
+# to land a dozen samples: beside the scrambler (below) their egress
 # share read 0.35-0.7 per thousand against the uniform 0.98 (run
-# 53124011577: 6, 3, 4 and 6 samples), so each leg moves enough
-# super-packets for that share to land a dozen samples — a gated leg
-# refusing under two must stay a reading of the instrument, never a
-# coin toss.
+# 53124011577: 6, 3 and 4 samples on the smaller masses), so the
+# masses rose until the share lands 20-odd (run 53126372215: 22, 21
+# and 25, every sample the exact segment count the twin predicts) — a
+# leg refusing under two samples must stay a reading of the instrument,
+# never a coin toss. The control's super-packets are 64 KiB.
 LEGS = (
-    ("paced-1mb", "1mb", 48 * 1024 * 1024, 150, True),
-    ("paced-10mb", "10mb", 240 * 1024 * 1024, 120, True),
-    ("control-1tb", "1tb", 480 * 1024 * 1024, 90, True),
-    ("paced-40mb", "40mb", 800 * 1024 * 1024, 150, False),
+    ("paced-1mb", "1mb", 48 * 1024 * 1024, 150),
+    ("paced-10mb", "10mb", 240 * 1024 * 1024, 120),
+    ("paced-40mb", "40mb", 800 * 1024 * 1024, 150),
+    ("control-1tb", "1tb", 480 * 1024 * 1024, 90),
 )
-# The largest paced bound the control must clear (the 40mb leg's — the
-# control's teeth stay at the top of the collapse whatever the 40mb
-# leg's own gate says: the 64 KiB floor clears it by a wide margin).
+# The largest paced bound the control must clear (the 40mb leg's, the
+# top of the collapse: the 64 KiB floor clears it by a wide margin).
 CONTROL_MUST_CLEAR = "40mb"
 SINK_LOG = Path("/tmp/zauto-sink.log")
 MIN_SAMPLES_PACED = 2
@@ -248,18 +230,6 @@ def judge_leg(
         if max_seen > bound:
             findings.append(f"{name}: max {max_seen} past the autosize bound {bound}")
     return findings
-
-
-def verdict_findings(
-    name: str, rate: str, hist_size: dict | None, pacing_rate_bytes: int | None, gated: bool
-) -> list[str]:
-    """The findings a leg hands to the verdict. A gated leg hands every
-    finding; an observation leg hands NONE — its evidence is printed and
-    the ledger's named observation carries it, but the lane's verdict is
-    never failed nor passed on it. The leg table decides which is which
-    (LEGS), so the choice is one named list, never a per-site mood."""
-    findings = judge_leg(name, rate, hist_size, pacing_rate_bytes)
-    return findings if gated else []
 
 
 # ── The self-test ────────────────────────────────────────────────────
@@ -365,23 +335,7 @@ def self_test() -> int:
     )
     check(judge_leg("paced-10mb", "10mb", None, 1_250_000) != [], "an absent half must fail")
     check(
-        verdict_findings("paced-10mb", "10mb", None, 10_000_000, True) != [],
-        "a gated leg's absent half reaches the verdict",
-    )
-    check(
-        verdict_findings("paced-40mb", "40mb", None, 40_000_000, False) == [],
-        "an observation leg's absent half never reaches the verdict",
-    )
-    check(
-        verdict_findings(
-            "paced-40mb", "40mb", {"samples": 3, "min": 99_000, "max": 99_000}, 40_000_000, False
-        )
-        == [],
-        "an observation leg's reading is evidence, never a verdict",
-    )
-    check(
-        all(leg[4] for leg in LEGS if leg[0] != "paced-40mb") and not LEGS[-1][4],
-        "the leg table gates every leg but the named observation",
+        len(LEGS) == 4 and LEGS[-1][0] == "control-1tb", "three collapse points, then the control"
     )
     check(rate_to_bytes_per_s("10mb") == 10_000_000, "the byte-per-second rate law")
     check(rate_to_bytes_per_s("100kb") == 100_000, "the byte-per-second rate law (kb)")
@@ -604,7 +558,6 @@ def run_leg(
     rate: str,
     total: int,
     wall: int,
-    gated: bool = True,
     pin_cpu: int | None = None,
 ) -> None:
     pin_cpu = min(os.sched_getaffinity(0)) if pin_cpu is None else pin_cpu
@@ -652,23 +605,12 @@ def run_leg(
             f"took={took:.1f}s"
         )
         findings = judge_leg(name, rate, hist_size, pacing_rate)
-        if verdict_findings(name, rate, hist_size, pacing_rate, gated) != (
-            findings if gated else []
-        ):
-            fail(f"{name}: the leg table's gate disagrees with its findings")
-        if gated:
-            for finding in findings:
-                fail(finding)
-            if not findings:
-                info(f"{name}: holds")
-        elif hist_size is None:
-            info(
-                f"{name}: OBSERVATION — no egress sample landed for this leaf; {hist_forensics(cgid)}"
-            )
-        elif findings:
-            info(f"{name}: OBSERVATION — {findings}; {hist_forensics(cgid)}")
-        else:
-            info(f"{name}: OBSERVATION — holds ({hist_size.get('max')} under the bound)")
+        if hist_size is None:
+            info(f"{name}: the upload half is absent — {hist_forensics(cgid)}")
+        for finding in findings:
+            fail(finding)
+        if not findings:
+            info(f"{name}: holds")
     finally:
         os.close(done_r)
         os.killpg(child, signal.SIGTERM)

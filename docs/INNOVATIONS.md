@@ -3516,24 +3516,23 @@ lane): a lab the harness owns — a network namespace on a veth pair
 the window edge), a TCP sink inside the namespace, an uploader that
 joins a fresh cgroup before its socket exists and pins cubic on it
 (the floor's premise, stated where it is set) — and four legs:
-`paced-1mb` and `paced-10mb` assert the depth histogram's exact
-`max` word (the egress hook's own record, read while the member is
-alive) stays under the twin's bound at two points of the collapse —
-the two-segment floor and the tracking band — and that the lane's
-commanded `pacing_rate_bytes` equals the policy's byte rate (the
-premise, read back from `status --print-json`); `control-1tb`
-applies a ceiling the lane clamps to the uapi field's `u32::MAX` so
-it cannot bind, and requires the `max` word to sit PAST the paced
-bounds — the instrument's teeth, the row that keeps a dead
-histogram from passing the paced legs alone. `paced-40mb` is an
-OBSERVATION, not a verdict (the sampler finding below): it moves its
-mass, prints its evidence and the kernel map's own view when the
-half is absent, and asserts the bound whenever a sample lands. The
-sampler is one packet in 1024 per CPU, so each gated leg moves
-enough super-packets to land a handful of samples and refuses to
-pass on fewer; the measured `max` is a lower bound of the true
-maximum, which is exactly what the one-sided assertion
-`max <= bound` needs.
+`paced-1mb`, `paced-10mb` and `paced-40mb` assert the depth
+histogram's exact `max` word (the egress hook's own record, read
+while the member is alive) stays under the twin's bound at three
+points of the collapse — the two-segment floor, the tracking band
+and the top of the band — and that the lane's commanded
+`pacing_rate_bytes` equals the policy's byte rate (the premise, read
+back from `status --print-json`); `control-1tb` applies a ceiling the
+lane clamps to the uapi field's `u32::MAX` so it cannot bind, and
+requires the `max` word to sit PAST every paced bound — the
+instrument's teeth, the row that keeps a dead histogram from passing
+the paced legs alone. The sampler is one packet in 1024 per CPU, and
+its share on a paced leg is thinner (the sampler observation
+below), so each leg moves enough super-packets to land twenty-odd
+samples and refuses to pass under two; an absent half prints the
+kernel map's own view beside the finding; the measured `max` is a
+lower bound of the true maximum, which is exactly what the one-sided
+assertion `max <= bound` needs.
 
 **The measurements, run by run.** Run 53114795714 (commit a2bb7673,
 a 7.0.0-1021-aws runner): `paced-1mb` moved 24 MiB in 8,693
@@ -3557,7 +3556,12 @@ EMPTY, the control landed six (all 65,212) — and the 40 mb leaf
 landed 18, every one 37,700 bytes — twenty-six segments plus the
 header, under the bound 39,162, the twin's prediction at that rate to
 the byte. Across every sample of both runs no packet ever crossed its
-bound.
+bound. Run 53126372215 (commit c49e096e, the first run beside the
+scrambler on the larger masses) landed 22, 21 and 25 egress samples
+at 1 mb, 10 mb and 40 mb — every one 2,948, 8,740 and 37,700 bytes —
+and 9 for the control (65,212 six times, 1,556 three times), with
+1,079,874 scrambler datagrams beside the legs and the sink counting
+1,644,167,168 of 1,644,167,168 bytes sent.
 
 **The sampler observation (open, named).** The shared per-CPU tick's
 yield on a PACED leg is not steady: the 40 mb leaf went 0, 0, 0 and
@@ -3591,17 +3595,19 @@ landed every leg — 6, 3, 6 and 4 egress samples at 1 mb, 10 mb, the
 control and 40 mb, each sample the exact segment count the twin
 predicts — at a share of 0.35-0.7 per thousand against the uniform
 0.98, so the legs now move enough super-packets for that share to
-land a dozen. The 40 mb leg stays in the lane as an observation (its
-evidence is printed and the bound is asserted on every sample that
-lands) until its yield is seen steady across runs with the scrambler
-beside it.
+land a dozen, and the next run (53126372215) answered 22, 21, 9
+and 25 — all four legs again, every sample exact. The 40 mb leg,
+an observation while its yield was unproven, is a gated leg again:
+its yield read 18, 4 and 25 across the three runs since the uploader
+was pinned and the scrambler sat beside it.
 
 **Honest limits.** The bound is conditional on the path class — the
 RTT term is decided per socket by its windowed minimum RTT, and a
 fleet mixing short and long paths is served by the long-path bound
 only for its long-path sockets. The `max` witness is sampled, never
 exhaustive — and, per the sampler observation above, a sampled half
-can also be EMPTY on a paced socket. The live lane runs
+can also be EMPTY on a paced socket that moved thousands of packets
+before the scrambler sat beside it. The live lane runs
 on the runner's own kernel (the resolved head); the floor's
 arithmetic is pinned by the twin from the v6.6 source, not
 measured live. Every measured figure in this entry carries its run
