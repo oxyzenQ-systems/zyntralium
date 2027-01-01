@@ -159,7 +159,28 @@ pub(super) fn render_eagle_row(
     }
     if cols.show_total && cols.retrans_w > 0 {
         row.push(' ');
-        cell(&mut row, retrans, retrans_w);
+        if cols.rtt_w > 0 {
+            // The quality rung (night-engrave-monitor): the cell
+            // carries the share `N/M` from the row's own selection.
+            let mark = row.len();
+            super::deep::row_quality(conns, cgroup_id)
+                .unwrap_or(super::deep::RowQuality::Tcp { win: None })
+                .write_retrans_cell(&mut row, retrans_w);
+            pad_left_cell(&mut row, mark, retrans_w);
+        } else {
+            cell(&mut row, retrans, retrans_w);
+        }
+    }
+    // The rtt cell (night-engrave-monitor, the quality rung): the
+    // hungriest endpoint's `rtt ± jitter` pair — the deep line's
+    // signature figure, seated on the row so the line retires.
+    if cols.rtt_w > 0 {
+        row.push(' ');
+        let mark = row.len();
+        super::deep::row_quality(conns, cgroup_id)
+            .unwrap_or(super::deep::RowQuality::Tcp { win: None })
+            .write_rtt_cell(&mut row, cols.rtt_w);
+        pad_left_cell(&mut row, mark, cols.rtt_w);
     }
     // The static traffic-light tiers, painted in place — the same
     // bytes hot()/warn()/ok() returned, minus the per-call String.
@@ -204,7 +225,26 @@ pub(super) fn render_eagle_header(
     fit_to_width_into("top process", title_w, &mut title);
     {
         use std::fmt::Write as _;
-        if cols.show_total && cols.retrans_w > 0 {
+        if cols.rtt_w > 0 {
+            // The quality rung (night-engrave-monitor, the Band
+            // edition): the stage's five numeric titles — the rate
+            // pair, the session figure, the retrans share, the rtt
+            // pair — centered under the same title law.
+            let _ = write!(
+                row,
+                "{gutter}{title:<title_w$} {:^w1$} {:^w2$} {:^w3$} {:^wr$} {:^wt$}",
+                "download",
+                "upload",
+                "total",
+                "retrans",
+                "rtt",
+                w1 = cols.dl_w,
+                w2 = cols.ul_w,
+                w3 = cols.dl_w,
+                wr = cols.retrans_w,
+                wt = cols.rtt_w
+            );
+        } else if cols.show_total && cols.retrans_w > 0 {
             // The full rung (night-cybermaster-4 option A): total
             // sits right of upload — the session figure — and
             // retrans closes the row, right of total: a whole-row

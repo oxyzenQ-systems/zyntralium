@@ -10,11 +10,15 @@
 //! eagle frame, the row renderer, the ranked table, and the
 //! header-alignment pins all read the pair through [`super`]).
 
+use super::stage::STAGE_W;
+
 /// Eagle-eyes column layout derived from the frame width.
 ///
 /// Degradation ladder (the 7-column rank reserve of night-improve-61
 /// — its 3-column `=> ` marker lane — engrave-4's 2-column right gutter;
-/// night-cybermaster-4 option A seats retrans right of total):
+/// night-cybermaster-4 option A seats retrans right of total;
+/// night-engrave-monitor's Band edition adds the quality rung):
+/// - width >= 100 (the stage): (rank) | top process (fixed 29) | download | upload | total | retrans N/M | rtt ± jitter
 /// - width >= 64: (rank) | top process | download | upload | total | retrans
 /// - width >= 54: (rank) | top process | download | upload | total (retrans folded)
 /// - width >= 43: (rank) | top process | download | upload (total dropped)
@@ -55,12 +59,19 @@ pub(crate) struct EagleColumns {
     /// shapes entirely). 9 = the full rung, the header spelled in
     /// full — the title law's two columns of slack (a cell at
     /// least two wider than its title, so the centered titles
-    /// never crowd).
+    /// never crowd). 11 = the quality rung, where the cell carries
+    /// the share `N/M` (the walk-to-walk retransmit count over the
+    /// window's segments) instead of the bare count.
     pub(crate) retrans_w: usize,
+    /// The rtt column's width (night-engrave-monitor, the Band
+    /// edition): 0 on every rung below the stage; 16 on the quality
+    /// rung, where the row carries the hungriest endpoint's
+    /// `rtt ± jitter` pair and the deep line retires.
+    pub(crate) rtt_w: usize,
     pub(crate) show_total: bool,
 }
 
-/// Plan the eagle-eyes column layout for a given terminal width.
+/// Plan the eagle-eyes column layout for a given frame width.
 #[must_use]
 pub(crate) fn plan_eagle_columns(width: usize) -> EagleColumns {
     const RANK_W: usize = 7; // 3 marker lane + 2 rank digits + 2 gap
@@ -76,11 +87,38 @@ pub(crate) fn plan_eagle_columns(width: usize) -> EagleColumns {
     // fits (a window's retransmit count is small; saturation is
     // the ladder's ceiling, not a real shape).
     const RETRANS_W: usize = 9;
+    // The quality rung (night-engrave-monitor): the stage's fixed
+    // shape. The retrans cell widens to carry the share `N/M`
+    // (`12/80500`), the rtt cell carries the RFC 6298 pair
+    // (`40.2ms ±14.6ms`; the realistic ceiling `9999.9ms ±999.9ms`
+    // is 16 columns — wider pairs degrade to the rtt figure alone, never
+    // a cut figure), and the label is FIXED: the stage centers the
+    // table instead of letting the label absorb a wide terminal's
+    // void (the layout audit's finding 4).
+    const RETRANS_STAGE_W: usize = 11;
+    const RTT_W: usize = 16;
     // The symmetric right gutter (NIGHT-engrave-4): the two columns
-    // of air after the TOTAL column (the left lane is the `=> `
-    // marker's estate since night-improve-61). Narrow-floor frames
-    // drop it first — survival outranks harmony below the ladder.
+    // of air after the last numeric column (the left lane is the
+    // `=> ` marker's estate since night-improve-61). Narrow-floor
+    // frames drop it first — survival outranks harmony below the
+    // ladder.
     const RIGHT_GUTTER: usize = 2;
+
+    // The quality rung (night-engrave-monitor): rank + label + dl +
+    // ul + total + retrans N/M + rtt ± jitter, the label fixed at
+    // what the stage leaves: 100 - 7 - 3 x 11 - 12 - 17 - 2 = 29.
+    if width >= STAGE_W {
+        const STAGE_RESERVE: usize =
+            RANK_W + 3 * (1 + NUM_W) + (1 + RETRANS_STAGE_W) + (1 + RTT_W) + RIGHT_GUTTER;
+        return EagleColumns {
+            label_w: STAGE_W - STAGE_RESERVE,
+            dl_w: NUM_W,
+            ul_w: NUM_W,
+            retrans_w: RETRANS_STAGE_W,
+            rtt_w: RTT_W,
+            show_total: true,
+        };
+    }
 
     // Full layout with the retrans rung (night-netrunner-4; the
     // width re-cut by night-cybermaster-4 option A): rank + label +
@@ -100,6 +138,7 @@ pub(crate) fn plan_eagle_columns(width: usize) -> EagleColumns {
             dl_w: NUM_W,
             ul_w: NUM_W,
             retrans_w: RETRANS_W,
+            rtt_w: 0,
             show_total: true,
         };
     }
@@ -114,6 +153,7 @@ pub(crate) fn plan_eagle_columns(width: usize) -> EagleColumns {
             dl_w: NUM_W,
             ul_w: NUM_W,
             retrans_w: 0,
+            rtt_w: 0,
             show_total: true,
         };
     }
@@ -128,6 +168,7 @@ pub(crate) fn plan_eagle_columns(width: usize) -> EagleColumns {
             dl_w: NUM_W,
             ul_w: NUM_W,
             retrans_w: 0,
+            rtt_w: 0,
             show_total: false,
         };
     }
@@ -138,6 +179,7 @@ pub(crate) fn plan_eagle_columns(width: usize) -> EagleColumns {
         dl_w: NUM_W_TIGHT,
         ul_w: NUM_W_TIGHT,
         retrans_w: 0,
+        rtt_w: 0,
         show_total: false,
     }
 }

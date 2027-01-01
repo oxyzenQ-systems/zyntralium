@@ -172,8 +172,14 @@ pub(super) fn render_ranked_table(
             // cybermaster-3: the family is the default, so it obeys
             // the frame's zero-heap law — the figures are written
             // into the scratch, never returned as fresh Strings).
+            // night-engrave-monitor (the Band edition): above the
+            // stage width the quality figures ride the ROW (the
+            // retrans share and the rtt pair — the quality rung's
+            // two cells), so the deep line is not composed at all
+            // and every app costs one row; below it the line keeps
+            // its seat.
             let mut deep_line: Option<String> = None;
-            if cols.show_total {
+            if cols.show_total && cols.rtt_w == 0 {
                 let mut line = super::pooled_line();
                 if super::deep::push_row_deep_line(conns, *cgroup_id, &mut line) {
                     // The pooled indent-trim-grey (night-frontier-Z4):

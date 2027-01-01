@@ -26,7 +26,7 @@
 
 use std::fmt::Write as _;
 
-use crate::ebpf::connections::{ConnectionMap, Proto, SocketInfo};
+use crate::ebpf::connections::{ConnectionMap, Proto, SocketInfo, TcpDeepWindow};
 use crate::ebpf::loader::SocketBytes;
 
 use super::detail::is_displayable;
@@ -94,6 +94,93 @@ fn hungriest_endpoint(conns: &ConnectionMap, cgroup_id: u32) -> Option<&SocketIn
         }
     }
     best.map(|(s, _)| s)
+}
+
+/// One ranked row's quality figures (night-engrave-monitor, the
+/// Band edition): the SAME selection the deep line makes — the
+/// row's hungriest displayable endpoint — exposed as data for the
+/// quality rung's row cells. Above the stage width the figures
+/// ride the row and the deep line retires (every app costs one
+/// row); below it the deep line keeps rendering from
+/// [`push_row_deep_line`]. One selection, two seats.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RowQuality {
+    /// A TCP endpoint: its readable deep window, or `None` when the
+    /// walk tracked the socket but the read did not happen (the em
+    /// dash per figure — the row has TCP, a `0` would be a claim
+    /// nobody made).
+    Tcp { win: Option<TcpDeepWindow> },
+    /// A protocol the kernel cannot measure: sealed UDP (`quic`)
+    /// and raw sockets (`no l4 truth`) — the tag family's row form.
+    Tag { quic: bool },
+}
+
+/// The row's quality selection (pure): `None` when the row holds
+/// nothing displayable (no sockets, or no connection map this
+/// frame) — the cells render the em dash.
+pub(crate) fn row_quality(conns: Option<&ConnectionMap>, cgroup_id: u32) -> Option<RowQuality> {
+    let conns = conns?;
+    let socket = hungriest_endpoint(conns, cgroup_id)?;
+    Some(match socket.proto {
+        Proto::Tcp | Proto::Tcp6 => RowQuality::Tcp {
+            win: socket
+                .cookie
+                .and_then(|c| conns.deep_window().get(&c))
+                .copied(),
+        },
+        Proto::Udp | Proto::Udp6 => RowQuality::Tag { quic: true },
+        Proto::Raw | Proto::Raw6 => RowQuality::Tag { quic: false },
+    })
+}
+
+impl RowQuality {
+    /// The quality rung's retrans cell: the share `N/M` — the
+    /// walk-to-walk retransmit count over the window's segments,
+    /// the count AND its denominator in one figure (the deep line's
+    /// `N/M segs (P%)` with the percentage left to the report). A
+    /// pair wider than the cell degrades to the bare count; a row
+    /// without a readable TCP window renders the em dash. Written
+    /// into `out` through a pooled scratch — no fresh String.
+    pub(crate) fn write_retrans_cell(self, out: &mut String, w: usize) {
+        match self {
+            Self::Tcp { win: Some(win) } => {
+                let mut scratch = super::pooled_line();
+                let _ = write!(scratch, "{}/{}", win.retrans_window, win.segs_out_window);
+                if scratch.chars().count() <= w {
+                    out.push_str(&scratch);
+                } else {
+                    let _ = write!(out, "{}", win.retrans_window);
+                }
+                super::recycle_line(scratch);
+            }
+            Self::Tcp { win: None } | Self::Tag { .. } => out.push('—'),
+        }
+    }
+
+    /// The quality rung's rtt cell: the RFC 6298 pair `rtt ± jitter`
+    /// (`19ms ±9ms`); a pair wider than the cell degrades to the rtt
+    /// figure alone — never a cut figure. An unreadable window
+    /// renders the em dash; the unmeasurable protocols render their
+    /// tag (`quic`, `no l4 truth`).
+    pub(crate) fn write_rtt_cell(self, out: &mut String, w: usize) {
+        match self {
+            Self::Tcp { win: Some(win) } => {
+                let mut scratch = super::pooled_line();
+                write_rtt_us(win.rtt_us, &mut scratch);
+                scratch.push(' ');
+                write_jitter_us(win.rttvar_us, &mut scratch);
+                if scratch.chars().count() <= w {
+                    out.push_str(&scratch);
+                } else {
+                    write_rtt_us(win.rtt_us, out);
+                }
+                super::recycle_line(scratch);
+            }
+            Self::Tcp { win: None } => out.push('—'),
+            Self::Tag { quic: true } => out.push_str("quic"),
+            Self::Tag { quic: false } => out.push_str("no l4 truth"),
+        }
+    }
 }
 
 /// One ranked row's deep line (night-netrunner-4, the design's

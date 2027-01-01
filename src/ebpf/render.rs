@@ -112,6 +112,7 @@ mod rank;
 mod report;
 mod screen_fit;
 mod selfcost_section;
+mod stage;
 mod verdict_bound;
 // night-frontier-Z30 (D31): the static census's one writer, re-
 // exported for the status surface (one block, two documents, one

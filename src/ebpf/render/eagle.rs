@@ -190,7 +190,15 @@ pub(super) fn render_eagle_eyes_at(
     }
 
     let geo = border::content_geo(geo);
-    let cols = plan_eagle_columns(geo.width);
+    // The stage (night-engrave-monitor, the Band edition): the
+    // body composes at a fixed content width and centers inside the
+    // frame — the title bar alone spans the frame. Below the stage
+    // width the stage IS the frame.
+    let body = FrameGeometry {
+        width: super::stage::width(geo.width),
+        height: geo.height,
+    };
+    let cols = plan_eagle_columns(body.width);
 
     // NIGHT-engrave-3: identity only — the top-right key hint
     // retired with the census (the legend's only home is the
@@ -331,7 +339,7 @@ pub(super) fn render_eagle_eyes_at(
         let census = FooterCensus::gather(tier, board, identity, uptime, peaks);
         FOOTER_BLOCK.with(|cell| {
             let mut footer = cell.borrow_mut();
-            build_grip_footer_into(&mut footer, &census, geo, interval, top_name);
+            build_grip_footer_into(&mut footer, &census, body, interval, top_name);
             footer.len()
         })
     });
@@ -376,7 +384,7 @@ pub(super) fn render_eagle_eyes_at(
             identity,
             conns,
             span,
-            geo,
+            body,
             &cols,
             table_floor,
             scroll,
@@ -414,7 +422,7 @@ pub(super) fn render_eagle_eyes_at(
             identity,
             panel_filter,
             panel_room,
-            geo.width,
+            body.width,
             scroll,
         );
         // The dock (NIGHT-engrave-10): pad to the panel's floor, then
@@ -455,6 +463,15 @@ pub(super) fn render_eagle_eyes_at(
         let mut footer = cell.borrow_mut();
         lines.append(&mut footer);
     });
+    // The stage seats (night-engrave-monitor): every body row
+    // (the whole frame below the title bar) takes the stage's left
+    // air in front of its own bytes — outside any paint — and the
+    // border's fit() pads the right side, so the spare columns of a
+    // wide terminal split into two equal margins instead of a void
+    // inside the rows.
+    for line in lines.iter_mut().skip(1) {
+        super::stage::pad(line, geo.width);
+    }
     border::wrap(lines, full_width);
     // The small screen-fit window (night-cybermaster-3) rides over
     // the wrapped frame: it replaces inner segments, never the rails.

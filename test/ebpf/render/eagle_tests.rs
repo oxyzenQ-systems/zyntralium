@@ -72,14 +72,17 @@ fn classic() -> FrameGeometry {
 /// the `=> ` focus-marker lane took the extra column.
 #[test]
 fn eagle_columns_full_width() {
-    let cols = plan_eagle_columns(100);
+    // 90: inside the option-A full rung, below the Band edition's
+    // quality rung (which owns 100 and up — its own pin below).
+    let cols = plan_eagle_columns(90);
     assert!(cols.show_total);
     assert_eq!(cols.dl_w, 10);
     // night-cybermaster-4 option A: the full rung carries the
     // retrans column at the title law's width — the label absorbs
     // dl + ul + total + retrans(1+9) + gutter.
     assert_eq!(cols.retrans_w, 9);
-    assert_eq!(cols.label_w, 100 - 7 - 3 * 11 - 10 - 2);
+    assert_eq!(cols.rtt_w, 0);
+    assert_eq!(cols.label_w, 90 - 7 - 3 * 11 - 10 - 2);
 }
 
 /// The retrans rung's boundary (night-netrunner-4, the audit's
@@ -104,6 +107,30 @@ fn eagle_columns_retrans_rung_lands_at_64() {
     assert!(cols.show_total);
     assert_eq!(cols.retrans_w, 0);
     assert_eq!(cols.label_w, 63 - 7 - 3 * 11 - 2);
+}
+
+/// The quality rung (night-engrave-monitor, the Band edition): from
+/// the stage width the table takes its FIXED stage shape — rank 7,
+/// label 29, download 10, upload 10, total 10, the retrans share
+/// cell 11, the rtt cell 16, the two-column right gutter (100 = 7 +
+/// 29 + 3 x 11 + 12 + 17 + 2) — the label absorbs nothing above it
+/// (the stage centers the table instead). One column below, the
+/// option-A full rung keeps its absorbing label and no rtt cell.
+#[test]
+fn eagle_columns_quality_rung_is_the_fixed_stage_shape() {
+    let cols = plan_eagle_columns(100);
+    assert!(cols.show_total);
+    assert_eq!(cols.label_w, 29);
+    assert_eq!(cols.retrans_w, 11);
+    assert_eq!(cols.rtt_w, 16);
+    // Wider than the stage: the SAME shape — no absorption.
+    assert_eq!(plan_eagle_columns(196), cols);
+    // One column short: the option-A rung, rtt hidden.
+    let cols = plan_eagle_columns(99);
+    assert!(cols.show_total);
+    assert_eq!(cols.retrans_w, 9);
+    assert_eq!(cols.rtt_w, 0);
+    assert_eq!(cols.label_w, 99 - 7 - 3 * 11 - 10 - 2);
 }
 
 /// TOTAL is the first column to go on narrow frames (full layout

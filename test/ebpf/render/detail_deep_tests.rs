@@ -161,6 +161,7 @@ fn retrans_column_renders_figure_or_dash() {
         dl_w: 10,
         ul_w: 10,
         retrans_w: 7,
+        rtt_w: 0,
         show_total: true,
     };
     let tcp = |cookie: Option<u64>| SocketInfo {
