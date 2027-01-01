@@ -12,10 +12,14 @@
 # manifest names are extensionless on purpose (the SHA256SUMS Unix
 # convention), one name per lane, no lane writes into another's file.
 #
-# The governance standard (docs/MASTER-ASSET-GOVERNANCE.md, section 5)
-# requires recalculating the manifests whenever an evidence file
-# changes; this script is the one recalculation recipe, so a hand-
-# edited manifest can never drift from the bytes it covers.
+# The governance standard (IP-EVIDENCE/README.md, the vault's own
+# protocol record, beside the signature-assets.md extend law for the
+# production set) requires recalculating the manifests whenever an
+# evidence file changes; this script is the one recalculation
+# recipe, so a hand-edited manifest can never drift from the bytes
+# it covers. (The pointer once named docs/MASTER-ASSET-GOVERNANCE.md
+# section 5 — a path no tree has carried; corrected here so the
+# recipe's law names a real seat.)
 #
 # Manifest format: pure `DIGEST  RELATIVE-PATH` lines, paths relative
 # to the repository root, sorted byte-wise (LC_ALL=C) for stable diffs. No
