@@ -93,14 +93,16 @@ SINK_PORT = 47311
 MSS_MAX = 1460
 
 # The legs: (name, applied upload rate, bytes to move, wall seconds). The
-# paced legs move enough super-packets for the 1-in-1024 sampler to land a
-# handful of samples (a 2-segment super-packet is ~2.9 KB, a 6-segment one
-# ~8.7 KB, a 26-segment one ~38 KB); the control's super-packets are
+# paced legs move enough super-packets for the shared 1-in-1024 per-CPU
+# tick to land a handful of samples (the law predicts ~1,000 super-packets
+# per second wherever the budget tracks the rate, ~340 per second at the
+# two-segment floor: the first run moved ~2,700 per leg and landed none,
+# so each leg now moves 6,000-8,000); the control's super-packets are
 # 64 KiB, so it moves more mass for the same sample count.
 LEGS = (
-    ("paced-1mb", "1mb", 8 * 1024 * 1024, 90),
-    ("paced-10mb", "10mb", 24 * 1024 * 1024, 60),
-    ("paced-40mb", "40mb", 100 * 1024 * 1024, 60),
+    ("paced-1mb", "1mb", 24 * 1024 * 1024, 120),
+    ("paced-10mb", "10mb", 60 * 1024 * 1024, 90),
+    ("paced-40mb", "40mb", 120 * 1024 * 1024, 90),
     ("control-1tb", "1tb", 320 * 1024 * 1024, 90),
 )
 # The largest paced bound the control must clear (the 40mb leg's).

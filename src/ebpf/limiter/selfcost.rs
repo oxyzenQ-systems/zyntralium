@@ -33,8 +33,10 @@ pub const SELF_COST_SAMPLE_SHIFT: u32 = 10;
 /// One CPU's cost row as the userspace mirror carries it (the
 /// read-side shape the fold and the bounds read over — the twin of
 /// the kernel row, the HistRowRaw discipline). 264 bytes, all-u64.
+/// `repr(C)`: the kernel row is repr(C); the mirror must be too (the
+/// histogram mirror's reordering find, night-frontier-Z31).
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
-#[repr(align(8))]
+#[repr(C)]
 pub struct SelfCostRowRaw {
     /// Verdict-path cost distribution, log2 of nanoseconds (bucket b
     /// covers [2^b, 2^(b+1)) ns) — this CPU's sampled set.

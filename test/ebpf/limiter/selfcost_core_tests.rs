@@ -241,3 +241,21 @@ fn corrected_pair_is_born_only_from_a_paired_population() {
     // publication's, the fn's arithmetic stays total.
     assert_eq!(corrected_mass(0, 1), u64::MAX);
 }
+
+/// night-frontier-Z31: the self-cost mirror rides the kernel row's
+/// offsets too — the histogram mirror's reordering find closed the
+/// class, not one struct. The size pin above passes on a reordered
+/// row; the offsets cannot.
+#[test]
+fn the_mirror_sits_at_the_kernel_row_offsets() {
+    use crate::ebpf::limiter::selfcost::SelfCostRowRaw;
+    assert_eq!(
+        core::mem::offset_of!(SelfCostRowRaw, buckets),
+        core::mem::offset_of!(SelfCostRow, buckets)
+    );
+    assert_eq!(
+        core::mem::offset_of!(SelfCostRowRaw, sum_ns),
+        core::mem::offset_of!(SelfCostRow, sum_ns)
+    );
+    assert_eq!(core::mem::offset_of!(SelfCostRow, sum_ns), 256);
+}

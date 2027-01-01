@@ -28,8 +28,8 @@ pub const HIST_SAMPLE_SHIFT: u32 = 10;
 pub const HIST_TAIL: usize = 8;
 
 /// One tail story slot, the mirror of the kernel's hist::HistTail:
-/// WHEN (ktime ns, boot-relative monotonic), HOW BIG (skb bytes),
-/// WHAT RTT (the socket's recwn word — 0 = the unmeasured sentinel),
+/// WHEN (boot-clock ns, the object's one clock domain since schema v38),
+/// HOW BIG (skb bytes), WHAT RTT (the socket's recwn word — 0 = the unmeasured sentinel),
 /// WHICH socket (the bpf cookie — the walk's ConnectionMap resolves
 /// it to an endpoint at render time; 0 = unowned, honest).
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -52,8 +52,14 @@ pub struct HistTailRaw {
 /// min/max words; the userspace read is one 816-byte map copy — a
 /// half can lag the other by an in-flight sample, the sampling
 /// resolution's own coarseness.
+/// `repr(C)` is load-bearing (night-frontier-Z31, the D33 witness's
+/// find): without it rustc reorders the fields — the tail array
+/// landed at offset 512, where the kernel's `size_sum` lives — and
+/// every exact word the JSON published read a neighbor's bytes
+/// (`sum` read a tail stamp, `max` read a tail cookie). The pins in
+/// hist_tests.rs hold every field offset to the kernel row's.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
-#[repr(align(8))]
+#[repr(C)]
 pub struct HistRowRaw {
     /// Packet-size distribution, log2 of bytes (bucket b covers
     /// [2^b, 2^(b+1)) bytes).

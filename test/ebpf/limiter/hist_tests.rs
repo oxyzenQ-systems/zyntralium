@@ -159,3 +159,42 @@ fn tail_update_fills_the_weakest_slot_strictly() {
     tail_update(&mut row, 0, 19_000, 123, 8_000);
     assert!(row.tail.iter().all(|t| t.cookie != 123));
 }
+
+/// night-frontier-Z31 (the D33 witness's find): every field of the
+/// userspace mirror sits at the kernel row's own offset. The mirror
+/// once lacked `repr(C)` and rustc reordered it — the tail array at
+/// 512, where the kernel's size_sum lives — so the JSON's exact words
+/// read their neighbors (sum read a tail stamp, max read a tail
+/// cookie) while the buckets, the two leading arrays, stayed true and
+/// every structural pin passed on them. The size pin alone cannot see
+/// a reorder; the offsets can.
+#[test]
+fn the_mirror_sits_at_the_kernel_row_offsets() {
+    use crate::ebpf::limiter::hist::{HistRowRaw, HistTailRaw};
+    macro_rules! same_offset {
+        ($($field:ident),* $(,)?) => {
+            $(
+                assert_eq!(
+                    core::mem::offset_of!(HistRowRaw, $field),
+                    core::mem::offset_of!(HistRow, $field),
+                    concat!("HistRowRaw.", stringify!($field), " moved off the kernel row")
+                );
+            )*
+        };
+    }
+    same_offset!(size, srtt, size_sum, size_min, size_max, srtt_sum, srtt_min, srtt_max, tail);
+    assert_eq!(core::mem::offset_of!(HistTailRaw, ts_ns), core::mem::offset_of!(hist::HistTail, ts_ns));
+    assert_eq!(core::mem::offset_of!(HistTailRaw, size), core::mem::offset_of!(hist::HistTail, size));
+    assert_eq!(
+        core::mem::offset_of!(HistTailRaw, srtt_us),
+        core::mem::offset_of!(hist::HistTail, srtt_us)
+    );
+    assert_eq!(
+        core::mem::offset_of!(HistTailRaw, cookie),
+        core::mem::offset_of!(hist::HistTail, cookie)
+    );
+    // The schema's own numbers, named once more from the offsets.
+    assert_eq!(core::mem::offset_of!(HistRow, size_sum), 512);
+    assert_eq!(core::mem::offset_of!(HistRow, size_max), 528);
+    assert_eq!(core::mem::offset_of!(HistRow, tail), 560);
+}
