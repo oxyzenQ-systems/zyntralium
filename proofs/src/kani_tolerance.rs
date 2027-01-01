@@ -37,9 +37,7 @@
 //!   refuses a bound for, because the ladder states no ceiling there.
 
 use crate::selfcost_core::cost_bucket;
-use crate::selfcost_tolerance_core::{
-    ALIAS_GRID, TOLERANCE_LADDER, ToleranceRung, alias_phases, certified_rung,
-};
+use crate::selfcost_tolerance_core::{TOLERANCE_LADDER, ToleranceRung, certified_rung};
 
 /// THE SELECTION LAW: for every sample count, the selected rung is
 /// reached (the count meets its requirement), no higher rung is
