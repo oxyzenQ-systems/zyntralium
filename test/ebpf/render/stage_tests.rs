@@ -61,19 +61,73 @@ fn pad_seats_a_line_without_touching_a_narrow_frame() {
     assert_eq!(odd, "row", "the odd spare column is the right side's");
 }
 
-/// The pad obeys the frame's zero-heap law: a pooled line seated on
-/// the stage every round stops carving once its capacity is warm.
+/// The pad obeys the frame's zero-heap law: on a line whose capacity
+/// is warm, the stage's left air goes in without a heap event — the
+/// insert is in place. (The line is the pin's own: the test binary's
+/// shared pool may be full of other tests' short lines, and a line
+/// the full pool refuses would make a pool-sourced pin count the
+/// pool's state, not the pad's law.)
 #[test]
 fn pad_holds_the_zero_heap_law() {
-    let round = || {
-        let mut line = super::super::pooled_line();
+    let mut line = String::with_capacity(1024);
+    line.push('x');
+    pad(&mut line, 196);
+    pad(&mut line, 400);
+    let before = super::super::alloc_lens::ALLOCS.load(Ordering::Relaxed);
+    for _ in 0..64 {
+        line.clear();
         line.push('x');
         pad(&mut line, 196);
         pad(&mut line, 400);
-        super::super::recycle_line(line);
+        pad(&mut line, 76);
+    }
+    assert_eq!(
+        super::super::alloc_lens::ALLOCS.load(Ordering::Relaxed) - before,
+        0,
+        "the stage pad writes into the warm line only"
+    );
+    let _ = super::super::pooled_line();
+}
+
+/// The law holds on a REAL wide frame: composing the 200-column frame
+/// round after round, recycling its lines the way the live loop does,
+/// stops carving once the pool is warm — the stage's air costs no
+/// heap event at any width.
+#[test]
+fn a_wide_frame_holds_the_zero_heap_law() {
+    // The live loop's own shape: the fixtures, the session, the
+    // scroll state, and the frame vector are built ONCE and reused
+    // round over round (the bench pins' discipline — a fixture built
+    // inside the counted round would count its own construction, not
+    // the frame's composition), and the spent lines return to the
+    // pool exactly as the live loop returns them.
+    let summary = summary(7001, 1_400_000, 240_000);
+    let identity = identity();
+    let mut session = SessionState::new();
+    let mut scroll = ScrollState::new();
+    let mut lines = Vec::new();
+    let mut round = || {
+        render_eagle_eyes_at(
+            &mut lines,
+            &summary,
+            &[],
+            &identity,
+            None,
+            Duration::from_secs(1),
+            Duration::from_secs(1),
+            &mut session,
+            &BaselineLane::new(),
+            Duration::from_secs(70),
+            FrameGeometry {
+                width: 200,
+                height: 30,
+            },
+            &mut scroll,
+        );
+        super::super::recycle_frame_lines(&mut lines);
     };
     let mut settled = false;
-    for _ in 0..32 {
+    for _ in 0..64 {
         let before = super::super::alloc_lens::ALLOCS.load(Ordering::Relaxed);
         round();
         settled = super::super::alloc_lens::ALLOCS.load(Ordering::Relaxed) == before;
@@ -83,14 +137,14 @@ fn pad_holds_the_zero_heap_law() {
     }
     assert!(
         settled,
-        "the pooled line never stopped growing over 32 rounds"
+        "the 200-column frame never stopped carving over 64 rounds"
     );
     let before = super::super::alloc_lens::ALLOCS.load(Ordering::Relaxed);
     round();
     assert_eq!(
         super::super::alloc_lens::ALLOCS.load(Ordering::Relaxed) - before,
         0,
-        "the stage pad writes into the warm line only"
+        "the stage-padded frame composes without a heap event"
     );
 }
 

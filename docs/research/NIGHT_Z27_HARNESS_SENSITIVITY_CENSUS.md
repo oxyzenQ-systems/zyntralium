@@ -106,7 +106,7 @@ is `9 of 9`.
 |----|--------------|--------|-----------|
 | R1-clz-bucket-edge-shifted | the histogram ladder's rung-10 boundary shifted one bit (`1 << 10` → `1 << 11`) | `ebpf/src/hist.rs` | the `size_bucket_is_ilog2` pin — a 1500-byte packet lands one bucket low |
 | R2-quantile-bound-off-by-one | the quantile read's completing-edge `>=` weakened to `>` | `src/ebpf/limiter/hist.rs` | the `quantile_read_is_exact_at_the_boundary` pin — the 950/1000 edge reads one bucket high |
-| R3-footer-peak-columns-swapped | the footer's `dl \| ul` peak pair swapped | `src/ebpf/render/footer_grip.rs` | the `rate_columns_divide_by_the_measured_span_not_the_cadence` pin — the ordered pair reads the figures backwards |
+| R3-footer-peak-columns-swapped | the footer's `dl \| ul` peak pair swapped | `src/ebpf/render/footer_grip.rs` | the `rate_columns_divide_by_the_measured_span_not_the_cadence` pin — the ordered pair reads the figures backwards (night-engrave-monitor: the pair moved from the engraved footer to the status strip, `src/ebpf/render/strip.rs`; the census entry followed, same id) |
 | R4-sanitize-bidi-guard-narrowed | the Trojan-Source guard arm narrowed (`0x202A..=0x202E` → `..=0x202D`) | `src/output/sanitize.rs` | the `test_sanitize_comm_replaces_every_bidi_format_char` pin — an RLO walks past the gate |
 
 The two tiers answer the owner's four named fault classes with

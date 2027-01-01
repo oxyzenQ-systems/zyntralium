@@ -259,18 +259,21 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
         {
             "id": "R3-footer-peak-columns-swapped",
             "tier": TIER_BATTERY,
-            "file": "src/ebpf/render/footer_grip.rs",
+            # night-engrave-monitor: the peak pair left the engraved
+            # footer for the status strip (render/strip.rs) — the id
+            # keeps its name so the Z27 record stays addressable.
+            "file": "src/ebpf/render/strip.rs",
             "anchor": (
-                "        push_session_rate(&mut line, census.peak_dl);\n"
-                '        line.push_str(" | ");\n'
-                "        push_session_rate(&mut line, census.peak_ul);"
+                "    push_rate(&mut seg, census.peak_dl);\n"
+                '    seg.push_str(" | ");\n'
+                "    push_rate(&mut seg, census.peak_ul);"
             ),
             "replacement": (
-                "        push_session_rate(&mut line, census.peak_ul);\n"
-                '        line.push_str(" | ");\n'
-                "        push_session_rate(&mut line, census.peak_dl);"
+                "    push_rate(&mut seg, census.peak_ul);\n"
+                '    seg.push_str(" | ");\n'
+                "    push_rate(&mut seg, census.peak_dl);"
             ),
-            "fault": "the dl | ul column pair swapped in the footer's peak line",
+            "fault": "the dl | ul column pair swapped in the status strip's peak segment",
             "law": "the ordered pair reads download first, upload second",
             "instrument": cargo
             + ["--bin", "zyntralium", "rate_columns_divide_by_the_measured_span_not_the_cadence"],
