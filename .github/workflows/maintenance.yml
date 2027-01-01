@@ -705,8 +705,24 @@ jobs:
           # stages the same way (explicit path — never a glob); an
           # unchanged catalog adds as a no-op.
           git add repos-for-ci
-          title="chore(deps): maintenance deps weekly"
-          message="${title}"
+          # night-cleaning-2 (the zenictra production line, the style
+          # port): the weekly commit speaks the estate's shared shape —
+          # the lock-refresh title, the body naming what this lane
+          # proved, and the oQs-BW1 sign-off closing the trailer
+          # block — while the address verdict keeps riding the body
+          # every pass (night-solid-defense-2, unchanged below).
+          title="chore(deps): the weekly lock refresh"
+          body="scripts/ci/sweep-cargo-workspaces.sh refreshed every
+          tracked Cargo.lock; the parity rider proved the prebuilt
+          lane against the swept ebpf/ tree; the oQs-BW1 refresher
+          re-tested the repos-for-ci address pool. Format, lint,
+          tests and the deny policies ran green on this tree in the
+          validate job before this branch pushed; the dispatched
+          required check (build.sh check-all -q) gives every oQs
+          Guard lane the full verdict on the PR head - green merges
+          this lane automatically, red closes it with one decision
+          left to the owner."
+          message="${title}"$'\n\n'"${body}"
           # night-solid-defense-2: the note ships every pass, so the
           # address verdict (the moved summaries, or the explicit quiet
           # line) rides the commit body every week - the one
@@ -714,7 +730,11 @@ jobs:
           if test -f "${RUNNER_TEMP}/oqsbw1-note/oqsbw1-address-note.txt"; then
             message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/oqsbw1-note/oqsbw1-address-note.txt")"
           fi
-          git commit -m "${message}"
+          message="${message}"$'\n\n'"Signed-off-by: oQs-BW1 <130107241+oxyzenQ@users.noreply.github.com>"
+          # the author split (the zenictra shape): oQs-BW1 authored,
+          # github-actions[bot] committed - the committer rides the
+          # git config pair set above, the author rides this flag.
+          git commit --author="oQs-BW1 <130107241+oxyzenQ@users.noreply.github.com>" -m "${message}"
           # night-master-infra-1 (the zylaxium production line, the
           # bit-to-bit port): the weekly commit lands on the DATED
           # lane branch chore/deps-YYYY-MM-DD, never direct on main,
@@ -746,7 +766,7 @@ jobs:
           (GitHub's auto-delete setting never fires for a job-token
           merge)."
           if ! pr_url="$(gh pr create --repo "$REPO" --base main \
-              --head "$BRANCH" --title "$title" --body "$body" 2>&1)"; then
+              --head "$BRANCH" --title "${title} ($(date -u +%Y-%m-%d))" --body "$body" 2>&1)"; then
             echo "::error::the pull request could not be opened: ${pr_url}"
             echo "::error::if the error reads 'GitHub Actions is not permitted to"
             echo "::error::create or approve pull requests', the repository setting"
