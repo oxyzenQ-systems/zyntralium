@@ -77,6 +77,18 @@ mod quic_tests;
 #[path = "during_tests.rs"]
 mod during_tests;
 
+// night-frontier-Z31 (D34 — the boot-clock span, schema v38): the
+// clock-domain law's rootless pins, bootclock_tests.rs — a span
+// keeping its wall promise across a sleep (the kernel core and the
+// userspace classifier held to one verdict while the monotonic clock
+// would still be inside the span), the exact edge, the wall bridge's
+// round trip, and the bridge surviving a sleep. The kernel core is
+// the sibling's single inclusion (the duplicate-mod law); the live
+// leg rides scripts/supermassive/verifier-bootclock-test.py.
+#[cfg(test)]
+#[path = "bootclock_tests.rs"]
+mod bootclock_tests;
+
 // night-spark-2 (RECWN, schema v25 — Receive Window Control, the
 // quota saver's Layer 1): the pure window core compiles from
 // ebpf/src/recwn.rs the same way, pinned rootlessly by

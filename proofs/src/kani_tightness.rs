@@ -296,8 +296,8 @@ fn layer1_window_gate_necessity_the_standing_contrapositive() {
     let win = PolicyWindow {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: start,
-        end_mono_ns: end,
+        start_boot_ns: start,
+        end_boot_ns: end,
         start_s: 0,
         end_s: 0,
     };

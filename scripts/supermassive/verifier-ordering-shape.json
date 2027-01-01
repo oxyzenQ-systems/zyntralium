@@ -37,28 +37,28 @@
   "enforce_helpers.rs": {
    "rmw_sites": [
     {
-     "line": 497,
+     "line": 500,
      "method": "fetch_add",
      "orderings": [
       "Relaxed"
      ]
     },
     {
-     "line": 503,
+     "line": 506,
      "method": "fetch_add",
      "orderings": [
       "Relaxed"
      ]
     },
     {
-     "line": 523,
+     "line": 526,
      "method": "fetch_add",
      "orderings": [
       "Relaxed"
      ]
     },
     {
-     "line": 528,
+     "line": 531,
      "method": "fetch_add",
      "orderings": [
       "Relaxed"
@@ -248,14 +248,14 @@
   "rate_ring.rs": {
    "rmw_sites": [
     {
-     "line": 160,
+     "line": 161,
      "method": "fetch_add",
      "orderings": [
       "AcqRel"
      ]
     },
     {
-     "line": 169,
+     "line": 170,
      "method": "compare_exchange",
      "orderings": [
       "AcqRel",
@@ -263,14 +263,14 @@
      ]
     },
     {
-     "line": 175,
+     "line": 176,
      "method": "swap",
      "orderings": [
       "AcqRel"
      ]
     },
     {
-     "line": 180,
+     "line": 181,
      "method": "fetch_add",
      "orderings": [
       "AcqRel"

@@ -109,9 +109,9 @@ pub struct RingSeries {
     pub peak_bytes: u64,
 }
 
-/// Derive the series for one ring at `now` (the same monotonic
-/// nanoseconds the watchdog comparison rides — CLOCK_MONOTONIC, the
-/// clock bpf_ktime_get_ns reads).
+/// Derive the series for one ring at `now` (the same boot-clock
+/// nanoseconds the watchdog comparison rides — CLOCK_BOOTTIME, the
+/// clock bpf_ktime_get_boot_ns reads; schema v38).
 pub fn ring_series(ring: &RateRingRaw, now: u64) -> RingSeries {
     let w = now / RATE_RING_WINDOW_NS;
     let mut out = RingSeries {

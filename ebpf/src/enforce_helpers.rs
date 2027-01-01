@@ -62,7 +62,7 @@
 //
 use aya_ebpf::EbpfContext as _;
 use aya_ebpf::bindings::{__sk_buff, bpf_sock};
-use aya_ebpf::helpers::{bpf_get_socket_cookie, bpf_ktime_get_ns};
+use aya_ebpf::helpers::{bpf_get_socket_cookie, bpf_ktime_get_boot_ns};
 use aya_ebpf::maps::HashMap;
 use aya_ebpf::maps::LruHashMap;
 use aya_ebpf::programs::SkBuffContext;
@@ -363,9 +363,12 @@ pub(crate) fn ecn_rescue(
 /// the kernel pre-creates Array entries; the belt stays) ENFORCES:
 /// the row's default state, never an unlimited pass born from a
 /// bookkeeping miss. SPAN rows pass offset 0 — the core ignores
-/// it, the drift-free translation is the whole point.
+/// it, the drift-free translation is the whole point. The `now`
+/// word is the boot clock (schema v38, D34): monotonic time plus the
+/// suspend total, the domain the bridge is stamped against and the
+/// spans are translated into.
 #[inline(always)]
-pub(crate) fn window_gate(cgroup_id: &u32, now_mono_ns: u64) -> bool {
+pub(crate) fn window_gate(cgroup_id: &u32, now_boot_ns: u64) -> bool {
     match policy_window.get_ptr(cgroup_id) {
         None => true,
         Some(w) => {
@@ -378,11 +381,11 @@ pub(crate) fn window_gate(cgroup_id: &u32, now_mono_ns: u64) -> bool {
                     // SAFETY: the pre-created Array entry's value —
                     // the same stable-memory read the deadline gate
                     // rides; a plain u64 copy, no aliasing.
-                    Some(off) => during::window_active(win, now_mono_ns, unsafe { *off }),
+                    Some(off) => during::window_active(win, now_boot_ns, unsafe { *off }),
                     None => true,
                 }
             } else {
-                during::window_active(win, now_mono_ns, 0)
+                during::window_active(win, now_boot_ns, 0)
             }
         }
     }
@@ -438,7 +441,7 @@ pub(crate) fn hist_sample_due() -> bool {
 /// lane never owned stays rowless and unmeasured. The tail story
 /// slot records EVERY sampled packet's size event (the worst-8-by-
 /// size rows, the socket cookie the skb's own helper names — the
-/// same socket the peek rode — and the ktime stamp; srtt 0 in a
+/// same socket the peek rode — and the boot-clock stamp; srtt 0 in a
 /// slot = the unmeasured sentinel). No early returns: the tail
 /// exists independent of the RTT lane's reach. A full LRU (2048
 /// leaf cgroups under observation) drops the sample, the honest
@@ -539,14 +542,17 @@ pub(crate) fn hist_record(
             );
         }
     }
-    // The tail story row (night-frontier-Z1): WHEN (ktime), HOW BIG
-    // (pkt_len), WHAT RTT (the peek's word or the unmeasured 0), on
-    // WHICH socket (the skb helper's own cookie — the proven ctx
-    // form, the same socket the peek rode; 0 = unowned, honest).
+    // The tail story row (night-frontier-Z1): WHEN (the boot clock,
+    // the object's one clock domain since night-frontier-Z31 / schema
+    // v38), HOW BIG (pkt_len), WHAT RTT (the peek's word or the
+    // unmeasured 0), on WHICH socket (the skb helper's own cookie —
+    // the proven ctx form, the same socket the peek rode; 0 =
+    // unowned, honest).
     // SAFETY: the program's own context pointer — the helper reads
     // the skb's socket, no store, no lifetime escape.
     let cookie = unsafe { bpf_get_socket_cookie(ctx.as_ptr()) };
-    // SAFETY: the plain ktime helper — a clock read, no memory touch.
-    let ts_ns = unsafe { bpf_ktime_get_ns() };
+    // SAFETY: the plain boot-clock helper — a clock read, no memory
+    // touch.
+    let ts_ns = unsafe { bpf_ktime_get_boot_ns() };
     hist::tail_update(row, pkt_len, u64::from(srtt_us), cookie, ts_ns);
 }

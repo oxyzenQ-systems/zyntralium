@@ -17,8 +17,16 @@ pub fn default_burst(rate_bps: u64) -> u64 {
     rate_bps.clamp(BURST_FLOOR_BYTES, BURST_CEIL_BYTES)
 }
 
-/// Get monotonic time in nanoseconds (CLOCK_MONOTONIC).
-pub fn monotonic_ns() -> u64 {
+/// Get the boot clock in nanoseconds (CLOCK_BOOTTIME): monotonic
+/// time PLUS the suspend total — the kernel clock domain
+/// `bpf_ktime_get_boot_ns` reads, so every word userspace writes
+/// into or compares against a kernel map stamp rides the same clock
+/// (schema v38, night-frontier-Z31 / D34; before it this reader and
+/// the object both rode CLOCK_MONOTONIC, which does not count
+/// suspend). The one userspace reader of the kernel clock domain:
+/// spans, the wall bridge, the rate ring, the watchdog, and the
+/// depth tail all flow through here so tests can inject theirs.
+pub fn boottime_ns() -> u64 {
     let mut ts = libc::timespec {
         tv_sec: 0,
         tv_nsec: 0,
@@ -27,7 +35,7 @@ pub fn monotonic_ns() -> u64 {
     // exact expected size — a fixed-initialized local; the clock
     // needs no resource and a failure reads zero below.
     unsafe {
-        if libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut ts) != 0 {
+        if libc::clock_gettime(libc::CLOCK_BOOTTIME, &mut ts) != 0 {
             return 0;
         }
     }

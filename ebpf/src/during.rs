@@ -33,29 +33,31 @@
 // kind a pinned row may carry — a DAILY row written by an older
 // build keeps its hours, a dormant future span keeps sleeping —
 // because a grammar change must never narrow a map (the
-// read-side belt). The restore lane re-translates both shapes
-// out of a state file's wall form, so the kinds remain
-// reachable, just not creatable from the flag.
+// read-side belt). No writer creates those shapes today; the
+// verdict keeps honoring them so a row an older build pinned is
+// never silently re-read.
 //
-// THE TWO STORAGE SHAPES, and why they differ. A SPAN (the
-// duration the flag writes, and the restore lane's re-translated
-// wall deadlines) has absolute ends, so userspace pre-translates
-// its wall instants into the kernel's monotonic clock at apply
-// time, and the datapath compares ktime against them directly
-// (bpf_ktime_get_ns and the userspace CLOCK_MONOTONIC read are
-// the same clock domain, so NTP slew and manual `date -s` cannot
-// move a span by a single nanosecond — a hardening over the
-// design brief's original one-word sketch; the residue that
-// remains is stated: monotonic time does not count suspend, so a
-// span on a host that sleeps outlives its wall-calendar promise
-// by exactly the slept time).
+// THE TWO STORAGE SHAPES, and why they differ. A SPAN (the duration
+// the flag writes) has absolute ends, so userspace pre-translates
+// its instants into the kernel's BOOT clock at apply time (schema
+// v38, night-frontier-Z31 / D34: bpf_ktime_get_boot_ns and the
+// userspace CLOCK_BOOTTIME read are the same clock domain —
+// monotonic time PLUS the suspend total — so NTP slew and manual
+// `date -s` cannot move a span by a single nanosecond, and a host
+// that sleeps no longer has its span outlive its wall promise by
+// the slept time: the residue the v23 ledger stated, closed). The
+// object reads this one clock everywhere (the verdict's `now`, the
+// tail stamp, the mirror's brackets) — no two map words can
+// disagree about "now".
 // A DAILY window recurs forever, so no pre-translation can name
 // its next edge; the datapath reads the wall through the offset
-// bridge (wall = ktime + wall_minus_mono_ns, a one-entry pinned
-// Array userspace re-stamps at every attach and apply — the CLI
-// visit IS the refresh channel) and reduces it to seconds-of-day.
-// Daily rows ride only builds older than the revision now (the
-// flag cannot create them; a state file still restores them).
+// bridge (wall = boot clock + wall_minus_boot_ns, a one-entry
+// pinned Array userspace re-stamps at every attach and apply — the
+// CLI visit IS the refresh channel) and reduces it to
+// seconds-of-day. Daily rows ride only builds older than the
+// revision now (the flag cannot create them; the verdict honors
+// every kind a pinned row may carry — the read-side belt, a grammar
+// change must never narrow a map).
 //
 // THE MARGIN LAW (the drift residue, paid honestly). Between CLI
 // visits the offset ages: NTP slew is bounded around 500 ppm
@@ -80,7 +82,7 @@
 
 // ━━ The window row (the shared layout contract) ━━
 
-/// The window kind: an absolute monotonic span (duration and date
+/// The window kind: an absolute boot-clock span (duration and date
 /// shapes — start inclusive, end exclusive). The default kind, so a
 /// zeroed row is a zero-length span that enforces nothing extra
 /// (start == end is the never-active belt for spans too).
@@ -95,7 +97,9 @@ pub const WINDOW_KIND_DAILY: u32 = 1;
 /// use; one shared map both hooks read, a row's two legs share one
 /// window — the design brief section 8.1 dormancy law).
 ///
-/// SPAN rows set `start_mono_ns`/`end_mono_ns` (translated at apply;
+/// SPAN rows set `start_boot_ns`/`end_boot_ns` (translated at apply
+/// into the boot clock — monotonic plus the suspend total, the
+/// object's one clock domain since schema v38;
 /// `start == 0` means "started at apply" and the CLI never writes
 /// an empty span — the parse family refuses zero and past-ends).
 /// DAILY rows set `start_s`/`end_s` (seconds-of-day, the window
@@ -118,10 +122,10 @@ pub struct PolicyWindow {
     /// Explicit zero pad (never read): keeps all 32 bytes
     /// initialized for the userspace Pod twin.
     pub reserved: u32,
-    /// SPAN: inclusive start, monotonic ns. DAILY: unused (zero).
-    pub start_mono_ns: u64,
-    /// SPAN: exclusive end, monotonic ns. DAILY: unused (zero).
-    pub end_mono_ns: u64,
+    /// SPAN: inclusive start, boot-clock ns. DAILY: unused (zero).
+    pub start_boot_ns: u64,
+    /// SPAN: exclusive end, boot-clock ns. DAILY: unused (zero).
+    pub end_boot_ns: u64,
     /// DAILY: window start, seconds-of-day UTC (inclusive). SPAN:
     /// unused (zero).
     pub start_s: u32,
@@ -224,11 +228,11 @@ pub fn daily_active_rel(rel: u64, len: u64, margin_ns: u64) -> bool {
 
 /// The window verdict for one packet, the whole gate in one call.
 ///
-/// * SPAN: active iff `start_mono_ns <= now_mono_ns <
-///   end_mono_ns` — inclusive start, exclusive end, no margin (the
-///   monotonic translation is drift-free; a zero-length span is
+/// * SPAN: active iff `start_boot_ns <= now_boot_ns <
+///   end_boot_ns` — inclusive start, exclusive end, no margin (the
+///   boot-clock translation is drift-free; a zero-length span is
 ///   the never-active belt above).
-/// * DAILY: the wall is `now_mono_ns + wall_offset_ns`
+/// * DAILY: the wall is `now_boot_ns + wall_offset_ns`
 ///   (saturating — a corrupt offset can produce an arbitrary
 ///   position-in-day but never an overflow panic), reduced to
 ///   seconds-of-day and compared with the margin law.
@@ -238,15 +242,16 @@ pub fn daily_active_rel(rel: u64, len: u64, margin_ns: u64) -> bool {
 ///
 /// `wall_offset_ns` is ignored for SPAN rows (the callers pass 0;
 /// the parameter rides one signature so the datapath site is a
-/// single call).
+/// single call). `now_boot_ns` is the object's one clock (schema
+/// v38): monotonic plus the suspend total.
 #[inline(always)]
-pub fn window_active(win: &PolicyWindow, now_mono_ns: u64, wall_offset_ns: u64) -> bool {
+pub fn window_active(win: &PolicyWindow, now_boot_ns: u64, wall_offset_ns: u64) -> bool {
     match win.kind {
         WINDOW_KIND_DAILY => {
-            let wall = now_mono_ns.saturating_add(wall_offset_ns);
+            let wall = now_boot_ns.saturating_add(wall_offset_ns);
             daily_active(wall_of_day_ns(wall), win.start_s, win.end_s, FIRE_EARLY_NS)
         }
-        WINDOW_KIND_SPAN => now_mono_ns >= win.start_mono_ns && now_mono_ns < win.end_mono_ns,
+        WINDOW_KIND_SPAN => now_boot_ns >= win.start_boot_ns && now_boot_ns < win.end_boot_ns,
         // Unknown kind: enforce — today's behavior exactly (the
         // absent-entry verdict); the feature refines enforcement,
         // never degrades it. Garbage fields under a garbage kind
@@ -268,7 +273,7 @@ pub fn window_active(win: &PolicyWindow, now_mono_ns: u64, wall_offset_ns: u64) 
 // during_tests.rs) both pin these laws against THIS file — one copy,
 // two trees, the math.rs POLICY_FLAG_PER_SOCKET precedent verbatim.
 
-/// Has a SPAN ended (monotonic `now_mono_ns` at or past its
+/// Has a SPAN ended (boot-clock `now_boot_ns` at or past its
 /// exclusive end)? The sweep predicate: an ended span rides the
 /// unstrict/reclaim path; a DAILY window never ends (returns
 /// false), and a not-yet-started span returns false too — a
@@ -276,8 +281,8 @@ pub fn window_active(win: &PolicyWindow, now_mono_ns: u64, wall_offset_ns: u64) 
 /// day arrives, exactly the dormancy law the design brief pins.
 #[allow(dead_code)]
 #[inline(always)]
-pub fn span_ended(win: &PolicyWindow, now_mono_ns: u64) -> bool {
-    win.kind == WINDOW_KIND_SPAN && now_mono_ns >= win.end_mono_ns
+pub fn span_ended(win: &PolicyWindow, now_boot_ns: u64) -> bool {
+    win.kind == WINDOW_KIND_SPAN && now_boot_ns >= win.end_boot_ns
 }
 
 /// Is a window ACTIVE-BUT-NOT-STARTED (a dormant future span)? The
@@ -285,6 +290,6 @@ pub fn span_ended(win: &PolicyWindow, now_mono_ns: u64) -> bool {
 /// acts on it (`span_ended` above is the only removal predicate).
 #[allow(dead_code)]
 #[inline(always)]
-pub fn span_dormant(win: &PolicyWindow, now_mono_ns: u64) -> bool {
-    win.kind == WINDOW_KIND_SPAN && now_mono_ns < win.start_mono_ns
+pub fn span_dormant(win: &PolicyWindow, now_boot_ns: u64) -> bool {
+    win.kind == WINDOW_KIND_SPAN && now_boot_ns < win.start_boot_ns
 }

@@ -2683,7 +2683,7 @@ def _hist_null_facts(target_id=None) -> str:
         )
         entries = _hist_dump_entries(p)
         if entries and entries[0].get("value"):
-            facts.append(f"schema_stamp={entries[0]['value'][0]} (expected 35 = schema v35)")
+            facts.append(f"schema_stamp={entries[0]['value'][0]} (expected 38 = schema v38)")
         else:
             facts.append(f"schema_stamp=unreadable (rc={p.returncode}, empty or unparsable dump)")
     except (OSError, subprocess.TimeoutExpired):
@@ -2843,14 +2843,15 @@ def stage_server_histogram():
         def _run():
             traffic["bytes"] = py_download(8.0, name="a")
 
-        t0 = time.monotonic()
+        # CLOCK_BOOTTIME: the kernel tail stamp's own clock domain (schema v38).
+        t0 = time.clock_gettime(time.CLOCK_BOOTTIME)
         worker = threading.Thread(target=_run, daemon=True)
         worker.start()
         time.sleep(2.0)  # the worker settles inside A; the sampler accrues
         rc, stdout, stderr = run_zel_headless(
             ["eagle-eyes", f"cg:{a_id}", "--depth", "--print-json"], timeout=60
         )
-        t1 = time.monotonic()
+        t1 = time.clock_gettime(time.CLOCK_BOOTTIME)
         worker.join(timeout=30)
         return traffic["bytes"], rc, stdout, stderr, t0, t1
 
@@ -3042,9 +3043,11 @@ def stage_server_histogram():
     dl2 = ((hist2.get("download") or {}).get("size") or {}).get("samples", 0)
     ul2 = ((hist2.get("upload") or {}).get("size") or {}).get("samples", 0)
     slots2 = _tail_slots(hist2)
-    # The session window in ktime ns: CLOCK_MONOTONIC seconds are the
-    # same boot-relative clock bpf_ktime_get_ns rides; the 2 s slack
-    # covers the read's own walk time and any clock-read ordering.
+    # The session window in boot-clock ns: CLOCK_BOOTTIME is the same
+    # clock bpf_ktime_get_boot_ns rides (schema v38 — monotonic plus
+    # the suspend total; the stamps and the brackets ride one domain);
+    # the 2 s slack covers the read's own walk time and any clock-read
+    # ordering.
     win_lo, win_hi = int((t0 - 2.0) * 1e9), int((t1 + 2.0) * 1e9)
     in_window = [s for _, s in slots2 if win_lo <= s.get("ts_ns", 0) <= win_hi]
     stale = len(slots2) - len(in_window)

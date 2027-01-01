@@ -11,7 +11,7 @@
 
 use crate::ebpf::display_lines::format_duration_compact;
 use crate::ebpf::limiter::types::PolicyWindowRaw;
-use crate::ebpf::limiter::{format_wall_utc_iso, wall_minus_mono, window_state};
+use crate::ebpf::limiter::{format_wall_utc_iso, wall_minus_boot, window_state};
 use crate::json::write::{write_number, write_string};
 
 /// One row's window as JSON (night-during, schema v23 — the
@@ -19,12 +19,12 @@ use crate::json::write::{write_number, write_string};
 /// pins own ("active" / "dormant" / "outside" / "expired"), and
 /// the shape's own fields — a span's WALL instants (ns since
 /// epoch, reconstructed through the same offset pair the twin
-/// uses; the monotonic deadlines a map row carries would be
+/// uses; the boot-clock deadlines a map row carries would be
 /// meaningless to a script and across reboots alike), a daily
 /// window's seconds-of-day pair.
-pub(super) fn window_json(win: &PolicyWindowRaw, wall_now: u64, mono_now: u64) -> WindowJson {
-    let offset = wall_minus_mono(wall_now, mono_now);
-    let state = window_state(win, wall_now, mono_now);
+pub(super) fn window_json(win: &PolicyWindowRaw, wall_now: u64, boot_now: u64) -> WindowJson {
+    let offset = wall_minus_boot(wall_now, boot_now);
+    let state = window_state(win, wall_now, boot_now);
     match win.kind {
         crate::ebpf::limiter::types::WINDOW_KIND_DAILY => WindowJson {
             kind: "daily",
@@ -44,14 +44,14 @@ pub(super) fn window_json(win: &PolicyWindowRaw, wall_now: u64, mono_now: u64) -
             // wall-ns end). An expired span reads during "0s" — the
             // honest floor, the sweep's pending state the state
             // field already names.
-            let end_wall_ns = win.end_mono_ns.saturating_add(offset);
+            let end_wall_ns = win.end_boot_ns.saturating_add(offset);
             WindowJson {
                 kind: "span",
                 state,
-                start_wall_ns: Some(win.start_mono_ns.saturating_add(offset)),
+                start_wall_ns: Some(win.start_boot_ns.saturating_add(offset)),
                 end_wall_ns: Some(end_wall_ns),
                 during: Some(format_duration_compact(
-                    win.end_mono_ns.saturating_sub(mono_now),
+                    win.end_boot_ns.saturating_sub(boot_now),
                 )),
                 expires_at_utc: Some(format_wall_utc_iso(end_wall_ns)),
                 start_s: None,

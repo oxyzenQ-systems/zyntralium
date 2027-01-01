@@ -306,7 +306,12 @@ fn test_schema_version_constant() {
     // SelfCostRow shape reused whole), the existing rows
     // byte-identical to v36 — the forced reload re-pins the full
     // v37 map set.
-    assert_eq!(SCHEMA_VERSION_EXPECTED, 37);
+    // v38 (night-frontier-Z31, D34): the clock domain moves to the
+    // boot clock (monotonic plus the suspend total) — every row
+    // byte-identical to v37, the span words re-read in the new
+    // domain; the bump is the belt against a v37 object under a
+    // v38 binary. The forced reload re-pins the v38 set.
+    assert_eq!(SCHEMA_VERSION_EXPECTED, 38);
 }
 
 // ── night-spark-4, schema v26: the CE ledger's layout pins ─────────
@@ -381,11 +386,11 @@ fn policy_window_raw_layout_is_pinned() {
     );
     assert_eq!(core::mem::offset_of!(PolicyWindowRaw, reserved), 4);
     assert_eq!(
-        core::mem::offset_of!(PolicyWindowRaw, start_mono_ns),
+        core::mem::offset_of!(PolicyWindowRaw, start_boot_ns),
         8,
         "the u64 pair sits at the 8-aligned offsets"
     );
-    assert_eq!(core::mem::offset_of!(PolicyWindowRaw, end_mono_ns), 16);
+    assert_eq!(core::mem::offset_of!(PolicyWindowRaw, end_boot_ns), 16);
     assert_eq!(core::mem::offset_of!(PolicyWindowRaw, start_s), 24);
     assert_eq!(core::mem::offset_of!(PolicyWindowRaw, end_s), 28);
     // The kinds: SPAN is 0 so the all-zero Default row is the
@@ -399,8 +404,8 @@ fn policy_window_raw_layout_is_pinned() {
         PolicyWindowRaw {
             kind: 0,
             reserved: 0,
-            start_mono_ns: 0,
-            end_mono_ns: 0,
+            start_boot_ns: 0,
+            end_boot_ns: 0,
             start_s: 0,
             end_s: 0
         }
@@ -410,8 +415,8 @@ fn policy_window_raw_layout_is_pinned() {
     let row = PolicyWindowRaw {
         kind: WINDOW_KIND_DAILY,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: 0,
+        start_boot_ns: 0,
+        end_boot_ns: 0,
         start_s: 9 * 3600,
         end_s: 17 * 3600,
     };

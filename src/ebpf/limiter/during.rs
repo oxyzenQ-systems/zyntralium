@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The --during userspace half (night-during, schema v23; the
-//! owner's duration-only revision): the wall-to-monotonic
+//! owner's duration-only revision; the boot-clock domain since
+//! schema v38, night-frontier-Z31 / D34): the wall-to-boot-clock
 //! translation the apply path writes and the verdict twin the
 //! probe/status surfaces read. The grammar lives in the
 //! during_parse sibling (the parse.rs discipline one feature
@@ -14,24 +15,23 @@
 //!
 //! The translation (during_to_window): the flag's only shape is
 //! the DURATION (a span starting at the apply instant). The
-//! Span/Daily arms are the RESTORE lane's vocabulary — a state
-//! file's wall form goes back through them so a row an older
-//! build promised keeps its promise (the read-side belt; the
-//! flag cannot create these shapes since the revision). SPAN
-//! rows carry wall instants PRE-TRANSLATED into the monotonic
-//! clock (a FUTURE start translates forward so the row sleeps
-//! until its day; a past start translates backward from the
-//! apply instant), so `bpf_ktime_get_ns` decides the verdict
-//! with zero drift — NTP slew and a manual `date -s` cannot move
-//! it (the stated residue: monotonic does not count suspend, so
-//! a sleeping host's span outlives its wall-calendar promise by
-//! the slept time). DAILY rows need no translation.
+//! Span/Daily arms are the legacy vocabulary — a row an older
+//! build pinned in the map keeps its promise through them (the
+//! read-side belt; the flag cannot create these shapes since the
+//! revision). SPAN rows carry their instants PRE-TRANSLATED into
+//! the kernel's BOOT clock (CLOCK_BOOTTIME — monotonic PLUS the
+//! suspend total, the same domain bpf_ktime_get_boot_ns reads), so
+//! the kernel object decides the verdict with zero drift — NTP
+//! slew and a manual `date -s` cannot move it, and a host that
+//! sleeps no longer has its span outlive its wall promise by the
+//! slept time (the v23 residue, closed at v38). DAILY rows need no
+//! translation.
 //!
 //! The twin (window_active_user): the userspace-side verdict for
 //! the probe gate and the status surface — the SAME margin law the
 //! kernel comparator applies, evaluated with the true wall the CLI
 //! holds (no bridge uncertainty). Pinned against the kernel core
-//! by the during_user_tests grid: for any (wall, mono) pair the
+//! by the during_user_tests grid: for any (wall, boot) pair the
 //! twin answers exactly what the kernel would with a freshly
 //! stamped bridge — the drift-freedom the twin exists to prove.
 
@@ -50,31 +50,33 @@ pub fn wall_now_ns() -> u64 {
         .unwrap_or(0)
 }
 
-/// The bridge value: wall minus monotonic, the offset the kernel
-/// comparator adds to `bpf_ktime_get_ns` (saturating — the wall is
-/// ~1.78e18 ns against a boot-fresh mono near zero on any real
-/// host; a backwards wall saturates to 0, the under-enforcement
-/// direction).
-pub fn wall_minus_mono(wall_ns: u64, mono_ns: u64) -> u64 {
-    wall_ns.saturating_sub(mono_ns)
+/// The bridge value: wall minus boot clock, the offset the kernel
+/// comparator adds to `bpf_ktime_get_boot_ns` (saturating — the wall
+/// is ~1.78e18 ns against a boot-fresh boot clock near zero on any
+/// real host; a backwards wall saturates to 0, the under-enforcement
+/// direction). The bridge rides the boot clock (schema v38) so a
+/// sleeping host's DAILY wall read stays on the wall: monotonic
+/// time would drift the read by exactly the slept time.
+pub fn wall_minus_boot(wall_ns: u64, boot_ns: u64) -> u64 {
+    wall_ns.saturating_sub(boot_ns)
 }
 
 /// Translate one spec into the side-map row, at the apply instant.
 /// DURATION (the flag's only shape since the duration-only
-/// revision): a WINDOW_KIND_SPAN row with start = the mono now and
-/// end = start + ns — the apply instant is the row's birth. The
-/// LEGACY span/daily shapes an older build may have pinned in the
-/// map are honored at the window_active/window_state level (the
+/// revision): a WINDOW_KIND_SPAN row with start = the boot clock
+/// now and end = start + ns — the apply instant is the row's birth.
+/// The LEGACY span/daily shapes an older build may have pinned in
+/// the map are honored at the window_active/window_state level (the
 /// runtime never forgets a promised row); nothing constructs them
 /// here anymore — the restore lane that did is retired with the
 /// snapshot pair (NIGHT-improve-55, the total retirement).
-pub fn during_to_window(spec: &DuringSpec, mono_now_ns: u64) -> PolicyWindowRaw {
+pub fn during_to_window(spec: &DuringSpec, boot_now_ns: u64) -> PolicyWindowRaw {
     let mut row = PolicyWindowRaw::default();
     match spec {
         DuringSpec::Duration { ns, raw: _ } => {
             row.kind = WINDOW_KIND_SPAN;
-            row.start_mono_ns = mono_now_ns;
-            row.end_mono_ns = mono_now_ns.saturating_add(*ns);
+            row.start_boot_ns = boot_now_ns;
+            row.end_boot_ns = boot_now_ns.saturating_add(*ns);
         }
     }
     row
@@ -100,28 +102,28 @@ fn daily_active_twin(secs: u64, start_s: u32, end_s: u32, margin_ns: u64) -> boo
 }
 
 /// The twin of the kernel verdict, evaluated the way the kernel
-/// does: the wall is `mono + (wall - mono)` — the same SATURATING
+/// does: the wall is `boot + (wall - boot)` — the same SATURATING
 /// offset arithmetic the bridge stamp uses, so the twin answers
 /// exactly what the datapath would with a freshly stamped bridge
-/// for EVERY (wall, mono) pair, saturation domain included (on any
-/// real host wall >> mono and the effective wall IS the true wall;
+/// for EVERY (wall, boot) pair, saturation domain included (on any
+/// real host wall >> boot and the effective wall IS the true wall;
 /// the saturation only bites in synthetic tests, and the grid pin
 /// owns the whole domain). The margin is the kernel core's
 /// FIRE_EARLY (2s): both edges erode toward less enforcement, so a
 /// caller standing down (the probe) or claiming "active" (status)
 /// stays on the conservative side of every boundary.
-pub fn window_active_user(win: &PolicyWindowRaw, wall_now_ns: u64, mono_now_ns: u64) -> bool {
+pub fn window_active_user(win: &PolicyWindowRaw, wall_now_ns: u64, boot_now_ns: u64) -> bool {
     match win.kind {
         WINDOW_KIND_DAILY => {
             let effective_wall =
-                mono_now_ns.saturating_add(wall_minus_mono(wall_now_ns, mono_now_ns));
+                boot_now_ns.saturating_add(wall_minus_boot(wall_now_ns, boot_now_ns));
             let secs = effective_wall % NS_PER_DAY;
             daily_active_twin(secs, win.start_s, win.end_s, 2 * NS_PER_SEC)
         }
         // SPAN and unknown kinds: the span compare is exact (the
-        // monotonic domain holds no drift); unknown kinds enforce,
+        // boot-clock domain holds no drift); unknown kinds enforce,
         // the kernel core's absent-entry verdict.
-        _ => mono_now_ns >= win.start_mono_ns && mono_now_ns < win.end_mono_ns,
+        _ => boot_now_ns >= win.start_boot_ns && boot_now_ns < win.end_boot_ns,
     }
 }
 
@@ -130,10 +132,10 @@ pub fn window_active_user(win: &PolicyWindowRaw, wall_now_ns: u64, mono_now_ns: 
 /// future span names its wake instant (translated back to wall
 /// through the same offset pair), an ended span names expiry, a
 /// daily window names its hours. `None` = active now.
-pub fn dormancy_note(win: &PolicyWindowRaw, wall_now_ns: u64, mono_now_ns: u64) -> Option<String> {
+pub fn dormancy_note(win: &PolicyWindowRaw, wall_now_ns: u64, boot_now_ns: u64) -> Option<String> {
     match win.kind {
         WINDOW_KIND_DAILY => {
-            if window_active_user(win, wall_now_ns, mono_now_ns) {
+            if window_active_user(win, wall_now_ns, boot_now_ns) {
                 return None;
             }
             Some(format!(
@@ -146,21 +148,21 @@ pub fn dormancy_note(win: &PolicyWindowRaw, wall_now_ns: u64, mono_now_ns: u64) 
             ))
         }
         WINDOW_KIND_SPAN => {
-            if mono_now_ns < win.start_mono_ns {
+            if boot_now_ns < win.start_boot_ns {
                 let wake_wall = win
-                    .start_mono_ns
-                    .saturating_add(wall_minus_mono(wall_now_ns, mono_now_ns));
+                    .start_boot_ns
+                    .saturating_add(wall_minus_boot(wall_now_ns, boot_now_ns));
                 Some(format!(
                     "the window sleeps until {} — the row is not policing yet",
                     format_wall_utc(wake_wall)
                 ))
-            } else if mono_now_ns >= win.end_mono_ns {
+            } else if boot_now_ns >= win.end_boot_ns {
                 Some(format!(
                     "the window expired at {} — the row is no longer policing \
                      (awaiting sweep)",
                     format_wall_utc(
-                        win.end_mono_ns
-                            .saturating_add(wall_minus_mono(wall_now_ns, mono_now_ns))
+                        win.end_boot_ns
+                            .saturating_add(wall_minus_boot(wall_now_ns, boot_now_ns))
                     )
                 ))
             } else {
@@ -215,19 +217,19 @@ pub fn format_wall_utc_iso(wall_ns: u64) -> String {
 /// "dormant" (a future span sleeping), "outside" (a daily window
 /// between its hours), "expired" (an ended span awaiting the
 /// sweep). Unknown kinds are "active" (the absent-entry verdict).
-pub fn window_state(win: &PolicyWindowRaw, wall_now_ns: u64, mono_now_ns: u64) -> &'static str {
+pub fn window_state(win: &PolicyWindowRaw, wall_now_ns: u64, boot_now_ns: u64) -> &'static str {
     match win.kind {
         WINDOW_KIND_SPAN => {
-            if mono_now_ns < win.start_mono_ns {
+            if boot_now_ns < win.start_boot_ns {
                 "dormant"
-            } else if mono_now_ns >= win.end_mono_ns {
+            } else if boot_now_ns >= win.end_boot_ns {
                 "expired"
             } else {
                 "active"
             }
         }
         WINDOW_KIND_DAILY => {
-            if window_active_user(win, wall_now_ns, mono_now_ns) {
+            if window_active_user(win, wall_now_ns, boot_now_ns) {
                 "active"
             } else {
                 "outside"

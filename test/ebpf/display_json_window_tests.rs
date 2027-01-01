@@ -23,7 +23,7 @@ fn policy(rate_bps: u64) -> PolicyRaw {
 // ── night-during, schema v23: the window JSON pins ────────────────
 
 /// The window field (additive, absent when the row carries none):
-/// a span serializes its WALL instants (never the monotonic
+/// a span serializes its WALL instants (never the boot-clock
 /// deadlines — meaningless to a script and across reboots alike)
 /// with the state vocabulary; a daily serializes its seconds-of-day
 /// pair; the skip-if-absent rules keep old documents' scripts
@@ -44,8 +44,8 @@ fn window_json_pins_span_and_daily_shapes() {
             PolicyWindowRaw {
                 kind: WINDOW_KIND_SPAN,
                 reserved: 0,
-                start_mono_ns: 0,
-                end_mono_ns: mono + 3600 * 1_000_000_000,
+                start_boot_ns: 0,
+                end_boot_ns: mono + 3600 * 1_000_000_000,
                 start_s: 0,
                 end_s: 0,
             },
@@ -55,8 +55,8 @@ fn window_json_pins_span_and_daily_shapes() {
             PolicyWindowRaw {
                 kind: WINDOW_KIND_DAILY,
                 reserved: 0,
-                start_mono_ns: 0,
-                end_mono_ns: 0,
+                start_boot_ns: 0,
+                end_boot_ns: 0,
                 start_s: 22 * 3600,
                 end_s: 6 * 3600,
             },

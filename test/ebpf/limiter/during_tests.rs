@@ -47,20 +47,20 @@ fn win_daily(start_s: u32, end_s: u32) -> PolicyWindow {
     PolicyWindow {
         kind: WINDOW_KIND_DAILY,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: 0,
+        start_boot_ns: 0,
+        end_boot_ns: 0,
         start_s,
         end_s,
     }
 }
 
-/// A SPAN row over [start, end) monotonic ns.
+/// A SPAN row over [start, end) boot-clock ns (monotonic plus the suspend total since schema v38).
 fn win_span(start: u64, end: u64) -> PolicyWindow {
     PolicyWindow {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: start,
-        end_mono_ns: end,
+        start_boot_ns: start,
+        end_boot_ns: end,
         start_s: 0,
         end_s: 0,
     }
@@ -286,7 +286,7 @@ fn span_zero_length_is_never_active() {
 
 #[test]
 fn span_ignores_the_wall_offset() {
-    // The pre-translated monotonic span is drift-free: the offset
+    // The pre-translated boot-clock span is drift-free: the offset
     // bridge value (stale, huge, zero) cannot move the verdict —
     // NTP slew and manual date steps are structurally invisible.
     let w = win_span(100, 200);
@@ -403,7 +403,7 @@ fn twin_matches_the_kernel_core_on_the_grid() {
     // computes the effective wall the same saturating way the
     // bridge stamp does).
     use self::ebpf_during::window_active as kernel_active;
-    use crate::ebpf::limiter::during::{wall_minus_mono, window_active_user};
+    use crate::ebpf::limiter::during::{wall_minus_boot, window_active_user};
     use crate::ebpf::limiter::types::PolicyWindowRaw;
 
     let windows = [
@@ -430,22 +430,22 @@ fn twin_matches_the_kernel_core_on_the_grid() {
         let user_row = PolicyWindowRaw {
             kind,
             reserved: 0,
-            start_mono_ns: start_mono,
-            end_mono_ns: end_mono,
+            start_boot_ns: start_mono,
+            end_boot_ns: end_mono,
             start_s,
             end_s,
         };
         let kernel_row = PolicyWindow {
             kind,
             reserved: 0,
-            start_mono_ns: start_mono,
-            end_mono_ns: end_mono,
+            start_boot_ns: start_mono,
+            end_boot_ns: end_mono,
             start_s,
             end_s,
         };
         for wall in walls {
             for mono in monos {
-                let offset = wall_minus_mono(wall, mono);
+                let offset = wall_minus_boot(wall, mono);
                 let twin = window_active_user(&user_row, wall, mono);
                 let kernel = kernel_active(&kernel_row, mono, offset);
                 assert_eq!(

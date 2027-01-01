@@ -11,7 +11,7 @@ use crate::ebpf::identity::IdentityMap;
 use crate::ebpf::limiter::types::{
     BracketPair, POLICY_FLAG_PER_SOCKET, PolicyRaw, PolicyWindowRaw,
 };
-use crate::ebpf::limiter::{LimiterStatsRaw, monotonic_ns, terminal_width, wall_now_ns};
+use crate::ebpf::limiter::{LimiterStatsRaw, boottime_ns, terminal_width, wall_now_ns};
 use crate::ebpf::render::{close_bar, grid_line, title_bar};
 use crate::output::{grey, signature_footer_into, suggestion, warn};
 
@@ -315,7 +315,7 @@ pub fn print_status(
         .collect();
     // night-during (schema v23): one clock pair for every lifetime
     // line under the rows that carry windows.
-    let (wall_now, mono_now) = (wall_now_ns(), monotonic_ns());
+    let (wall_now, boot_now) = (wall_now_ns(), boottime_ns());
 
     let term_w = terminal_width().saturating_sub(4);
 
@@ -358,7 +358,7 @@ pub fn print_status(
     // prints no line at all.
     match watchdog_deadline {
         Some(deadline) if deadline > 0 => {
-            let now = monotonic_ns();
+            let now = boottime_ns();
             let line = if deadline > now {
                 watchdog_line(Some((deadline - now) / 1_000_000_000))
             } else {
@@ -414,7 +414,7 @@ pub fn print_status(
             if let Some(win) = &d.window {
                 below.push((
                     StatusLineKind::RowSubordinate,
-                    window_lifetime_line(win, wall_now, mono_now),
+                    window_lifetime_line(win, wall_now, boot_now),
                 ));
             }
             if let Some(line) = guarantee_line(d.download, d.upload) {

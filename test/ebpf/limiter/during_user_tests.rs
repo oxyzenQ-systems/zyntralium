@@ -244,10 +244,10 @@ fn duration_translates_to_a_running_span() {
     );
     assert_eq!(row.kind, WINDOW_KIND_SPAN);
     assert_eq!(
-        row.start_mono_ns, mono,
+        row.start_boot_ns, mono,
         "a duration starts at the apply instant"
     );
-    assert_eq!(row.end_mono_ns, mono + 2 * 3600 * NS_PER_SEC);
+    assert_eq!(row.end_boot_ns, mono + 2 * 3600 * NS_PER_SEC);
 }
 
 // NIGHT-improve-55: the span/daily translation pins that lived
@@ -270,8 +270,8 @@ fn dormancy_notes_name_the_three_shapes() {
     let dormant = PolicyWindowRaw {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: mono + 3600 * NS_PER_SEC,
-        end_mono_ns: mono + 7200 * NS_PER_SEC,
+        start_boot_ns: mono + 3600 * NS_PER_SEC,
+        end_boot_ns: mono + 7200 * NS_PER_SEC,
         start_s: 0,
         end_s: 0,
     };
@@ -284,8 +284,8 @@ fn dormancy_notes_name_the_three_shapes() {
     let active = PolicyWindowRaw {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: mono + NS_PER_SEC,
+        start_boot_ns: 0,
+        end_boot_ns: mono + NS_PER_SEC,
         start_s: 0,
         end_s: 0,
     };
@@ -294,8 +294,8 @@ fn dormancy_notes_name_the_three_shapes() {
     let ended = PolicyWindowRaw {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: mono,
+        start_boot_ns: 0,
+        end_boot_ns: mono,
         start_s: 0,
         end_s: 0,
     };
@@ -308,8 +308,8 @@ fn dormancy_notes_name_the_three_shapes() {
     let outside = PolicyWindowRaw {
         kind: WINDOW_KIND_DAILY,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: 0,
+        start_boot_ns: 0,
+        end_boot_ns: 0,
         start_s: 22 * 3600,
         end_s: 6 * 3600,
     };
@@ -336,16 +336,16 @@ fn window_state_names_the_four_states() {
     let span = |s: u64, e: u64| PolicyWindowRaw {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: s,
-        end_mono_ns: e,
+        start_boot_ns: s,
+        end_boot_ns: e,
         start_s: 0,
         end_s: 0,
     };
     let daily = |s: u32, e: u32| PolicyWindowRaw {
         kind: WINDOW_KIND_DAILY,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: 0,
+        start_boot_ns: 0,
+        end_boot_ns: 0,
         start_s: s,
         end_s: e,
     };

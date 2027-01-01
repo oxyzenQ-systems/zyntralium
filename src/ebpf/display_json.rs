@@ -16,7 +16,7 @@ use super::display_json_ring::{RateRingJson, ring_dir_json};
 use crate::ebpf::identity::IdentityMap;
 use crate::ebpf::limiter::rate_ring::{RATE_RING_SLOTS, RingReads};
 use crate::ebpf::limiter::types::PolicyWindowRaw;
-use crate::ebpf::limiter::{LimiterStatsRaw, PolicyRaw, monotonic_ns, wall_now_ns};
+use crate::ebpf::limiter::{LimiterStatsRaw, PolicyRaw, boottime_ns, wall_now_ns};
 
 /// Print JSON status (for --print-json / scripting).
 ///
@@ -54,7 +54,7 @@ pub fn print_status_json(
         recwn,
         self_cost,
         wall_now_ns(),
-        monotonic_ns(),
+        boottime_ns(),
     );
     crate::output::print_json(&status.to_json());
     Ok(())
@@ -81,14 +81,14 @@ fn status_json(
     recwn: &RecwnLane,
     self_cost: Option<crate::ebpf::render::SelfCostSection>,
     wall_now_ns: u64,
-    mono_now_ns: u64,
+    boot_now_ns: u64,
 ) -> StatusJson {
     // NIGHT-improve-65: one snapshot, one instant — the watchdog
     // verdict, the window states, and the ring live-stamps all judge
-    // against the caller-passed mono_now_ns, never a fresh clock
+    // against the caller-passed boot_now_ns, never a fresh clock
     // read. The builder was documented pure (hunt-22's
     // unit-pinnable without capturing stdout) but silently read the
-    // monotonic clock TWICE more inside (the watchdog comparison
+    // kernel clock TWICE more inside (the watchdog comparison
     // and the ring series' now), so a deadline or ring boundary
     // straddled by those reads could emit a document whose parts
     // disagree about "now" (watchdog expired while a window from
@@ -96,11 +96,11 @@ fn status_json(
     // coherence with it.
     let watchdog = match watchdog_deadline {
         Some(0) | None => "enforcing",
-        Some(d) if d > mono_now_ns => "active",
+        Some(d) if d > boot_now_ns => "active",
         Some(_) => "expired",
     };
 
-    let now = mono_now_ns;
+    let now = boot_now_ns;
     let mut data = collect_display_data(dl_policies, ul_policies, stats, windows);
     super::display_order::sort_status_rows(&mut data, identity); // night-ux-6: one sort law with the human table
     // night-focus-4 (W4): the policy-name ledger, read in ONE open —
@@ -129,7 +129,7 @@ fn status_json(
             let window = d
                 .window
                 .as_ref()
-                .map(|w| window_json(w, wall_now_ns, mono_now_ns));
+                .map(|w| window_json(w, wall_now_ns, boot_now_ns));
             // improve-40 (schema v24) / improve-40-b (the
             // per-direction split): equal pairs ride the merged
             // floor_bps/ceil_bps (the one-flag shape, unchanged);

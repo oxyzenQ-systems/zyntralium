@@ -54,7 +54,7 @@ fn status_json_watchdog_wording_pins_all_three_states() {
     );
 
     // Armed and still in the future (u64::MAX is safely above any
-    // monotonic clock).
+    // boot clock).
     assert_eq!(
         status_json(
             &[],
@@ -74,7 +74,7 @@ fn status_json_watchdog_wording_pins_all_three_states() {
     );
 
     // Armed but past — improve-65: the snapshot IS the clock here
-    // (mono_now 2 is beyond deadline 1; the boundary itself — a
+    // (boot_now 2 is beyond deadline 1; the boundary itself — a
     // deadline exactly at the snapshot instant — reads expired,
     // the deadline having been reached).
     assert_eq!(

@@ -76,11 +76,12 @@ fn rmw_view<'a>(p: *mut u64) -> &'a AtomicU64 {
 // ── The layout (shared contract with the userspace mirror:
 // RateSlotRaw / RateRingRaw in src/ebpf/limiter/rate_ring.rs) ──────
 
-/// One window slot: the window index (monotonic seconds since boot,
-/// the same clock bpf_ktime_get_ns rides) and the bytes delivered in
-/// it. A stamp of 0 is the fresh-map state — window 0 only exists
-/// during the first second of uptime, so a zeroed slot reads as
-/// "never written" for every real host.
+/// One window slot: the window index (boot-clock seconds since boot,
+/// the same clock bpf_ktime_get_boot_ns rides — monotonic plus the
+/// suspend total, the object's one clock domain since schema v38)
+/// and the bytes delivered in it. A stamp of 0 is the fresh-map
+/// state — window 0 only exists during the first second of uptime,
+/// so a zeroed slot reads as "never written" for every real host.
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct RateSlot {

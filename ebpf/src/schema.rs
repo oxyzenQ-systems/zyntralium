@@ -205,8 +205,32 @@
 ///     is the one gate distinguishing "no samples yet" from "no such
 ///     lane"; the forced reload (once, re-apply after upgrade)
 ///     re-pins the full v37 map set.
+/// v38 (night-frontier-Z31, D34 — the boot-clock span): the object's
+///     one clock domain moves from the monotonic clock to the boot
+///     clock (bpf_ktime_get_boot_ns, 5.8 — far below the 6.6 floor,
+///     met by construction): every clock read in the object — the
+///     verdict path's `now`, the depth tail's stamp, the mirror's
+///     three brackets — rides it, so no two map words can disagree
+///     about "now". A --during span is a wall promise; monotonic
+///     time does not count suspend, so a span on a host that slept
+///     outlived its promise by exactly the slept time (the residue
+///     the v23 ledger stated). The boot clock is monotonic PLUS the
+///     suspend total: the span edge now falls where the wall says,
+///     and the budget theorems (D17, D25, D26 — `now` a monotone
+///     non-decreasing word) carry over untouched; the refill's
+///     one-second idle cap bounds the post-resume credit exactly as
+///     it bounds any idle second. The row LAYOUT is byte-identical to
+///     v37 (the span words keep their offsets; they are named for the
+///     domain they carry now: start_boot_ns / end_boot_ns), and the
+///     wall bridge keeps its map name — but the MEANING of those
+///     words changes domain, so the bump is REQUIRED, not polite: a
+///     v37 userspace writing monotonic-domain spans into a v38
+///     object (or the reverse) would be a silent lie of exactly the
+///     slept time, and the version is the one gate that refuses the
+///     mix. The forced reload (once, re-apply after upgrade) re-pins
+///     the v38 set and re-translates every span and the bridge.
 #[allow(dead_code)]
-pub(crate) const SCHEMA_VERSION: u32 = 37;
+pub(crate) const SCHEMA_VERSION: u32 = 38;
 
 // ---------------------------------------------------------------------------
 // Maps. The static names ARE the userspace contract (limiter/mod.rs

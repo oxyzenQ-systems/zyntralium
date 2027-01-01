@@ -29,8 +29,8 @@ fn window_lifetime_line_pins_all_five_shapes() {
     let active_span = PolicyWindowRaw {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: mono + 47 * 60 * 1_000_000_000,
+        start_boot_ns: 0,
+        end_boot_ns: mono + 47 * 60 * 1_000_000_000,
         start_s: 0,
         end_s: 0,
     };
@@ -43,8 +43,8 @@ fn window_lifetime_line_pins_all_five_shapes() {
     let dormant_span = PolicyWindowRaw {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: mono + 3600 * 1_000_000_000,
-        end_mono_ns: mono + 7200 * 1_000_000_000,
+        start_boot_ns: mono + 3600 * 1_000_000_000,
+        end_boot_ns: mono + 7200 * 1_000_000_000,
         start_s: 0,
         end_s: 0,
     };
@@ -57,8 +57,8 @@ fn window_lifetime_line_pins_all_five_shapes() {
     let ended_span = PolicyWindowRaw {
         kind: WINDOW_KIND_SPAN,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: mono,
+        start_boot_ns: 0,
+        end_boot_ns: mono,
         start_s: 0,
         end_s: 0,
     };
@@ -72,8 +72,8 @@ fn window_lifetime_line_pins_all_five_shapes() {
     let active_daily = PolicyWindowRaw {
         kind: WINDOW_KIND_DAILY,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: 0,
+        start_boot_ns: 0,
+        end_boot_ns: 0,
         start_s: 9 * 3600,
         end_s: 17 * 3600,
     };
@@ -86,8 +86,8 @@ fn window_lifetime_line_pins_all_five_shapes() {
     let outside_daily = PolicyWindowRaw {
         kind: WINDOW_KIND_DAILY,
         reserved: 0,
-        start_mono_ns: 0,
-        end_mono_ns: 0,
+        start_boot_ns: 0,
+        end_boot_ns: 0,
         start_s: 22 * 3600,
         end_s: 6 * 3600,
     };
@@ -144,8 +144,8 @@ fn collect_display_data_joins_windows_by_cgroup() {
         PolicyWindowRaw {
             kind: WINDOW_KIND_SPAN,
             reserved: 0,
-            start_mono_ns: 0,
-            end_mono_ns: 10,
+            start_boot_ns: 0,
+            end_boot_ns: 10,
             start_s: 0,
             end_s: 0,
         },

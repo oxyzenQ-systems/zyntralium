@@ -521,7 +521,7 @@ pub(crate) fn window_dormancy_note(
             crate::ebpf::limiter::dormancy_note(
                 &win,
                 crate::ebpf::limiter::wall_now_ns(),
-                crate::ebpf::limiter::monotonic_ns(),
+                crate::ebpf::limiter::boottime_ns(),
             )
         })
 }

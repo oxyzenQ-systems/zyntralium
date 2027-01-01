@@ -8,7 +8,7 @@
 //! laws live in crate::selfcost, the scratch and row maps in the
 //! bin root, the publication surface in the pinned self_cost rows.
 
-use aya_ebpf::helpers::bpf_ktime_get_ns;
+use aya_ebpf::helpers::bpf_ktime_get_boot_ns;
 
 use crate::selfcost;
 use crate::selfcost_scratch;
@@ -43,9 +43,12 @@ pub(crate) fn selfcost_gate() {
         unsafe {
             (*scratch).tick = (*scratch).tick.wrapping_add(1);
             if (*scratch).tick & selfcost::SELF_COST_SAMPLE_MASK == 0 {
-                // SAFETY: the plain ktime helper — a clock read,
-                // no memory touch.
-                (*scratch).t0_ns = bpf_ktime_get_ns();
+                // SAFETY: the plain boot-clock helper (the object's
+                // one clock domain since schema v38) — a clock read,
+                // no memory touch. A bracket's DELTA is domain-blind;
+                // the one domain keeps every stamp in the map set
+                // comparable.
+                (*scratch).t0_ns = bpf_ktime_get_boot_ns();
             }
         }
     } // else: the honest miss — an unreadable slot drops the sample
@@ -100,23 +103,24 @@ pub(crate) fn selfcost_tail(
         // sampled arm's own clock read, BEFORE the t0 word so the
         // scratch read rides the measured window. The head before
         // this read stays the named static residual (see above).
-        // SAFETY: the plain ktime helper -- a clock read, no
+        // SAFETY: the plain boot-clock helper -- a clock read, no
         // memory touch.
-        let sw0 = unsafe { bpf_ktime_get_ns() };
+        let sw0 = unsafe { bpf_ktime_get_boot_ns() };
         // SAFETY: the per-CPU slot's own read -- the gate (this same
         // invocation) wrote the word this invocation sampled under.
         let t0 = unsafe { (*scratch).t0_ns };
-        // SAFETY: the plain ktime helper -- a clock read, no memory
-        // touch. The monotonic clock; wrapping_sub keeps a wrap (a
-        // boot-clock absurdity the u64 ns scale never reaches in
-        // practice) a dropped-shape sample, never a panic. THIS read
+        // SAFETY: the plain boot-clock helper -- a clock read, no memory
+        // touch. The boot clock (the object's one clock domain since
+        // schema v38); wrapping_sub keeps a wrap (an absurdity the u64 ns
+        // scale never reaches in practice) a dropped-shape sample, never
+        // a panic. THIS read
         // prices BOTH windows: the outer delta's v36 meaning holds
         // byte for byte (the window is still t0's capture .. this
         // sample; the one addition the sw0 prologue rides inside it
         // is exactly what the sw row itself prices), and the nested
         // window closes on the same sample -- the reuse is the Z24
         // shape's own law.
-        let t1 = unsafe { bpf_ktime_get_ns() };
+        let t1 = unsafe { bpf_ktime_get_boot_ns() };
         let delta_ns = selfcost::self_weight_delta(t1, t0);
         let sw_delta_ns = selfcost::self_weight_delta(t1, sw0);
         if let Some(row) = row_map.get_ptr_mut(0) {

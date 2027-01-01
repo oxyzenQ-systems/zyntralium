@@ -181,11 +181,14 @@ sweep lane (`--all`) deliberately stays best-effort — its target
 list is a snapshot of live apps, and an app exiting must not abort
 the fleet.
 
-**13. Time-windowed policies, CLI-only** (`--during`, schema v23).
+**13. Time-windowed policies, CLI-only** (`--during`, schema v23;
+the boot clock since schema v38, night-frontier-Z31 / D34).
 "Block the kid's laptop at bedtime, lift it at dawn" with no daemon
-to keep alive: the window rides the policy row itself, wall-clock
-translated to the monotonic clock at write time so NTP slew and
-manual `date -s` cannot move an expiry. The grammar is one shape
+to keep alive: the window rides the policy row itself, translated
+into the kernel's boot clock at write time (monotonic time PLUS the
+suspend total) so NTP slew and manual `date -s` cannot move an
+expiry — and, since v38, so a host that sleeps cannot stretch the
+span by the slept time either (the v23 residue, closed). The grammar is one shape
 (a span from the apply instant); legacy rows are honored forever.
 Scripts read the expiry straight off `status --print-json`:
 `limits[].window` carries the state vocabulary and the span's wall
@@ -662,10 +665,12 @@ night-before-newyear-1; 5.15.0 before it) the attach proceeds, below it
 everything is refused — and its guarantee was folklore: "the modern
 helper set" named nowhere itemized. The ladder makes the folklore a
 table: one rung per eBPF fact the two embedded objects consume,
-eight helper calls (ktime_get_ns 4.1, skb_load_bytes 4.5,
-get_socket_cookie 4.12, setsockopt 4.13, skb_cgroup_id 4.18,
-skb_ancestor_cgroup_id 4.19, skb_ecn_set_ce 5.1, sk_storage_get 5.2)
-and two shape rungs (bpf_link 5.7, bpf_atomic_64 5.12), each
+eight helper calls (skb_load_bytes 4.5, get_socket_cookie 4.12,
+setsockopt 4.13, skb_cgroup_id 4.18, skb_ancestor_cgroup_id 4.19,
+skb_ecn_set_ce 5.1, sk_storage_get 5.2, ktime_get_boot_ns 5.8 — the
+clock rung since night-frontier-Z31 / schema v38, replacing the
+monotonic ktime_get_ns row no object reads anymore) and two shape
+rungs (bpf_link 5.7, bpf_atomic_64 5.12), each
 versioned from the canonical introducing commits, the rows climbing
 since-ascending with the top rung one below the floor — every rung
 is met BY CONSTRUCTION on any kernel the floor admits, the itemized
@@ -673,7 +678,8 @@ proof. Three surfaces ride one table: the shape facts derive from
 it by name (the hardcoded 5.7/5.12/5.1 thresholds retired, the
 pre-existing release-by-release pin passing unchanged —
 byte-identical, the trace lines cannot drift), the doctor renders
-the one-glance verdict ("Helper ladder: 10/10 rungs met") naming any
+the one-glance verdict ("10 rungs met (the 6.6.0 floor guarantees
+every rung)", or "N/10 rungs met" naming a miss) naming any
 missed rung with its degradation class (verified live on a 5.10
 host: 9/10, the atomic rung unmet), and the doctor's JSON carries
 the same numbers additively (`{"rungs":10,"met":10,"missed":[]}`,
@@ -3589,6 +3595,88 @@ slack term — no per-app limiter in this class bounds the super-packet
 its hook sees from the sockets it paces, and none composes that
 bound with a machine-checked aggregate. The estate's own search
 found no prior statement of the composition; that is a search
+result, not a proof of absence.
+
+## night-frontier-Z31 — the boot-clock span (D34, schema v38): one clock, the wall's promise kept across a sleep
+
+The time-windowed policy (#13, schema v23) closed a gap and stated
+its own residue in the same breath: the span was translated into the
+kernel's monotonic clock so NTP slew and a manual `date -s` could
+not move an expiry, and monotonic time does not count suspend — so
+a span on a host that slept outlived its wall promise by exactly the
+slept time. A bedtime span on a laptop that sleeps through the night
+is the daily shape of that residue. This rung closes it with no new
+mechanism: the object already read one clock once per packet; it
+now reads the right one.
+
+**The law.** The kernel keeps two clocks a userspace reader and an
+eBPF program share: CLOCK_MONOTONIC (`bpf_ktime_get_ns`) and
+CLOCK_BOOTTIME (`bpf_ktime_get_boot_ns`, Linux 5.8 — far below the
+6.6 floor, met by construction), and the kernel defines the second
+as the first plus the total time the host spent suspended. A span
+is a promise about the wall, so the object's one clock is now the
+boot clock — at every clock site: the verdict path's `now` (the
+window gate, the watchdog, every lane's refill math), the depth
+tail's stamp, and the mirror's three brackets — so no two words of
+the map set can disagree about "now". Userspace reads the same
+domain (`CLOCK_BOOTTIME`) at every site that writes or compares a
+kernel stamp: the span translation, the wall bridge for the legacy
+DAILY kind, the rate ring's windows, the watchdog line, the depth
+tail's window. The budget theorems (D17, D25, D26) treat `now` as a
+monotone non-decreasing word; the boot clock is exactly that, and
+the proofs carry over untouched. The refill's one-second idle cap
+bounds the post-resume credit exactly as it bounds any idle second
+— a resume looks like a one-second idle to the bucket, never a
+fountain.
+
+**Why the bump is required, not polite.** The row layout is
+byte-identical to v37 and the wall bridge keeps its map name — the
+span words simply carry a different clock's nanoseconds, and they
+are named for their domain now (`start_boot_ns` / `end_boot_ns`, the
+userspace twin beside them). The version is the belt: a v37 object
+under a v38 binary (or the reverse) would read the same bytes in two
+clock domains, a silent lie of exactly the slept time, and the
+schema gate refuses the mix. One forced reload (re-apply after
+upgrade) re-translates every span and the bridge.
+
+**The tiers.** The rootless pins
+(`test/ebpf/limiter/bootclock_tests.rs`, four): a span keeping its
+wall promise across a sleep — the kernel core and the userspace
+classifier held to one verdict at the span's end while the
+monotonic clock is still one hour awake into an eight-hour span
+(the v23 verdict shown beside the v38 one, so the pin names what
+moved); the exact edge in the boot domain; the wall bridge's round
+trip; and the bridge surviving a sleep (the offset is invariant
+across a suspend, where a monotonic-domain bridge would have read
+the DAILY wall early by the slept time). The static tier: the D31
+census of the shipped object carries helper id 125 at two sites per
+enforcement program and no id 5 (the D19 ordering shape re-pinned
+for the line shifts; every other census field answered the walk
+unchanged). The live tier (`scripts/supermassive/verifier-bootclock-test.py`,
+`supermassive-verify.yml` Phase 1.7): a control datagram blast
+inside a 3-second span must be policed; the host is then asked to
+sleep past the span and a second blast right after a REAL sleep
+must answer the unlimited miss shape — the drop counter still —
+while the monotonic clock sits inside the span and status reads the
+window expired. A host that offers no suspend state, or sleeps
+under the span's remainder, SKIPS the post-sleep row with the
+measured numbers: the leg is the standing instrument for every
+host that does sleep (the owner's laptop is the first customer),
+and the hosted runner's verdict is reported as what it is.
+
+**Honest limits.** The live witness is decisive only where the host
+really suspends; the hosted CI runners are not promised to. The
+helper's contract — boot time includes suspend — is the kernel's
+own (the UAPI helper list), cited, not re-derived. A suspended
+host's sockets re-converge on their own (TCP's keepalive and the
+pacing hrtimer are wall-domain too); the leg asserts the verdict
+and the counters, never the transport's recovery time.
+
+Why never-done: per-app limiters that carry a time-windowed policy
+stamp it on the monotonic clock or on a userspace daemon's wall
+timer; none reads the kernel's boot clock inside the datapath so a
+kernel-enforced span survives a sleep with no resident process. The
+estate's own search found no prior statement; that is a search
 result, not a proof of absence.
 
 ## The Quota Saver — the Workload-Conditional Claim

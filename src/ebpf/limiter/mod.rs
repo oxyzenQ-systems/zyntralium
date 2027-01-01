@@ -66,9 +66,9 @@ mod wiring;
 #[cfg(test)]
 pub use format::format_bytes_wide;
 pub use format::{
-    default_burst, format_bytes, format_bytes_exact, format_bytes_into, format_bytes_wide_into,
-    format_count, format_count_into, format_rate, format_rate_exact, format_rate_into,
-    monotonic_ns, terminal_width,
+    boottime_ns, default_burst, format_bytes, format_bytes_exact, format_bytes_into,
+    format_bytes_wide_into, format_count, format_count_into, format_rate, format_rate_exact,
+    format_rate_into, terminal_width,
 };
 pub use parse::{
     parse_focus_window, parse_monitor_interval, parse_rate, parse_time_duration, validate_rate,
@@ -83,7 +83,7 @@ pub use types::{
 // whole — nothing command-layer reaches into during's file format
 // anymore, so no re-export rides for it.
 pub use during::{
-    dormancy_note, format_wall_utc, format_wall_utc_iso, wall_minus_mono, wall_now_ns, window_state,
+    dormancy_note, format_wall_utc, format_wall_utc_iso, wall_minus_boot, wall_now_ns, window_state,
 };
 pub use during_parse::parse_during;
 

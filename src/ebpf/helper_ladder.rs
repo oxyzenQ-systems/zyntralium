@@ -37,7 +37,7 @@ use crate::ebpf::kernel_floor::parse_kernel_release;
 /// against (not a call, but its absence fails the load all the same).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RungKind {
-    /// A BPF helper function call (bpf_ktime_get_ns and friends).
+    /// A BPF helper function call (bpf_ktime_get_boot_ns and friends).
     Helper,
     /// An ISA or syscall surface (the BPF_ATOMIC instruction class,
     /// the BPF_LINK_CREATE command).
@@ -76,14 +76,6 @@ pub struct HelperRung {
 /// whole guarantee: the floor law refuses every kernel that could
 /// miss any rung here.
 pub const LADDER: &[HelperRung] = &[
-    HelperRung {
-        name: "bpf_ktime_get_ns",
-        since: (4, 1),
-        kind: RungKind::Helper,
-        riders: "the enforcement core's deadline math, the rate ring's pacing windows, \
-                 the limiter's clock",
-        above_floor_plan: None,
-    },
     HelperRung {
         name: "bpf_skb_load_bytes",
         since: (4, 5),
@@ -138,6 +130,20 @@ pub const LADDER: &[HelperRung] = &[
         since: (5, 7),
         kind: RungKind::Shape,
         riders: "the observer's and limiter's cgroup attach (BPF_LINK_CREATE)",
+        above_floor_plan: None,
+    },
+    // night-frontier-Z31 (D34, schema v38): the object's one clock moved
+    // from bpf_ktime_get_ns (4.1, monotonic) to the boot clock — the
+    // monotonic clock plus the suspend total, so a --during span keeps
+    // its wall promise across a host's sleep. The rung REPLACES the
+    // monotonic row (no object reads that clock anymore); 5.8 sits far
+    // below the floor, so the guarantee the ladder exists for holds.
+    HelperRung {
+        name: "bpf_ktime_get_boot_ns",
+        since: (5, 8),
+        kind: RungKind::Helper,
+        riders: "the enforcement core's deadline math, the rate ring's pacing windows, \
+                 the window gate, the limiter's clock",
         above_floor_plan: None,
     },
     HelperRung {
@@ -279,7 +285,7 @@ mod tests {
     fn the_ladder_names_the_helpers_the_objects_call() {
         let names: Vec<&str> = LADDER.iter().map(|r| r.name).collect();
         for helper in [
-            "bpf_ktime_get_ns",
+            "bpf_ktime_get_boot_ns",
             "bpf_skb_load_bytes",
             "bpf_get_socket_cookie",
             "bpf_setsockopt",
@@ -329,18 +335,24 @@ mod tests {
         for release in ["6.6.42-0-lts", "6.8.0-45", "6.12.27-2-cachyos"] {
             assert!(met_all(release), "{release} must meet every rung");
         }
-        // 5.11: only the BPF_ATOMIC ISA predates it.
+        // 5.11: only the BPF_ATOMIC ISA predates it (the boot clock
+        // arrived at 5.8, inside).
         let v = ladder_summary("5.11.0");
         assert_eq!(v.met, 9);
         assert_eq!(v.missed, vec!["bpf_atomic_64"]);
-        // 5.4: above the sk_storage rung (5.2), below the link and
-        // atomic rungs — exactly two miss.
+        // 5.4: above the sk_storage rung (5.2), below the link (5.7),
+        // boot-clock (5.8) and atomic (5.12) rungs — exactly three
+        // miss (the monotonic clock the ladder used to carry at 4.1
+        // is gone: no object reads it anymore).
         let v = ladder_summary("5.4.0-42-generic");
-        assert_eq!(v.met, 8);
-        assert_eq!(v.missed, vec!["bpf_link", "bpf_atomic_64"]);
-        // 4.9: the five skb-era rungs miss (ktime and load_bytes hold).
+        assert_eq!(v.met, 7);
+        assert_eq!(
+            v.missed,
+            vec!["bpf_link", "bpf_ktime_get_boot_ns", "bpf_atomic_64"]
+        );
+        // 4.9: only the load_bytes rung holds (the clock moved to 5.8).
         let v = ladder_summary("4.9.0");
-        assert_eq!(v.met, 2);
+        assert_eq!(v.met, 1);
         // An unparsable release honestly claims nothing — the same
         // all-false shape the shape facts have always carried.
         let v = ladder_summary("unknown");

@@ -183,7 +183,21 @@
 ///     rows are byte-identical to v36; the bump is REQUIRED, not
 ///     polite: a pinned v36 object lacks the sw maps entirely, and
 ///     the forced reload re-pins the full v37 map set.
-pub const SCHEMA_VERSION_EXPECTED: u32 = 37;
+/// v38 (night-frontier-Z31, D34 — the boot-clock span): the kernel
+///     clock domain moves from CLOCK_MONOTONIC to CLOCK_BOOTTIME
+///     (bpf_ktime_get_boot_ns on the object side, the boottime_ns
+///     reader on this side — monotonic plus the suspend total), so
+///     a --during span keeps its wall promise across a host's sleep
+///     (the v23 residue: monotonic time does not count suspend). The
+///     row layout is byte-identical to v37 (the span words keep
+///     their offsets and are named for their domain now:
+///     start_boot_ns / end_boot_ns), the wall bridge keeps its map
+///     name, and the version is the belt that refuses a v37 object
+///     under a v38 binary (or the reverse): the same bytes would be
+///     read in two clock domains, a silent lie of exactly the slept
+///     time. The forced reload (once, re-apply after upgrade)
+///     re-translates every span and the bridge.
+pub const SCHEMA_VERSION_EXPECTED: u32 = 38;
 
 #[cfg(test)]
 #[path = "../../../test/ebpf/limiter/schema_sync_pin_tests.rs"]

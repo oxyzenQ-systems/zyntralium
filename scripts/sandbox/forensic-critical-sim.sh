@@ -440,7 +440,7 @@ try:
     e = json.loads(p.stdout) if p.returncode == 0 else []
     v = e[0].get("value") if isinstance(e, list) and e else None
     facts.append("schema_stamp=" + (str(v[0]) if v else "unreadable")
-                 + " (expected 35 = schema v35)")
+                 + " (expected 38 = schema v38)")
 except Exception:
     facts.append("schema_stamp=unknown")
 for d in ("dl", "ul"):

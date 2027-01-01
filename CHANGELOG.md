@@ -65,6 +65,41 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z31: the autosize law (D33) — the paced
+  super-packet bound.** The pacing lane's ceiling (SO_MAX_PACING_RATE)
+  is a hard one on the kernel's own store (tcp_update_pacing_rate
+  clamps sk_pacing_rate by it on every ACK) and the same rate sizes the
+  super-packet the egress hook sees (tcp_tso_autosize, identical on the
+  6.6 floor and the head): on a path past the autosize RTT window the
+  hook never sees, from a paced socket, a packet larger than about one
+  millisecond of the policy's own rate floored at two segments — the
+  budget law's +64 KiB slack collapses on the paced TCP lane (every
+  policy up to 3 mb sits at the two-segment floor, about 2.9 KB). No
+  datapath byte moved. Pins: test/ebpf/limiter/autosize_tests.rs (eight,
+  the collapse table in the parser's byte-per-second unit); the live
+  witness scripts/supermassive/verifier-autosize-test.py rides
+  supermassive-verify.yml (netem + veth, the runner-native lane) with
+  its rootless self-test in ci.yml.
+- **night-frontier-Z31: the boot-clock span (D34, schema v38) — a
+  --during span keeps its wall promise across a sleep.** The kernel
+  object reads one clock, the boot clock (bpf_ktime_get_boot_ns, 5.8 —
+  monotonic plus the suspend total) at every clock site (the verdict
+  path's now, the depth tail's stamp, the mirror's brackets), and
+  userspace translates spans and the wall bridge into the same domain
+  (CLOCK_BOOTTIME). The v23 residue — monotonic time does not count
+  suspend, so a span on a host that slept outlived its promise by the
+  slept time — is closed. The row layout is byte-identical to v37 (the
+  span words are named for their domain now: start_boot_ns /
+  end_boot_ns); the version bump is the belt that refuses a v37 object
+  under a v38 binary. The helper ladder's clock rung moved to
+  bpf_ktime_get_boot_ns (5.8), the D19 ordering shape re-pinned for the
+  line shifts, the D31 static census re-pinned (helper id 5 -> 125, two
+  sites per enforcement program, every other field unchanged). Pins:
+  test/ebpf/limiter/bootclock_tests.rs (four); the live witness
+  scripts/supermassive/verifier-bootclock-test.py rides
+  supermassive-verify.yml and skips its post-sleep row where the host
+  cannot sleep, never passing on a guess.
+
 - **night-art-2: the demo pair's second capture refresh, the whole
   evidence estate riding along.** The owner's 2026-12-18 supplied
   pair (eagle-eyes.png 124,010 bytes, eagle-eyes-depth.png 149,220
@@ -1604,6 +1639,14 @@ v80.0.0
 
 ### Changed
 
+- **Schema v38 (night-frontier-Z31, D34): the clock domain moved from
+  CLOCK_MONOTONIC to CLOCK_BOOTTIME** across the object and every
+  userspace reader of a kernel stamp (the span translation, the wall
+  bridge, the rate ring, the watchdog, the depth tail). Same input,
+  same output on a host that never slept; on a host that slept, spans
+  now end where the wall says. One forced reload (re-apply after
+  upgrade) re-translates every span and the bridge.
+
 - **night-masterclass-rebrand-1: the total brand migration, zelynic
   to zyntralium — the whole tree, the evidence estate preserved.**
   The project is renamed end to end: the root crate and the detached
@@ -1714,6 +1757,20 @@ v80.0.0
   each other — history's own shape.
 
 ### Fixed
+
+- **The depth histogram's exact words read their neighbors
+  (night-frontier-Z31, the D33 witness's find).** The userspace
+  mirror of the histogram row (`HistRowRaw`) lacked `repr(C)`, so
+  rustc reordered its fields — the tail array sat at offset 512,
+  where the kernel's `size_sum` lives — and since schema v35 the
+  `ee --depth` JSON published `sum` from a tail stamp, `max` from a
+  tail cookie, `min` from a cookie, and the `tail` story from the
+  aggregate words, while the buckets (the two leading arrays) stayed
+  true and every structural pin passed on them. The self-cost mirror
+  (`SelfCostRowRaw`) carried the same latent hazard. Both are
+  `repr(C)` now, and two offset pins hold every mirror field to the
+  kernel row's own offset (the size-only pin cannot see a reorder;
+  the offsets fail without the fix, proven).
 
 - **night-sig-pack-2: the registry ship set learned the pack — the
   first tag to carry the Z21 stamp publishes again.** The release

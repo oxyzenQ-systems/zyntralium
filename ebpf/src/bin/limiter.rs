@@ -270,15 +270,18 @@ static schema_version: Array<u32> = Array::pinned(1, 0);
 #[map]
 static policy_window: HashMap<u32, during::PolicyWindow> = HashMap::pinned(1024, 0);
 
-/// The wall-clock bridge (night-during, schema v23): the offset
-/// `wall_minus_mono_ns` userspace stamps at every attach and every
+/// The wall-clock bridge (night-during, schema v23; the boot-clock
+/// domain since schema v38, night-frontier-Z31 / D34): the offset
+/// `wall_minus_boot_ns` userspace stamps at every attach and every
 /// apply-family mutation, so a DAILY window's per-packet comparison
-/// can read the wall as `bpf_ktime_get_ns() + wall_clock_offset` —
-/// the bridge the no-daemon claim stands on (the CLI visit IS the
+/// can read the wall as `bpf_ktime_get_boot_ns() + wall_clock_offset`
+/// — the bridge the no-daemon claim stands on (the CLI visit IS the
 /// refresh channel; the drift between visits is bounded by NTP
 /// slew, and the margin law in during.rs pays it toward less
 /// enforcement). Userspace-written only, never touched by this
-/// program — the watchdog_deadline/schema_version contract.
+/// program — the watchdog_deadline/schema_version contract. The map
+/// keeps its name: it is a pin path, and the schema version is the
+/// belt that refuses a v37 offset in a v38 object.
 #[allow(non_upper_case_globals)]
 #[map]
 static wall_clock_offset: Array<u64> = Array::pinned(1, 0);

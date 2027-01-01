@@ -452,6 +452,17 @@ scripts/
                 legs ride supermassive-verify.yml (runner-native — the
                 micro-VM carries no sch_netem, and loopback cannot
                 witness the law)
+    verifier-bootclock-test.py — the boot-clock span's live witness
+                (night-frontier-Z31, D34, schema v38): a control blast
+                inside a 3 s --during span must be policed; the host is
+                then asked to sleep past the span and a second blast
+                right after a REAL sleep must answer the unlimited shape
+                while the monotonic clock is still inside the span. A
+                host that cannot sleep SKIPS the post-sleep row with the
+                measured numbers (the law then rests on the static
+                census and the rootless pins). --self-test is rootless
+                (ci.yml's check job); the live leg rides
+                supermassive-verify.yml
 ```
 
 ## Coding Standards

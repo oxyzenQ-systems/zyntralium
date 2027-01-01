@@ -346,9 +346,9 @@ impl Limiter {
         }
 
         // The ring lens census, both directions, one clock: the
-        // same monotonic nanoseconds the stamp protocol rides.
+        // same boot-clock nanoseconds the stamp protocol rides.
         let reads = self.read_rate_rings();
-        let now = super::monotonic_ns();
+        let now = super::boottime_ns();
         let dl_census = ring_census(reads.dl.as_deref(), now);
         let ul_census = ring_census(reads.ul.as_deref(), now);
 

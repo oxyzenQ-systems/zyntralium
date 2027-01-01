@@ -211,8 +211,8 @@ fn window_domain_is_total_for_all_inputs() {
     let win = during::PolicyWindow {
         kind,
         reserved: 0,
-        start_mono_ns: start_mono,
-        end_mono_ns: end_mono,
+        start_boot_ns: start_mono,
+        end_boot_ns: end_mono,
         start_s,
         end_s,
     };

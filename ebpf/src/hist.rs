@@ -43,7 +43,8 @@ pub const HIST_SAMPLE_SHIFT: u32 = 10;
 pub const HIST_SAMPLE_MASK: u64 = (1 << HIST_SAMPLE_SHIFT) - 1;
 
 /// One tail slot (night-frontier-Z1, schema v35): the worst-by-size
-/// sample's story row — WHEN (ktime ns, boot-relative monotonic),
+/// sample's story row — WHEN (boot-clock ns, the object's one clock
+/// domain since schema v38),
 /// HOW BIG (skb bytes), at WHAT RTT (the socket's recwn word, 0 =
 /// the unmeasured sentinel), on WHICH socket (the bpf cookie — the
 /// identity userspace's walk already maps to an endpoint, so the

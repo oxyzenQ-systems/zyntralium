@@ -248,6 +248,17 @@ jobs:
       - name: Autosize law harness self-test (the D33 twin, rootless)
         run: python3 scripts/supermassive/verifier-autosize-test.py --self-test
 
+      # night-frontier-Z31 (D34, schema v38): the boot-clock span's live
+      # witness, rootless half — the verdict logic on recorded shapes
+      # (a real sleep expires the span while the monotonic clock is
+      # still inside it; the v23 verdict under the same sleep fails; a
+      # sleepless host skips, never passes on a guess) and the
+      # suspend-state classifier. The LIVE leg rides
+      # supermassive-verify.yml Phase 1.7 and skips its post-sleep row
+      # where the host cannot sleep.
+      - name: Boot-clock span harness self-test (the D34 verdict logic, rootless)
+        run: python3 scripts/supermassive/verifier-bootclock-test.py --self-test
+
       # night-frontier-Z28: the build-script unit tests, finally
       # EXECUTED. The seat's landing audit caught a dead tier: cargo
       # test does not compile or run build script unit tests (proven

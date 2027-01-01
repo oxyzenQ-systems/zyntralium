@@ -16,16 +16,16 @@
 use anyhow::{Context, Result, anyhow};
 use aya::maps::HashMap as BpfHashMap;
 
-use super::during::{during_to_window, wall_minus_mono, wall_now_ns};
+use super::during::{during_to_window, wall_minus_boot, wall_now_ns};
 use super::during_parse::DuringSpec;
-use super::format::monotonic_ns;
+use super::format::boottime_ns;
 use super::lanes;
 use super::types::{PolicyWindowRaw, Target, WINDOW_KIND_SPAN};
 use crate::ebpf::pin::{PIN_MAP_POLICY_WINDOW, PIN_MAP_WALL_CLOCK_OFFSET};
 
 // ━━ The mutation ledger ━━
 
-/// Translate one spec at the apply instant, the monotonic clock
+/// Translate one spec at the apply instant, the boot clock (CLOCK_BOOTTIME)
 /// read fresh: the one-shot form every apply-family caller shares
 /// (policy.rs apply_single and the sweep lane, atomic.rs apply_group_atomic) —
 /// one place owns the read, so every caller sees the same
@@ -34,7 +34,7 @@ use crate::ebpf::pin::{PIN_MAP_POLICY_WINDOW, PIN_MAP_WALL_CLOCK_OFFSET};
 /// with the restore lane — NIGHT-improve-55); the wall clock
 /// still rides the offset-bridge stamps below.
 pub(super) fn translate_now(spec: &DuringSpec) -> PolicyWindowRaw {
-    during_to_window(spec, monotonic_ns())
+    during_to_window(spec, boottime_ns())
 }
 
 /// One window mutation this invocation made, carrying the row's
@@ -167,11 +167,11 @@ impl super::Limiter {
     /// is pure reclamation. Best-effort: a sweep failure warns and
     /// never fails the apply that triggered it.
     pub fn sweep_expired_windows(&mut self) -> Result<usize> {
-        let mono = monotonic_ns();
+        let mono = boottime_ns();
         let ended: Vec<u32> = self
             .read_policy_windows_all()?
             .into_iter()
-            .filter(|(_, w)| w.kind == WINDOW_KIND_SPAN && mono >= w.end_mono_ns)
+            .filter(|(_, w)| w.kind == WINDOW_KIND_SPAN && mono >= w.end_boot_ns)
             .map(|(id, _)| id)
             .collect();
         if ended.is_empty() {
@@ -207,7 +207,7 @@ impl super::Limiter {
     /// wall-minus-mono read THIS instant; the write rides the
     /// Array lane (the one acquisition path contract).
     pub(super) fn stamp_wall_clock_offset(&mut self) -> Result<()> {
-        let offset = wall_minus_mono(wall_now_ns(), monotonic_ns());
+        let offset = wall_minus_boot(wall_now_ns(), boottime_ns());
         self.with_array_u64_map("wall_clock_offset", PIN_MAP_WALL_CLOCK_OFFSET, |map| {
             map.set(0, &offset, 0)
                 .map_err(|e| anyhow!("failed to stamp wall_clock_offset: {e}"))
@@ -226,7 +226,7 @@ impl super::Limiter {
 /// the lane. Best-effort: a visit never fails on a refresh.
 pub(super) fn stamp_offset_on_pinned() {
     use aya::maps::Array as BpfArray;
-    let offset = wall_minus_mono(wall_now_ns(), monotonic_ns());
+    let offset = wall_minus_boot(wall_now_ns(), boottime_ns());
     let stamp = crate::ebpf::pin::open_pinned_array_map(PIN_MAP_WALL_CLOCK_OFFSET)
         .map_err(|e| anyhow!("pinned map {PIN_MAP_WALL_CLOCK_OFFSET}: {e}"))
         .and_then(|mut obj| {

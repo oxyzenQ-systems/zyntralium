@@ -82,8 +82,8 @@ use std::collections::HashMap;
 
 use super::{pooled_line, recycle_line};
 use crate::ebpf::identity::IdentityMap;
+use crate::ebpf::limiter::boottime_ns;
 use crate::ebpf::limiter::format_rate_into;
-use crate::ebpf::limiter::monotonic_ns;
 use crate::ebpf::limiter::rate_ring::{
     RATE_RING_SLOTS, RATE_RING_WINDOW_NS, RateRingRaw, read_pinned_rings, ring_series,
 };
@@ -281,7 +281,7 @@ impl BaselineLane {
     /// header); a key vanished from a successful read drops its
     /// state the same frame (reappearing starts learning fresh).
     pub(crate) fn refresh(&mut self) {
-        let now = monotonic_ns();
+        let now = boottime_ns();
         let reads = read_pinned_rings();
         Self::fold_direction(&mut self.dl, reads.dl.as_deref(), now);
         Self::fold_direction(&mut self.ul, reads.ul.as_deref(), now);

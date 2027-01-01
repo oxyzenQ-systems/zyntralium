@@ -15,7 +15,7 @@ use super::display::{DisplayData, STATUS_HEADERS};
 use crate::ebpf::identity::IdentityMap;
 use crate::ebpf::limiter::format_bytes;
 use crate::ebpf::limiter::types::{BracketPair, PolicyWindowRaw, WINDOW_KIND_SPAN};
-use crate::ebpf::limiter::{format_rate_exact, format_wall_utc, wall_minus_mono, window_state};
+use crate::ebpf::limiter::{format_rate_exact, format_wall_utc, wall_minus_boot, window_state};
 use crate::output::{
     brand, colored_display_width, fit_colored_to_width, grey, ok, pad_colored_to_width, warn,
 };
@@ -368,22 +368,22 @@ pub(crate) fn format_duration_compact(ns: u64) -> String {
 /// should notice). The span's wall instants are reconstructed
 /// through the same offset pair the twin uses; the daily line
 /// names its UTC hours.
-pub(crate) fn window_lifetime_line(win: &PolicyWindowRaw, wall_now: u64, mono_now: u64) -> String {
-    let state = window_state(win, wall_now, mono_now);
-    let offset = wall_minus_mono(wall_now, mono_now);
+pub(crate) fn window_lifetime_line(win: &PolicyWindowRaw, wall_now: u64, boot_now: u64) -> String {
+    let state = window_state(win, wall_now, boot_now);
+    let offset = wall_minus_boot(wall_now, boot_now);
     match (win.kind, state) {
         (WINDOW_KIND_SPAN, "active") => grey(&format!(
             "    window: until {} ({} left)",
-            format_wall_utc(win.end_mono_ns.saturating_add(offset)),
-            format_duration_compact(win.end_mono_ns.saturating_sub(mono_now))
+            format_wall_utc(win.end_boot_ns.saturating_add(offset)),
+            format_duration_compact(win.end_boot_ns.saturating_sub(boot_now))
         )),
         (WINDOW_KIND_SPAN, "dormant") => grey(&format!(
             "    window: sleeps until {}",
-            format_wall_utc(win.start_mono_ns.saturating_add(offset))
+            format_wall_utc(win.start_boot_ns.saturating_add(offset))
         )),
         (WINDOW_KIND_SPAN, _) => warn(&format!(
             "    window: expired at {} (awaiting sweep)",
-            format_wall_utc(win.end_mono_ns.saturating_add(offset))
+            format_wall_utc(win.end_boot_ns.saturating_add(offset))
         )),
         (_, "active") => grey(&format!(
             "    window: daily {:02}:{:02}-{:02}:{:02} UTC (active)",

@@ -161,8 +161,8 @@ pub const POLICY_FLAG_PER_SOCKET: u32 = 1 << 0;
 /// `--during` removes any existing entry — the improve-29 law one
 /// level up), removed by the unstrict/reclaim sweep with the legs.
 ///
-/// SPAN rows set `start_mono_ns`/`end_mono_ns` (wall instants
-/// PRE-TRANSLATED to the monotonic clock at apply time — the
+/// SPAN rows set `start_boot_ns`/`end_boot_ns` (wall instants
+/// PRE-TRANSLATED to the boot clock at apply time (CLOCK_BOOTTIME —
 /// drift-free shape; meaningless across a reboot, which is why the
 /// persistence pair serializes the WALL form instead); DAILY rows
 /// set `start_s`/`end_s` (seconds-of-day UTC, wrapping midnight
@@ -177,10 +177,10 @@ pub struct PolicyWindowRaw {
     /// Explicit zero pad (never read): keeps all 32 bytes
     /// initialized for the Pod contract.
     pub reserved: u32,
-    /// SPAN: inclusive start, monotonic ns. DAILY: unused (zero).
-    pub start_mono_ns: u64,
-    /// SPAN: exclusive end, monotonic ns. DAILY: unused (zero).
-    pub end_mono_ns: u64,
+    /// SPAN: inclusive start, boot-clock ns. DAILY: unused (zero).
+    pub start_boot_ns: u64,
+    /// SPAN: exclusive end, boot-clock ns. DAILY: unused (zero).
+    pub end_boot_ns: u64,
     /// DAILY: window start, seconds-of-day UTC (inclusive). SPAN:
     /// unused (zero).
     pub start_s: u32,
@@ -195,7 +195,7 @@ pub struct PolicyWindowRaw {
 /// from is valid); the window law reads it defensively (during.rs).
 unsafe impl aya::Pod for PolicyWindowRaw {}
 
-/// Window kind: an absolute monotonic span (the duration and date
+/// Window kind: an absolute boot-clock span (the duration and date
 /// grammar). The BPF-side twin lives in ebpf/src/during.rs; both
 /// trees pin the value in tests.
 pub const WINDOW_KIND_SPAN: u32 = 0;

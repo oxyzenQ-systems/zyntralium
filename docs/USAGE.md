@@ -751,7 +751,9 @@ lifts itself — `b shorts --during 8h` blocks for eight hours
 and stands down when they are over (no daemon, no cron; the same
 one-shape grammar the strict family takes: `<N><unit>`, units
 s m h d mn y, bounds 1s..5y). The KERNEL decides when the window
-is over; the ROW is collected by the next zyntralium visit — every
+is over — on the boot clock (schema v38), so a host that sleeps
+past the end has already lifted the block when it wakes; the ROW
+is collected by the next zyntralium visit — every
 apply, and since NIGHT-hunt-30 the read visits too (`status`,
 `recover`: the commands the owner actually runs to check state),
 so an expired row never waits for a manual
@@ -1059,8 +1061,10 @@ a fabricated null for old scripts to trip on):
   `"expired"`, the same vocabulary the status pins own.
 - `window.start_wall_ns` / `window.end_wall_ns` — SPAN only: the
   wall-clock instants in nanoseconds since the epoch, reconstructed
-  through the same wall-minus-monotonic offset pair the kernel row
-  was written with (NTP slew and manual `date -s` cannot move an
+  through the same wall-minus-boot-clock offset pair the kernel row
+  was written with (the boot clock since schema v38 — monotonic plus
+  the suspend total, so a sleeping host's span keeps its wall promise;
+  NTP slew and manual `date -s` cannot move an
   expiry the grammar never wrote in wall time). `end_wall_ns` IS the
   expiry: `jq '.limits[0].window.end_wall_ns / 1e9 | floor | todate'`
   prints it as a human date.
@@ -2809,8 +2813,8 @@ policy carries a `--during` window — the additive-field rule the
 kind rides only rows an older build wrote; the grammar is
 duration-only now), `state` (the status vocabulary: "active",
 "dormant", "outside", "expired"), a span's `start_wall_ns` /
-`end_wall_ns` (WALL-clock ns since epoch — never the monotonic
-deadlines the map carries, which reset with the boot and mean
+`end_wall_ns` (WALL-clock ns since epoch — never the boot-clock
+deadlines the map carries (schema v38), which reset with the boot and mean
 nothing to a script), and a daily window's `start_s` / `end_s`
 (seconds-of-day UTC, wrapping midnight when start > end). Rows
 without a window carry no field at all:
@@ -2951,7 +2955,8 @@ present half also carries the EXACT aggregates —
 approximate (the min words ride the 0-sentinel of a fresh row; a
 zero-length skb is bucket-consistent but skips the mass words) —
 and each present row carries the `tail` list: the worst-8-by-size
-story slots (`ts_ns` ktime, `size`, `srtt_us` null while
+story slots (`ts_ns` on the boot clock — CLOCK_BOOTTIME, the object's
+one clock domain since schema v38; `size`, `srtt_us` null while
 unmeasured, the raw `cookie`, and the `endpoint` the walk's census
 resolves the cookie to — null while the walk missed it, never a
 fabricated name). Every absent piece is null — a direction with no

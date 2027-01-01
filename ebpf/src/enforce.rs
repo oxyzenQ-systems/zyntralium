@@ -23,7 +23,7 @@
 use aya_ebpf::{
     EbpfContext as _,
     bindings::{__sk_buff, bpf_sock},
-    helpers::{bpf_get_socket_cookie, bpf_ktime_get_ns, bpf_skb_cgroup_id},
+    helpers::{bpf_get_socket_cookie, bpf_ktime_get_boot_ns, bpf_skb_cgroup_id},
     maps::{HashMap, LruHashMap},
     programs::SkBuffContext,
 };
@@ -133,16 +133,16 @@ pub(crate) fn try_enforce(
         }
     };
 
-    // The monotonic clock, taken here (one fetch, reused by the
-    // window gate below, the watchdog, and every lane's refill
-    // math). It sits AFTER the policy resolution on purpose: the
-    // unlimited fast path (NIGHT-lts-2) never pays for a timestamp
-    // it cannot use — only a packet whose policy EXISTS can reach
-    // the window gate or the watchdog that follows it.
+    // The boot clock (bpf_ktime_get_boot_ns, the object's one clock
+    // since schema v38 — D34, the law in during.rs's header), taken
+    // here once and reused by the window gate, the watchdog, and
+    // every lane's refill math. It sits AFTER the policy resolution
+    // on purpose: the unlimited fast path (NIGHT-lts-2) never pays
+    // for a timestamp it cannot use.
     // SAFETY: argument-free kernel helper call — no pointer leaves
     // the program, the u64 return needs no contract beyond the
-    // helper's own monotonic-clock promise.
-    let now = unsafe { bpf_ktime_get_ns() };
+    // helper's own boot-clock promise.
+    let now = unsafe { bpf_ktime_get_boot_ns() };
 
     // The time-window gate (night-during, schema v23): a row
     // whose --during window is INACTIVE answers ALLOW, exactly

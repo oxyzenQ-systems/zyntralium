@@ -51,10 +51,10 @@
      "helpers": {
       "1": 56,
       "107": 1,
+      "125": 2,
       "2": 17,
       "3": 1,
       "46": 1,
-      "5": 2,
       "79": 1,
       "83": 1,
       "97": 1
@@ -79,10 +79,10 @@
      "helpers": {
       "1": 56,
       "107": 1,
+      "125": 2,
       "2": 17,
       "3": 1,
       "46": 1,
-      "5": 2,
       "79": 1,
       "83": 1,
       "97": 1
@@ -184,6 +184,11 @@
    "kind": "pin",
    "reason": "the D31 landing pin - the static half of the verdict-path cost story, published by the binary, gated by the battery, refused where the bytes refuse it",
    "source": "the landing commit's own walk (night-frontier-Z30): the census derives deterministically from the committed objects - the same walk on any seat with the pins answers the same numbers, the dual-builder witness's own law"
+  },
+  {
+   "kind": "re-pin",
+   "reason": "night-frontier-Z31 (D34, schema v38): the object's one clock moved from bpf_ktime_get_ns (id 5) to bpf_ktime_get_boot_ns (id 125) - two call sites per enforcement program (the verdict path's now and the inlined mirror gate), the same count, the same static mass; every other field of the census answered the walk unchanged",
+   "source": "the Z31 landing commit's own walk (scripts/supermassive/verifier-wcet-census.py over the refreshed ebpf-prebuilt/zyntralium-limiter.o, built through build.rs's validated pipeline on the pinned nightly-2026-09-18 and bpf-linker 0.11.1)"
   }
  ],
  "law": {
