@@ -37,7 +37,7 @@ state and the verifiable trail between them.
   byte-distinct, in historical order.
 - `02-selected-master/` — the frozen master,
   `zelynic-original-logo-2026.png`, byte-identical to
-  [assets/zelynic-original-logo-2026.png](../assets/zelynic-original-logo-2026.png)
+  [assets/zyntralium-original-logo-2026.png](../assets/zyntralium-original-logo-2026.png)
   since `b9a7766` (2026-11-28). No redesign after this point; the
   LTS commitment is the owner's declaration, not a placeholder.
 - `03-human-design-contributions/` — the human authorship record.
