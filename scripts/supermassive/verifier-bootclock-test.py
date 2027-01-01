@@ -19,16 +19,17 @@ THE WITNESS (runner-native, root):
     span is active, the premise every later row rides.
   * the suspend — the host is asked to sleep past the span's end and
     the boot-minus-monotonic delta measured around the attempt is the
-    truth, never the request. The ask is rtcwake into `freeze`
-    (suspend-to-idle: interrupts stay armed, the one sleep a virtual
-    machine is promised to come back from) and only when an RTC alarm
-    device exists; `mem` is never asked by default — a hosted VM that
-    lists `mem` can still never resume (run 53119518979 hung its runner
-    on `rtcwake -m mem`) — and stays available to a human run that
-    knows its host (--suspend-mode mem). When the host offers no
-    suspend state, has no RTC, or sleeps for less than the span's
-    remainder, the post-resume row SKIPS with the measured numbers —
-    stated, never faked.
+    truth, never the request. By default the ask is made only on BARE
+    METAL: a virtual machine is not promised to resume from any
+    suspend state, and two hosted runners hung their jobs to the
+    15-minute timeout proving it (run 53119518979 on `rtcwake -m mem`,
+    run 53121787923 on `rtcwake -m freeze` with an RTC alarm). On bare
+    metal the ask is rtcwake into `freeze` and only when an RTC alarm
+    device exists; a human run that knows its host may name a state
+    (--suspend-mode mem, the laptop witness) or none. When the host is
+    virtual, offers no state this leg may ask for, has no RTC, or
+    sleeps under the span's remainder, the post-sleep row SKIPS with
+    the measured numbers — stated, never faked.
   * the law — right after a real sleep, with the monotonic clock
     still INSIDE the span, a second blast must answer the unlimited
     miss shape: the drop counter does not move (the span expired on
@@ -58,6 +59,27 @@ from pathlib import Path
 CG_ROOT = Path("/sys/fs/cgroup")
 POWER_STATE = Path("/sys/power/state")
 RTC_CLASS = Path("/sys/class/rtc")  # rtcwake programs its alarm on rtc0
+DMIS = (
+    Path("/sys/class/dmi/id/sys_vendor"),
+    Path("/sys/class/dmi/id/product_name"),
+    Path("/sys/class/dmi/id/bios_vendor"),
+)
+HYPERVISOR_MARKERS = (
+    "amazon",
+    "microsoft",
+    "vmware",
+    "qemu",
+    "xen",
+    "kvm",
+    "google",
+    "oracle",
+    "openstack",
+    "hyper-v",
+    "virtual machine",
+    "bochs",
+    "parallels",
+    "bhyve",
+)
 
 SPAN_SECONDS = 3
 RATE = "100kb"  # the parser's unit: 100,000 bytes per second, a 100 KB burst
@@ -102,16 +124,49 @@ def span_expired_on(boot_elapsed_ns: int, span_ns: int) -> bool:
     return boot_elapsed_ns >= span_ns
 
 
-def suspend_mode(states: str, requested: str = "auto") -> str | None:
+def hypervisor_from(cpuinfo_flags: str, dmi_text: str) -> str | None:
+    """The hypervisor the host's own tables name, None on bare metal:
+    the CPU's `hypervisor` flag first (every x86 hypervisor sets it —
+    KVM, Hyper-V, Xen HVM, VMX), then the DMI vendor strings."""
+    if "hypervisor" in cpuinfo_flags.lower().split():
+        return "the cpu hypervisor flag"
+    text = dmi_text.lower()
+    for marker in HYPERVISOR_MARKERS:
+        if marker in text:
+            return marker
+    return None
+
+
+def hypervisor() -> str | None:
+    """hypervisor_from on this host's /proc/cpuinfo and DMI tables."""
+    try:
+        flags = ""
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.lower().startswith("flags"):
+                flags = line.split(":", 1)[1] if ":" in line else ""
+                break
+        dmi = " ".join(path.read_text() for path in DMIS if path.exists())
+    except OSError:
+        return None
+    return hypervisor_from(flags, dmi)
+
+
+def suspend_mode(states: str, requested: str = "auto", virtual: str | None = None) -> str | None:
     """The sleep this leg asks the host for, by the kernel's own listing:
-    `freeze` (suspend-to-idle) whenever it is offered — never `mem` by
-    default, because a hosted VM that lists `mem` can still never resume
-    (run 53119518979 hung its runner on `rtcwake -m mem`); `mem` only
-    when a human run asks for it by name on a host it knows. None when
-    the listing offers nothing the leg may ask for."""
+    by default (`auto`) only on bare metal, and there `freeze`
+    (suspend-to-idle) whenever it is offered — a virtual machine is
+    never asked, whatever it lists (two hosted runners hung their jobs:
+    run 53119518979 on `mem`, run 53121787923 on `freeze` with an RTC
+    alarm). `mem` or `freeze` named by a human run is asked when the
+    listing offers it; `none` asks for nothing. None when nothing may
+    be asked."""
     offered = states.replace("[", " ").replace("]", " ").split()
-    if requested == "mem":
-        return "mem" if "mem" in offered else None
+    if requested == "none":
+        return None
+    if requested in ("mem", "freeze"):
+        return requested if requested in offered else None
+    if virtual is not None:
+        return None
     return "freeze" if "freeze" in offered else None
 
 
@@ -169,6 +224,22 @@ def self_test() -> int:
     check(suspend_mode("disk\n") is None, "disk alone is not a sleep this leg asks for")
     check(suspend_mode("freeze mem\n", "mem") == "mem", "mem only on an explicit ask")
     check(suspend_mode("freeze\n", "mem") is None, "an explicit mem ask is refused when unoffered")
+    check(
+        suspend_mode("freeze\n", "auto", "kvm") is None, "a virtual host is never asked by default"
+    )
+    check(suspend_mode("freeze\n", "auto", None) == "freeze", "bare metal is asked for freeze")
+    check(suspend_mode("freeze\n", "none") is None, "none asks for nothing")
+    check(
+        suspend_mode("freeze\n", "freeze", "kvm") == "freeze",
+        "an explicit ask overrides the host class",
+    )
+    check(
+        hypervisor_from("flags : fpu tsc hypervisor", "") == "the cpu hypervisor flag",
+        "the cpu flag",
+    )
+    check(hypervisor_from("flags : fpu tsc", "Amazon EC2") == "amazon", "the DMI vendor")
+    check(hypervisor_from("flags : fpu tsc", "System manufacturer") is None, "bare metal")
+    check(hypervisor_from("", "") is None, "an empty table is bare metal, not a guess")
     # A real sleep: the law holds.
     findings, skipped = judge(200, 0, 4_000_000_000, 900_000_000, "expired")
     check(findings == [] and skipped == [], f"the law's shape must pass: {findings} {skipped}")
@@ -283,13 +354,20 @@ def live(binary: str, requested: str = "auto") -> int:
         fail(f"the binary is not executable: {binary}")
         return 1
     states = POWER_STATE.read_text() if POWER_STATE.exists() else ""
-    mode = suspend_mode(states, requested)
+    virtual = hypervisor()
+    mode = suspend_mode(states, requested, virtual)
     rtc = (RTC_CLASS / "rtc0").exists()
     info(
+        f"host: {'virtual (' + virtual + ')' if virtual else 'bare metal'}; "
         f"power states offered: {states.strip() or 'none'} -> {mode or 'no suspend'}; "
         f"rtc0 {'present' if rtc else 'absent'}; alarm tool "
         f"{'present' if shutil.which('rtcwake') else 'absent'}"
     )
+    if virtual is not None and requested == "auto":
+        skip(
+            f"a virtual host ({virtual}) is never asked to sleep by default: "
+            "run 53119518979 hung on mem and run 53121787923 on freeze with an RTC alarm"
+        )
     if mode is not None and not (rtc and shutil.which("rtcwake")):
         skip("no RTC alarm device or no rtcwake: the leg asks for no sleep without an alarm")
         mode = None
@@ -408,10 +486,11 @@ def main() -> int:
     )
     ap.add_argument(
         "--suspend-mode",
-        choices=("auto", "mem"),
+        choices=("auto", "none", "freeze", "mem"),
         default="auto",
-        help="auto (default): freeze through an RTC alarm only, never mem on a hosted host; "
-        "mem: a human run on a host known to resume (the laptop witness)",
+        help="auto (default): freeze through an RTC alarm, on bare metal only — a virtual "
+        "host is never asked (two hosted runners hung); none: ask for no sleep; "
+        "freeze/mem: a human run on a host known to resume (mem is the laptop witness)",
     )
     args = ap.parse_args()
     if args.self_test:

@@ -3671,19 +3671,22 @@ inside a 3-second span must be policed; the host is then asked to
 sleep past the span and a second blast right after a REAL sleep
 must answer the unlimited miss shape — the drop counter still —
 while the monotonic clock sits inside the span and status reads the
-window expired. The ask is `rtcwake` into `freeze` (suspend-to-idle:
-interrupts stay armed, the one sleep a virtual machine is promised
-to come back from) and only when an RTC alarm device exists; `mem`
-is never asked by default — run 53119518979 (commit 6b9c762d)
-listed `mem`, asked for it, and hung its runner until the job's
-15-minute timeout, which is the finding that fixed the policy — and
-stays available to a human run that knows its host
-(`--suspend-mode mem`). A host that offers no state this leg may ask
-for, has no RTC, or sleeps under the span's remainder, SKIPS the
-post-sleep row with the measured numbers: the leg is the standing
-instrument for every host that does sleep (the owner's laptop is
-the first customer), and the hosted runner's verdict is reported as
-what it is.
+window expired. By default the ask is made only on BARE METAL and only through an
+RTC alarm (`rtcwake` into `freeze`, suspend-to-idle): a virtual
+machine is not promised to resume from ANY suspend state, and two
+hosted runners hung their jobs to the 15-minute timeout proving it —
+run 53119518979 (commit 6b9c762d) listed `mem`, asked for it and
+never came back; run 53121787923 (commit 98ebcfcb) asked for
+`freeze` with an RTC alarm and never came back either. The harness
+reads the host class from the kernel's own tables (the CPU's
+`hypervisor` flag, then the DMI vendor strings) and asks a virtual
+host for nothing; a human run that knows its host may name a state
+(`--suspend-mode mem`, the laptop witness) or none. A host that is
+virtual, offers no state this leg may ask for, has no RTC, or
+sleeps under the span's remainder, SKIPS the post-sleep row with the
+measured numbers: the leg is the standing instrument for every bare
+metal host that sleeps (the owner's laptop is the first customer),
+and the hosted runner's verdict is reported as what it is.
 
 **Honest limits.** The live witness is decisive only where the host
 really suspends; the hosted CI runners are not promised to. The
