@@ -17,7 +17,9 @@
 //! land below it, independently). So the sample maximum exceeds the
 //! q-quantile with confidence at least 1 - alpha exactly when
 //!
-//!     q^n <= alpha          (q, alpha rationals: the exact form)
+//! ```text
+//! q^n <= alpha          (q and alpha rationals: the exact form)
+//! ```
 //!
 //! and the whole certificate is an integer power comparison — no
 //! logarithm, no float, no model of the cost distribution. The
