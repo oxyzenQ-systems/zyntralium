@@ -3671,11 +3671,19 @@ inside a 3-second span must be policed; the host is then asked to
 sleep past the span and a second blast right after a REAL sleep
 must answer the unlimited miss shape — the drop counter still —
 while the monotonic clock sits inside the span and status reads the
-window expired. A host that offers no suspend state, or sleeps
-under the span's remainder, SKIPS the post-sleep row with the
-measured numbers: the leg is the standing instrument for every
-host that does sleep (the owner's laptop is the first customer),
-and the hosted runner's verdict is reported as what it is.
+window expired. The ask is `rtcwake` into `freeze` (suspend-to-idle:
+interrupts stay armed, the one sleep a virtual machine is promised
+to come back from) and only when an RTC alarm device exists; `mem`
+is never asked by default — run 53119518979 (commit 6b9c762d)
+listed `mem`, asked for it, and hung its runner until the job's
+15-minute timeout, which is the finding that fixed the policy — and
+stays available to a human run that knows its host
+(`--suspend-mode mem`). A host that offers no state this leg may ask
+for, has no RTC, or sleeps under the span's remainder, SKIPS the
+post-sleep row with the measured numbers: the leg is the standing
+instrument for every host that does sleep (the owner's laptop is
+the first customer), and the hosted runner's verdict is reported as
+what it is.
 
 **Honest limits.** The live witness is decisive only where the host
 really suspends; the hosted CI runners are not promised to. The

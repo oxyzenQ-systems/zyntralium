@@ -17,12 +17,18 @@ THE WITNESS (runner-native, root):
     receiver inside it; a datagram blast INSIDE the span must be
     policed (the drop counter moves): enforcement is alive while the
     span is active, the premise every later row rides.
-  * the suspend — the host is asked to sleep past the span's end
-    (rtcwake into `mem`, else `freeze`; the boot-minus-monotonic
-    delta measured around the attempt is the truth, never the
-    request). When the host offers no suspend state, or sleeps for
-    less than the span's remainder, the post-resume row SKIPS with
-    the measured numbers — stated, never faked.
+  * the suspend — the host is asked to sleep past the span's end and
+    the boot-minus-monotonic delta measured around the attempt is the
+    truth, never the request. The ask is rtcwake into `freeze`
+    (suspend-to-idle: interrupts stay armed, the one sleep a virtual
+    machine is promised to come back from) and only when an RTC alarm
+    device exists; `mem` is never asked by default — a hosted VM that
+    lists `mem` can still never resume (run 53119518979 hung its runner
+    on `rtcwake -m mem`) — and stays available to a human run that
+    knows its host (--suspend-mode mem). When the host offers no
+    suspend state, has no RTC, or sleeps for less than the span's
+    remainder, the post-resume row SKIPS with the measured numbers —
+    stated, never faked.
   * the law — right after a real sleep, with the monotonic clock
     still INSIDE the span, a second blast must answer the unlimited
     miss shape: the drop counter does not move (the span expired on
@@ -51,6 +57,7 @@ from pathlib import Path
 
 CG_ROOT = Path("/sys/fs/cgroup")
 POWER_STATE = Path("/sys/power/state")
+RTC_CLASS = Path("/sys/class/rtc")  # rtcwake programs its alarm on rtc0
 
 SPAN_SECONDS = 3
 RATE = "100kb"  # the parser's unit: 100,000 bytes per second, a 100 KB burst
@@ -95,14 +102,17 @@ def span_expired_on(boot_elapsed_ns: int, span_ns: int) -> bool:
     return boot_elapsed_ns >= span_ns
 
 
-def suspend_mode(states: str) -> str | None:
-    """The deepest suspend state the host offers, by the kernel's own
-    listing (mem before freeze); None when it offers none."""
-    offered = states.split()
-    for mode in ("mem", "freeze"):
-        if mode in offered:
-            return mode
-    return None
+def suspend_mode(states: str, requested: str = "auto") -> str | None:
+    """The sleep this leg asks the host for, by the kernel's own listing:
+    `freeze` (suspend-to-idle) whenever it is offered — never `mem` by
+    default, because a hosted VM that lists `mem` can still never resume
+    (run 53119518979 hung its runner on `rtcwake -m mem`); `mem` only
+    when a human run asks for it by name on a host it knows. None when
+    the listing offers nothing the leg may ask for."""
+    offered = states.replace("[", " ").replace("]", " ").split()
+    if requested == "mem":
+        return "mem" if "mem" in offered else None
+    return "freeze" if "freeze" in offered else None
 
 
 def judge(
@@ -151,11 +161,14 @@ def self_test() -> int:
 
     check(span_expired_on(3_000_000_000, 3_000_000_000), "the end instant is expired")
     check(not span_expired_on(2_999_999_999, 3_000_000_000), "the last nanosecond is active")
-    check(suspend_mode("freeze mem disk\n") == "mem", "mem preferred")
+    check(suspend_mode("freeze mem disk\n") == "freeze", "freeze by default, never mem")
     check(suspend_mode("freeze\n") == "freeze", "freeze when alone")
-    check(suspend_mode("[freeze] mem\n") == "mem", "the selected marker parses")
+    check(suspend_mode("mem\n") is None, "mem alone is not asked by default")
+    check(suspend_mode("[freeze] mem\n") == "freeze", "the selected marker parses")
     check(suspend_mode("") is None, "no state offered")
     check(suspend_mode("disk\n") is None, "disk alone is not a sleep this leg asks for")
+    check(suspend_mode("freeze mem\n", "mem") == "mem", "mem only on an explicit ask")
+    check(suspend_mode("freeze\n", "mem") is None, "an explicit mem ask is refused when unoffered")
     # A real sleep: the law holds.
     findings, skipped = judge(200, 0, 4_000_000_000, 900_000_000, "expired")
     check(findings == [] and skipped == [], f"the law's shape must pass: {findings} {skipped}")
@@ -252,23 +265,17 @@ def try_suspend(seconds: int, mode: str) -> int:
     monotonic growth around the attempt (the slept time as the kernel
     accounts it), whatever the request answered."""
     before = boot_ns() - mono_ns()
-    if shutil.which("rtcwake") is not None:
-        run(["rtcwake", "-m", mode, "-s", str(seconds)], timeout=seconds * 4 + 60, check=False)
-    elif mode == "freeze":
-        # No alarm tool: freeze wakes on the next interrupt anyway, so a
-        # pending timer bounds the attempt; `mem` is never attempted
-        # without an alarm (the host could sleep past the job).
-        run(
-            ["sh", "-c", f"sleep {seconds} & echo {mode} > {POWER_STATE}; wait"],
-            timeout=seconds * 4 + 60,
-            check=False,
-        )
-    else:
+    # Only through an alarm: rtcwake programs the RTC before it writes
+    # the state, so the sleep is bounded by hardware the frozen kernel
+    # still trusts. Without the tool or without an RTC device the leg
+    # asks for nothing — a sleep with no alarm could outlast the job.
+    if shutil.which("rtcwake") is None or not (RTC_CLASS / "rtc0").exists():
         return 0
+    run(["rtcwake", "-m", mode, "-s", str(seconds)], timeout=seconds * 4 + 60, check=False)
     return (boot_ns() - mono_ns()) - before
 
 
-def live(binary: str) -> int:
+def live(binary: str, requested: str = "auto") -> int:
     if os.geteuid() != 0:
         fail("the live leg needs root (the eBPF attach and the suspend ask)")
         return 1
@@ -276,8 +283,16 @@ def live(binary: str) -> int:
         fail(f"the binary is not executable: {binary}")
         return 1
     states = POWER_STATE.read_text() if POWER_STATE.exists() else ""
-    mode = suspend_mode(states)
-    info(f"power states offered: {states.strip() or 'none'} -> {mode or 'no suspend'}")
+    mode = suspend_mode(states, requested)
+    rtc = (RTC_CLASS / "rtc0").exists()
+    info(
+        f"power states offered: {states.strip() or 'none'} -> {mode or 'no suspend'}; "
+        f"rtc0 {'present' if rtc else 'absent'}; alarm tool "
+        f"{'present' if shutil.which('rtcwake') else 'absent'}"
+    )
+    if mode is not None and not (rtc and shutil.which("rtcwake")):
+        skip("no RTC alarm device or no rtcwake: the leg asks for no sleep without an alarm")
+        mode = None
     cg = CG_ROOT / "zbootclock"
     child = None
     try:
@@ -325,7 +340,10 @@ def live(binary: str) -> int:
 
         slept_ns = 0
         if mode is None:
-            skip(f"the host offers no suspend state ({POWER_STATE}: {states.strip() or 'empty'})")
+            skip(
+                f"no sleep this leg may ask for ({POWER_STATE}: {states.strip() or 'empty'}, "
+                f"asked: {requested}): the post-sleep row is not judged"
+            )
         else:
             slept_ns = try_suspend(SPAN_SECONDS + 2, mode)
             info(
@@ -388,10 +406,17 @@ def main() -> int:
     ap.add_argument(
         "--self-test", action="store_true", help="the rootless audit (no root, no kernel)"
     )
+    ap.add_argument(
+        "--suspend-mode",
+        choices=("auto", "mem"),
+        default="auto",
+        help="auto (default): freeze through an RTC alarm only, never mem on a hosted host; "
+        "mem: a human run on a host known to resume (the laptop witness)",
+    )
     args = ap.parse_args()
     if args.self_test:
         return self_test()
-    verdict = live(args.binary)
+    verdict = live(args.binary, args.suspend_mode)
     print(
         f"Z34: VERDICT {'FAIL' if verdict else 'PASS'} "
         f"({len(FAILURES)} finding(s), {len(SKIPS)} skipped)"
