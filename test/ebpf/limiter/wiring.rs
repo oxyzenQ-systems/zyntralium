@@ -95,6 +95,18 @@ mod recwn_tests;
 #[path = "pace_tests.rs"]
 mod pace_tests;
 
+// night-frontier-Z31 (D33 — the autosize law): the kernel's TSO
+// autosize arithmetic twinned rootlessly by autosize_tests.rs — the
+// pacing ceiling's effect on the super-packet the egress hook sees
+// (the +64 KiB budget slack collapsing on the paced TCP lane), the
+// RTT term, the two-segment floor, the GSO cap, and the byte bound
+// the live leg (scripts/supermassive/verifier-autosize-test.py)
+// measures the real kernel against. No production module carries
+// this law on purpose: the twin's only consumer is the pin.
+#[cfg(test)]
+#[path = "autosize_tests.rs"]
+mod autosize_tests;
+
 // night-frontier-2B (schema v34): the depth histogram's pure core
 // compiles from ebpf/src/hist.rs the same way, pinned rootlessly by
 // hist_tests.rs — the log2 bucket law both halves ride, the sampler
