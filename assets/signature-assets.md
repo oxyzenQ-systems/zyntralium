@@ -57,6 +57,13 @@ the path); and the two eagle-eyes demo rows refreshed on
 replaced the README demo pair again (the v80.8.0-rc.2 era the
 captures' own footers stamp, same 1100x736 RGBA geometry, the
 same alacritty recipe tools.md holds), same tool, same
+tracked-bytes rule; and the logo row refreshed on 2027-01-01 for
+night-art-master-2 — the owner's pre-LTS master upgrade: the newly
+picked 1254x1254 master passed through the tools.md roundrectangle
+recipe (same ship shape, the same 68 px corner pass) and landed as
+`assets/zyntralium-original-logo-2027.png` (the year-matched path),
+while the 2026 master and its detached `.asc` retired to git history
+under the archive law (BRANDING.md 4.3) — same tool, same
 tracked-bytes rule. The
 machine-readable sidecars are
 [signature.b3sum](signature.b3sum),
@@ -72,7 +79,7 @@ format so the checks below are the whole protocol.
 | assets/eagle-eyes.png | 124,010 | `9c745065daec6166f0d7a12e2669c56e0f16aea7ef9abfeeaa21b272332b7150` |
 | assets/gpg/maintainer-9877FF11433117A3.asc | 2,528 | `a7920f4822537ea11e83c034e52c48b7f176f34533df988911f4de7f26575e09` |
 | assets/gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
-| assets/zyntralium-original-logo-2026.png | 1,311,465 | `98545ef7a973f4a7b01cb17b6bdb41fdad473dbe15d0ef177172a0dbdbedb63b` |
+| assets/zyntralium-original-logo-2027.png | 1,281,722 | `8eefe7f1fb89ce09110cf8d9e9759c0eff1c5de5fa6fac14a74196146b218f19` |
 
 `assets/tools.md` and this file are documentation, not artifacts, so
 they stay outside the signed set — and the sidecar can never cover
@@ -85,7 +92,7 @@ or a pushed-out expiry changes the armored bytes and moves the
 `.asc` digest — a legitimate change, but the commit message must say
 so, same as a re-encoded logo.
 
-## the logo's detached signature (assets/zyntralium-original-logo-2026.png.asc)
+## the logo's detached signature (assets/zyntralium-original-logo-2027.png.asc)
 
 The master logo carries a fourth evidence lane the sidecar set does
 not and cannot own: a detached OpenPGP signature made by the
@@ -97,8 +104,8 @@ lanes). The signature binds the exact tracked PNG bytes at commit
 time, and its verification needs only the repo-pinned key:
 
     gpg --import assets/gpg/maintainer-9877FF11433117A3.asc
-    gpg --verify assets/zyntralium-original-logo-2026.png.asc \
-                 assets/zyntralium-original-logo-2026.png
+    gpg --verify assets/zyntralium-original-logo-2027.png.asc \
+                 assets/zyntralium-original-logo-2027.png
 
 A `Good signature from "rezky_nightky (oxyzenQ)"` line with the
 primary fingerprint
@@ -108,12 +115,17 @@ release tarballs and the commit signatures use, no keyserver trip
 required. The `.asc` itself stays OUTSIDE the three sidecars and
 the signed set on purpose: a signature over the logo is evidence
 ABOUT the PNG, not an image or a trust anchor, and the sidecars
-pin file bytes, not OpenPGP armor. The signature was cut at the
-owner's console on 2026-12-15 (commit 0654d4c3) with
-`gpg --local-user ... --armor --detach-sign`; re-signing is the
-same command, and a re-encoded logo needs a fresh signature in
-the same commit or the old `.asc` fails verification exactly as
-it should.
+pin file bytes, not OpenPGP armor. The 2026 master's signature was
+cut at the owner's console on 2026-12-15 (commit 0654d4c3) with
+`gpg --local-user ... --armor --detach-sign`; it retired with its
+master at the 2027-01-01 pre-LTS upgrade (an OpenPGP signature
+covers the exact bytes it signed, never a successor file), so the
+detached lane over the 2027 master is the owner's local act — the
+same command, cut at the owner's console — and until that `.asc`
+lands, this lane reads pending: the three sidecar lanes below are
+the complete enforced proof in the tree, and a re-encoded logo
+still needs its fresh signature in the same commit or the old
+`.asc` fails verification exactly as it should.
 
 ## verify
 

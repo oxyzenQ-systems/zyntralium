@@ -36,10 +36,14 @@ state and the verifiable trail between them.
   between the original and the selected master, twelve eras apart and
   byte-distinct, in historical order.
 - `02-selected-master/` — the frozen master,
-  `zelynic-original-logo-2026.png`, byte-identical to
-  [assets/zyntralium-original-logo-2026.png](../assets/zyntralium-original-logo-2026.png)
-  since `b9a7766` (2026-11-28). No redesign after this point; the
-  LTS commitment is the owner's declaration, not a placeholder.
+  `zelynic-original-logo-2026.png`, selected at `b9a7766`
+  (2026-11-28) under that era's no-redesign declaration; the live
+  production master moved on the owner's pre-LTS upgrade
+  (2027-01-01) to
+  [assets/zyntralium-original-logo-2027.png](../assets/zyntralium-original-logo-2027.png),
+  so this vault state stays frozen at the 2026 selection while the
+  live tree carries the 2027 master — the vault records the history,
+  the dated audit record beside it carries the upgrade.
 - `03-human-design-contributions/` — the human authorship record.
 - `04-prompts-and-decisions/` — the decision trail, from the commit
   subjects and the owner's governance declarations.

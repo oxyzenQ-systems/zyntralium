@@ -9,7 +9,7 @@
 > license - nothing between.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zyntralium/main/assets/zyntralium-original-logo-2026.png" alt="zyntralium logo" width="260">
+  <img src="https://raw.githubusercontent.com/oxyzenQ-systems/zyntralium/main/assets/zyntralium-original-logo-2027.png" alt="zyntralium logo" width="260">
 </p>
 
 <h1 align="center">zyntralium</h1>

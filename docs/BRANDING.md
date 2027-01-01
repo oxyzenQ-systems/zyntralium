@@ -470,7 +470,7 @@ the exact brand form and the `OQS_ZADC_*` identifier family.
 
 ### 4.1. Logo file
 
-The official logo is located at [`assets/zyntralium-original-logo-2026.png`](../assets/zyntralium-original-logo-2026.png).
+The official logo is located at [`assets/zyntralium-original-logo-2027.png`](../assets/zyntralium-original-logo-2027.png).
 
 ### 4.2. Usage rules
 
@@ -479,9 +479,20 @@ The official logo is located at [`assets/zyntralium-original-logo-2026.png`](../
 
 ### 4.3. The immutable master (LTS governance)
 
-[`assets/zyntralium-original-logo-2026.png`](../assets/zyntralium-original-logo-2026.png)
+[`assets/zyntralium-original-logo-2027.png`](../assets/zyntralium-original-logo-2027.png)
 is the one and only approved master identity, permanently frozen for
 the project's lifetime:
+
+> **Policy version 1.1** (2027-01-01) — the owner executed the
+> pre-LTS master upgrade ahead of the LTS release: the newly picked
+> 1254x1254 master, through the same tools.md 68 px corner pass,
+> replaces the 2026 master, which retired to git history under the
+> archive law below (the superseded master and its detached `.asc`
+> stay retrievable at their commits). The permanence law re-baselines
+> on the 2027 master: no redesign from the LTS release onward.
+> Version 1.0 (2026-11-28) governed the 2026 master from its
+> selection to this upgrade; the dated record of the event is
+> [docs/audits/NIGHT_ART_MASTER_2_PRE_LTS_MASTER_UPGRADE_2027-01-01.md](audits/NIGHT_ART_MASTER_2_PRE_LTS_MASTER_UPGRADE_2027-01-01.md).
 
 - **No redesign** — no regeneration, replacement, or reinterpretation;
   geometry, proportions, emblem, colors, and visual character do not
@@ -490,14 +501,16 @@ the project's lifetime:
   preserve the original visual identity are permitted; every export
   must reproduce the master, never reinterpret it.
 - **The archive is git history** — superseded artwork is a commit,
-  not a file: the interim `z.png` pass retired at `b9a7766` (2026-11-28)
-  and every earlier iteration stay retrievable forever; nothing is
+  not a file: the interim `z.png` pass retired at `b9a7766` (2026-11-28),
+  the 2026 master at the 2027-01-01 pre-LTS upgrade, and every
+  earlier iteration stays retrievable forever; nothing is
   deleted, and the active `assets/` set carries only the master.
 - **Provenance is time plus bytes** — the GPG-signed commit chain
   dates every change, and the three evidence sidecars
   (`assets/signature.b3sum`, `signature.sha512sum`,
-  `signature.shake256`) pin all eight tracked asset bytes including
-  the D5 GPG trust anchors; one `b3sum -c assets/signature.b3sum`
+  `signature.shake256`) pin the five-path signed set — the master
+  logo, the two eagle-eyes captures, and the two D5 GPG trust
+  anchors; one `b3sum -c assets/signature.b3sum`
   run at the repo root names a swapped or re-encoded logo; since
   night-art-master-1 the wholesale gate (section 24) runs all three
   lanes on every push, so the proof is enforced, not just available.
