@@ -119,13 +119,13 @@ pin file bytes, not OpenPGP armor. The 2026 master's signature was
 cut at the owner's console on 2026-12-15 (commit 0654d4c3) with
 `gpg --local-user ... --armor --detach-sign`; it retired with its
 master at the 2027-01-01 pre-LTS upgrade (an OpenPGP signature
-covers the exact bytes it signed, never a successor file), so the
-detached lane over the 2027 master is the owner's local act — the
-same command, cut at the owner's console — and until that `.asc`
-lands, this lane reads pending: the three sidecar lanes below are
-the complete enforced proof in the tree, and a re-encoded logo
-still needs its fresh signature in the same commit or the old
-`.asc` fails verification exactly as it should.
+covers the exact bytes it signed, never a successor file). The
+2027 master's signature was cut at the owner's console the same
+evening, 2027-01-01 (commit 833a429 — `gpg --verify` there reading
+Good signature from the repo-pinned key over the new master), the
+same command; re-signing is the same command, and a re-encoded
+logo still needs its fresh signature in the same commit or the
+old `.asc` fails verification exactly as it should.
 
 ## verify
 
