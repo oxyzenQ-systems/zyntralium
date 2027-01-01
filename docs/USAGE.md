@@ -1277,10 +1277,10 @@ the table's own grid line open the section, so the verdicts read as
 a section, never as the table's last rows — the table ranks session
 bytes, the panel lists per-policy roots, and the two axes no longer
 share a column block; NIGHT-engrave-10: the section DOCKS — on a
-tall terminal it sits flush against the pinned footer, directly
-above the "top consumer" headline, and the blank slack rides between
-the table and the section's separator, never between the verdict
-rows and the footer they answer to; night-improve-72: the section's
+tall terminal it sits flush against the bottom band, directly
+above the key hints, and the blank slack rides between the table
+and the section's separator, never between the verdict rows and the
+band they answer to; night-improve-72: the section's
 visibility no longer rides the table's appetite — the layout
 withholds the panel's guaranteed-visible floor (separator, header,
 one verdict row, the scroll note) from the table's row budget
@@ -1514,11 +1514,11 @@ same vocabulary: the per-socket cookie counters are differenced
 frame over frame (the join carries THIS FRAME's movers), and each
 figure divides by the measured poll-to-poll span — the same honest
 denominator the download/upload columns use, the same per-second
-vocabulary the footer's speed pair speaks. A connected-but-quiet
+vocabulary the status strip's peak pair speaks. A connected-but-quiet
 socket keeps its lean row: absence is the "quiet now" signal. The
-footer's session speed pair carries the arrival label too
-(`peak arrival dl | ul`, `avg arrival dl | ul`) — a peak above the
-policy is the demand the limit absorbed, not a bypass.
+strip's session peak pair carries the arrival label too
+(`peak arrival dl | ul`) — a peak above the policy is the demand the
+limit absorbed, not a bypass.
 
 NIGHT-netrunner-4 (the deep figure family — the netrunner-3
 design's display contract, landed): the kernel already measured
@@ -1676,7 +1676,7 @@ deep answer to "who exactly is talking inside this cgroup".
 
 Every endpoint line carries its own byte figures (NIGHT-boost-26,
 the 2.4 frontier closed): `└ curl (4242) → tcp 142.250.185.78:443 [dl
-10.2 GB | ul 180.0 KB]` — the dl/ul vocabulary of the footer's
+10.2 GB | ul 180.0 KB]` — the dl/ul vocabulary of the strip's
 speed pair (**dl** = download, **ul** = upload, lowercase L), the
 figures measured over THIS report's focus window (default 3s,
 `--focus` widens it) — the same suffix shape the live monitor
@@ -1707,71 +1707,53 @@ documented best-effort bound.
 
 The frame is a PINNED composition (NIGHT-boost-14, the owner's
 masterclass engraving; REBUILT to the owner's dashboard spec by
-NIGHT-engrave-4; the line-by-line lookup reference with the example
-frame lives in "The frame, line by line" below): the table floats
-under the header and the footer
-stays near the bottom of the terminal whatever the table does —
-the footer block in the owner's exact line order: the consumer
-headline (`top consumer is curl` — the rank-1 cgroup's busiest
-process by the NIGHT-hunt-8 autodetect: socket detail first, the
-label's comm second, the raw label last, so the headline never goes
-dark over an identity miss; the name renders brand purple inside
-the grey block), the session census (`478 packets + 1 cgroups` —
-SESSION packets since NIGHT-engrave-4, the same horizon as the
-bytes: one accumulator in the session state, both directions, where
-the pre-engrave-3 census mixed a per-frame packet count with a
-session cgroup count; the counts ride the SI compact ladder since
-NIGHT-engrave-7 — small figures stay verbatim, an eight-hour
-`2244843` reads `2.2M`, the counter-explosion hardening), the flat
-total row
-(`total usage internet in 1h:20s = 10.2 GB`, NIGHT-engrave-3: the
-session uptime and the grand total ALONE — SI decimal, the same
-ladder every byte figure rides — with the per-frame rates retired
-at the owner's "only total consume bandwidth" call), the
-session speed pair (NIGHT-engrave-6, directly below the total row —
-the owner's data-center spec: `peak arrival dl | ul = 20.2 GB/s | 1.0
-GB/s`, the session's peak per-direction arrival rates, tracked as running
-maxima of the per-frame watched-set deltas in the session state
-beside the totals; and `avg arrival dl | ul = 10.2 GB/s | 1.1 MB/s`,
-the per-direction session totals divided by the SAME uptime the
-total row renders — the three lines of the paragraph share their
-legs and their clock, so they can never disagree. Both speak the
-ARRIVAL label (night-private-research-7): they count what REACHED
+NIGHT-engrave-4; re-cut to THREE BANDS by night-engrave-monitor — the
+line-by-line lookup reference with the example frame lives in "The
+frame, line by line" below): the table floats in the middle and the
+bottom band stays at the bottom of the terminal whatever the table
+does. The top band is ONE status strip under the title bar — the
+census family the engraved footer used to spread over seven rows:
+the consumer's name (`chrome` — the rank-1 cgroup's busiest process
+by the NIGHT-hunt-8 autodetect: socket detail first, the label's
+comm second, the raw label last, so the strip never goes dark over an
+identity miss; the name renders brand purple inside the grey line),
+the session census (`8 packets + 4 cgroups` — SESSION packets since
+NIGHT-engrave-4, the same horizon as the bytes; the counts ride the
+SI compact ladder since NIGHT-engrave-7 — small figures stay
+verbatim, an eight-hour `2244843` reads `2.2M`), the usage story
+(`1h:2m = 3.5 MB`: the session uptime and the grand total, SI
+decimal, the same ladder every byte figure rides), and — when the
+width holds it whole — the session's peak pair
+(`peak arrival dl | ul = 2.2 MB/s | 1.2 MB/s`, NIGHT-engrave-6: the
+peak per-direction arrival rates, tracked as running maxima of the
+per-frame watched-set deltas; the ARRIVAL label counts what REACHED
 the interface, pre-verdict — a peak above the policy is the demand
-the limit absorbed, not a bypass. Both render
-honest zeroes (`0 B/s`, never the limiter's BLOCKED verdict — the
-observer measures, it does not judge), both ride the same watched
-scope as the grand — a filtered frame's pair describes the watched
-set, one paragraph one story — and a saturated 400G peer reads
-`40.0 GB/s` through the same EB-capped SI ladder every figure
-uses), the
-actionable line (`limit target with 'sudo zyntralium s curl 100kb'` —
-the owner's engrave-4 wording: since NIGHT-engrave-7 the quoted
-command rides the ACTIVE theme's brand tier (purple under
-oQs, each theme's own accent under itself — the owner's call),
-the `s` short alias the CLI already carries, and
-the engraved default rate — a named, documented constant, the one
-fixed suggestion value on a line whose every other fact is derived
-live), one blank of air, the status line — the frame's legend `1s
-realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section` (NIGHT-engrave-2, completed by night-improve-58),
-grey, riding every compression tier — the owner's NIGHT-engrave-3
-gap, and the signature copyright as the frame's last row. The
-census, the consumer autodetect, and the limit suggestion retired
-at NIGHT-engrave-3 came BACK at the owner's engrave-4 call,
-re-cut to the exact new wording; the second grid stayed retired.
-All footer text renders calm grey except the purple grid, the
-purple build stamp, the brand-purple consumer name, and the
-white suggestion command — subordinate information reads dimmer
-than the data it annotates, actionable accents brighter. The grid
+the limit absorbed, not a bypass). The strip is PIECEWISE and honest:
+every segment after the name rides only when it fits whole inside
+the width, narrowest first to go — the classic 80 columns drop the
+peak pair, never a cut figure. The bottom band is three rows: the
+key hints — the frame's legend `1s realtime - theme oQs - q quit - t
+theme - ↑↓ scroll - ←→ section` (NIGHT-engrave-2, completed by
+night-improve-58), grey, riding every height — the owner's gap, and
+the signature copyright as the frame's last row. The limit
+suggestion the footer used to carry rides the `--depth` report's
+act-on-this tail (the copy-paste commands already lived there); the
+average speed pair retired with the footer. The table keeps every
+row the paragraphs cost: at 24 lines the engraved footer left 8
+table rows, the band frame leaves 15.
+All band text renders calm grey except the purple grids, the
+purple build stamp, and the brand-purple consumer name on the
+strip — subordinate information reads dimmer than the data it
+annotates. The grid
 lines JOIN the frame's rails edge to edge (NIGHT-engrave-3: the
 dashes begin at column 0 — the owner's `|---`, never `| ---` — so
 the left border reads as one integrated line). The tiers are a
 STATIC traffic light (the takeover blink is gone — eye strain):
 rank 1 champion red, rank 2 warning yellow, rank 3 and below
-status green; the subprocess usage lines render grey. A breathing
-blank line sits under the title bar, and the grid under the
-column header is brand purple, same source as the header text
-above it. The column headers are lowercase
+status green; the subprocess usage lines render grey. The status strip
+sits under the title bar, and the grids under the strip and the
+column header are brand purple, same source as the header text
+above them. The column headers are lowercase
 (NIGHT-engrave-1): `top process`, `download`, `upload`, `total`.
 Every text row in the monitor starts lowercase (NIGHT-engrave-3's
 call — the uppercase carriers retired with their lines).
@@ -1816,7 +1798,7 @@ cannot be trusted, `--color-mode` forces the legacy depth for the
 whole process.
 The
 rails claim two columns and the closing row one line, budgeted
-BEFORE anything renders — the column ladder, the footer pin, and
+BEFORE anything renders — the column ladder, the band pin, and
 the detail trimming flow through the inset geometry unchanged. The
 theme fallbacks themselves carry the NIGHT-boost-23 audit contract
 (see docs/BRANDING.md section 2.2): nearest-cube brand/ok indices,
@@ -1832,7 +1814,7 @@ the default — netrunner until the rename — then `z_cyber_blade`,
 three zenictra ports beside the fusion blade and the estate's own
 purple), the
 cosmostrix cycle contract. A theme change repaints within the same
-50ms wake and the footer's status line names the active theme
+50ms wake and the bottom band's status line names the active theme
 (`1s realtime - theme laser - q quit - t theme - ↑↓ scroll - ←→ section`, NIGHT-engrave-2's
 relocated legend — and since NIGHT-engrave-3 the title bar's
 top-right hint is retired, so the status line is the legend's ONLY
@@ -1851,17 +1833,13 @@ up two columns with the right gutter; the column ladder itself is
 the threshold now, one source of truth where a parallel constant
 used to drift) and every
 detail line is cut to the frame width, so a long process or endpoint
-string can never wrap the frame or shift the pinned footer. Short
-terminals compress the footer through a tier ladder (NIGHT-engrave-4
-re-cut it for the rebuilt block; NIGHT-engrave-6 grew the top tiers
-with the speed pair — 11/10/5/3) — the air above the status
-line drops first (the owner's gap above the copyright survives to
-Compact), then the census family and the limit suggestion (the speed
-pair drops with the census: survival outranks statistics, the total
-row alone carries the one-line story), then the consumer
-headline and the roof grid — before the table loses its rows; the
-total row, the status line, and the copyright survive at every
-height. The row count follows the terminal height
+string can never wrap the frame or shift the pinned bottom band. Short
+terminals compress the bands through a tier ladder
+(night-engrave-monitor's re-cut: Full, Compact, Minimal, Tiny) — the
+air above the stamp drops first, then the stamp itself and the
+strip's grid, then the strip — before the table loses its rows; the
+column header, one row, and the key hints survive at every height
+(the tier table further down names each shape). The row count follows the terminal height
 — there is no `--limit`: the window IS the budget. DOWNLOAD and
 UPLOAD carry live per-direction RATES; TOTAL carries the
 session-accumulated bytes (the "total accumulated" function v10
@@ -1888,7 +1866,7 @@ ticks — the anti-selection physics, not the diff path — and the
 screen is never wiped or scrolled
 mid-session (no flicker, no drift, no alt-screen scrollback side
 effects). Every table row carries the session-accumulated TOTAL,
-and the footer's total row sums the whole leaderboard — every
+and the strip's grand total sums the whole leaderboard — every
 candidate, not just the rows shown. Byte figures keep one decimal
 on every tier and promote at the rounding edge (999_950 B is
 "1.0 MB", never "1000.0 KB").
@@ -1944,7 +1922,7 @@ silent: frozen rates, frozen totals, for another full 18.4 EB); and
 the session accumulator widened to u128, folding those wrap-coherent
 deltas into totals whose honest ceiling is ~340 million QUETTABYTES
 (~8.7e21 years of 1-Tbps traffic — past the SI prefix list's own
-end). The board's TOTAL column and the footer census render through
+end). The board's TOTAL column and the strip's census render through
 the u128 ladder — B, KB, MB, GB, TB, PB, EB, ZB, YB, RB, QB — so a
 months-long monitor on a fat pipe says "1.0 ZB" and means it, while
 every kernel-map surface (the limiter's policy figures, the
@@ -2010,17 +1988,25 @@ The prose above carries the design rationale; this subsection is the
 lookup reference (NIGHT-docs-13): one example frame, then every
 element with the facts it carries — the horizon each figure counts
 over, the scope it sums, and where the number comes from. The frame
-below is the classic 80x24 terminal at the Full footer tier: three
-of twenty-two watched cgroups fit the window budget, the rest fold
-into the hidden note (the census still counts all of them — a
-figure never lies about the board just because the window is small).
+below is the classic 80x24 terminal at the Full tier, in the three
+bands of night-engrave-monitor: the status strip, the table (fifteen
+rows — eight of twenty-two watched cgroups fit, each app one row
+unless it carries a socket tree and a deep line), and the bottom
+band. The census on the strip still counts all twenty-two — a figure
+never lies about the board just because the window is small. On a
+terminal wider than 100 columns the table keeps this width and
+centers inside the frame with equal air at both rails (the stage),
+and its quality rung shows the retrans share and the rtt pair on
+every row instead of the deep line.
 Color annotations follow the frame; the text layout is byte-exact
 with what the renderer draws.
 
 ```text
 ╭───────────────────────── zyntralium eagle-eyes ──────────────────────────╮
-│                                                                            │
+│  brave · 1.2K packets + 22 cgroups · 1h:20s = 11.1 GB                      │
+│────────────────────────────────────────────────────────────────────────────│
 │=> top process                   download    upload     total     retrans   │
+│────────────────────────────────────────────────────────────────────────────│
 │    1  cg:7001 (brave)           2.1 MB/s   180 KB/s    10.2 GB         1   │
 │    └ brave (4242) → tcp 142.250.185.78:443 [dl 2.0 MB/s | ul 88.0 KB/s]    │
 │    rtt 19ms ±9ms · retrans 1/712 segs (0.14%) · 12 tcp eps                 │
@@ -2030,81 +2016,75 @@ with what the renderer draws.
 │        └ tcp 104.18.32.115:443 [dl 296.0 KB/s | ul 36.0 KB/s]              │
 │    rtt 24ms ±11ms · retrans 0/288 segs (0.00%) · 3 tcp eps                 │
 │    3  cg:73511 (curl)                  —          —     4.2 MB         —   │
-│   (+19 more — ↑↓ scroll)                                                   │
-│────────────────────────────────────────────────────────────────────────────│
-│  top consumer is brave                                                     │
-│  1.2K packets + 22 cgroups                                                 │
-│  total usage internet in 1h:20s = 11.1 GB                                  │
-│  peak arrival dl | ul = 24.6 MB/s | 1.2 MB/s                               │
-│  avg arrival dl | ul = 2.9 MB/s | 143.6 KB/s                               │
-│  limit target with 'sudo zyntralium s brave 100kb'                         │
-│                                                                            │
+│    4  cg:73512 (wget)          12.0 KB/s          —     4.2 MB         —   │
+│    5  cg:73513 (apt)                   —    450 B/s     1.1 MB         —   │
+│    6  cg:73514 (ssh)                   —     12 B/s     2.0 MB         —   │
+│    7  cg:73515 (snapd)                 —          —     901 KB         —   │
+│    8  cg:73516 (git)                   —          —     512 KB         —   │
+│   (+14 more — ↑↓ scroll)                                                   │
 │  1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section       │
 │                                                                            │
 │  v50.0.0-rc.1 (a1b2c3d) by oxyzenQ                                         │
 ╰────────────────────────────────────────────────────────────────────────────╯
 ```
 
-The header block:
+The top band:
 
-| Element | What it is |
+| Element | What it carries |
 |---|---|
-| Title bar | The frame's own top border: bold brand purple, rounded corners, filled to the full width. Identity only — `zyntralium eagle-eyes` unfiltered, `zyntralium eagle-eyes — 2 targets` filtered, the focus view names the cgroup. No key hints live here (the footer's status line is the legend's only home). |
-| Breathing gap | One blank line under the title bar — the header never sits jammed against the brand. |
-| Column header | Lowercase `top process` spanning the whole identity region (rank cell + gap + label column), with `download` / `upload` / `total` / `retrans` CENTERED over their numeric columns (night-cybermaster-4 option A: a centered title keeps its cell's air on both sides, and every cell is at least two columns wider than its title, so no two titles can collide — the right-aligned shape sat `upload` and `retrans` one column apart and read as one phrase) — the figures below close under their titles, never flush against the right rail (two columns of air, the symmetric right gutter). |
-| Grid | Full-width brand-purple line under the header (and roofing the footer) — the dashes join the side rails edge to edge: `\|---`, never `\| ---`. |
+| Title bar | The frame's own top border: bold brand purple, rounded corners, filled to the full width. Identity only — `zyntralium eagle-eyes` unfiltered, `zyntralium eagle-eyes — 2 targets` filtered, the focus view names the cgroup. No key hints live here (the bottom band's hints row is the legend's only home). |
+| Status strip | The census family in one grey line: the top consumer's name in brand purple (`brave` — the rank-1 cgroup's busiest process by the autodetect chain: socket detail first, the label's comm second, the raw label last), the session census (`1.2K packets + 22 cgroups`: SESSION packets since the monitor started, both directions, and the board the frame watches; both counts ride the SI compact ladder — `24 packets` stays verbatim, an eight-hour `2244843` reads `2.2M`), and the usage story (`1h:20s = 11.1 GB`: session uptime and the grand total, SI decimal). The session's peak pair (`peak arrival dl \| ul = …`) rides the strip whenever it fits whole — from about 100 columns up; a narrower frame drops the segment, never a figure. |
+| Grid | Full-width brand-purple line under the strip — the dashes begin at column 0 and join the side rails (the owner's `|---`). |
+| Column header | Lowercase `top process` spanning the whole identity region (rank cell + gap + label column), with `download` / `upload` / `total` / `retrans` CENTERED over their numeric columns (every cell at least two columns wider than its title, so no two titles can collide) — the figures below close under their titles, never flush against the right rail (two columns of air, the symmetric right gutter). |
+| `(identities unresolved — labels show raw cgroup IDs)` | The rare honesty note: the /proc walk found no identities this frame, so labels render raw IDs. It rides directly under the strip, only when true. |
 
-The ranked table:
+The table:
 
 | Element | What it shows |
 |---|---|
 | Rank | Session-accumulated order: rank 1 has moved the most bytes since the monitor started. A heavy downloader keeps its crown after stopping; rows persist across quiet frames. |
-| Row colors | The static traffic light: rank 1 champion red, rank 2 warning yellow, rank 3+ status green — takeover never blinks (eye-strain call). |
-| `download` / `upload` | LIVE per-direction rates: this frame's delta divided by the MEASURED poll-to-poll span (NIGHT-lts-3 — the honest denominator, not the nominal cadence the beat scheduler only approximates). A quiet app renders an em dash (`—`) — the observer measures, it does not judge (never "BLOCKED", which is a limiter verdict). |
+| Row colors | The static traffic light: rank 1 champion red, rank 2 warning yellow, rank 3+ status green — the takeover blink is gone (eye strain). |
+| `download` / `upload` | LIVE per-direction rates: this frame's delta divided by the MEASURED poll-to-poll span, never the nominal cadence. |
 | `total` | Session-accumulated bytes for that cgroup (download + upload since the monitor started) — the ranking key. |
-| Label | The cgroup's identity: `cg:<id> (<comm>)`, with a `+N` suffix when more than one process holds sockets inside — `(brave +22)` reads "the brave cgroup, 23 socket-holding processes: brave plus 22 more". |
-| Detail tree | The socket-holding processes inside the cgroup, grey: one displayable endpoint renders inline (`└ brave (4242) → tcp 142.250.185.78:443`); a multi-socket process gets a header carrying its count (`└ firefox (4242) 3 sockets:`) with the two hungriest endpoints as children — the cap ranks bytes-desc (NIGHT-hunt-38), so what it hides is never the answer. Every endpoint names its protocol and family (`tcp` / `tcp6` / `udp` / `udp6` / `raw` / `raw6`, night-improve-61: the owner's find — only UDP carried a tag, so the one protocol most rows speak read like the unnamed default; night-improve-62: the v6 tables stopped collapsing into the v4 spellings, so a dual-stack host's rows read their family at the tag — the ss/netstat vocabulary, `[::1]:443` alone no longer carries the hint), saturated sockets carry `[busy]`. Established TCP and connected UDP only — listeners and TIME_WAIT are noise, filtered. Each endpoint carries its own arrival rate when the join resolved it (`[dl X | ul Y]` — **dl** = download, **ul** = upload, both lowercase L: the same two-letter vocabulary the rate columns and the footer's speed pair speak; the figures are that endpoint's per-second ARRIVAL rate over the measured span — the per-socket counters differenced frame over frame, night-private-research-7 completing NIGHT-boost-26) — a socket that moved nothing this frame keeps its lean row (absence is the "quiet now" signal). |
-| Scroll note | `(-N above · )+M more — ↑↓ scroll` (night-improve-58): the window IS the budget (no `--limit`) and the arrows walk it — the counts name the rows above the window and the rows the room cut; the count rides the same SI compact ladder as the census. |
+| `retrans` | The walk-to-walk retransmit count over the row's TCP sockets (`—` when the row holds no measured window, never a fabricated zero). On the stage's quality rung (100 columns and up) the cell carries the share `N/M` — the count over the window's segments — beside an `rtt` cell with the hungriest endpoint's `rtt ± jitter` pair (`40.2ms ±14.6ms`; `quic` or `no l4 truth` for the protocols the kernel cannot measure), and the deep line retires. |
+| Label | The cgroup's identity: `cg:<id> (<comm>)`, with a `+N` suffix when more than one process holds sockets in it. |
+| Detail tree | The socket-holding processes inside the cgroup, grey: one displayable endpoint renders inline (`└ brave (4242) → tcp 142.250.185.78:443`); a multi-socket process gets a header carrying its count with its two hungriest endpoints as children. Every endpoint names its protocol and family and carries its own arrival rate when the join resolved it (`[dl X | ul Y]`). |
+| Deep line | One grey line under the row (below the quality rung): the hungriest endpoint's `rtt 19ms ±9ms · retrans 1/712 segs (0.14%) · 12 tcp eps`, or the protocol tag (`[encrypted/quic]`, `[no l4 truth]`). |
+| Scroll note | `(+N more — ↑↓ scroll)`: the window IS the budget (no `--limit`) and the arrows walk it. |
 
-The pinned footer — the frame's dashboard, in the owner's exact line
-order. Every figure names its horizon and scope:
+The bottom band:
 
 | Line | What it carries |
 |---|---|
-| `top consumer is brave` | WHO is eating the network: the rank-1 cgroup's busiest process by the autodetect chain — socket detail first, the label's comm second, the raw label last (`cg:7001` when identity is unresolved) — so the headline never goes dark. Brand purple inside the grey block: the one living thing in the footer. |
-| `1.2K packets + 22 cgroups` | The session census. Packets: SESSION packets since the monitor started, both directions, the same horizon as the bytes. Cgroups: the board the frame watches — a filtered frame counts its filtered board. Both counts ride the SI compact ladder: small figures stay verbatim (`24 packets`), an eight-hour `2244843` reads `2.2M` — no raw u64 ever explodes the line. Every candidate counts, not just the rows the window showed. |
-| `total usage internet in 1h:20s = 11.1 GB` | The story in one line: session uptime and the grand total ALONE (the per-frame rates retired at the owner's call — only totals consume bandwidth). The grand sums the whole leaderboard, every candidate. The uptime ladder reads `45s` / `12m:34s` / `3h:7m` / `2d:5h`. |
-| `peak arrival dl | ul = 24.6 MB/s \| 1.2 MB/s` | The session's PEAK per-direction ARRIVAL rate: running maxima of the per-frame watched-set rates, each peak divided by the span IT was measured over at fold time (NIGHT-hunt-38 — a historical peak renders at its own span forever; a later frame's span jitter can never restate it) — never reset, the session horizon. Arrival means pre-verdict: what REACHED the interface, including what a limit then dropped — a peak above the policy is the demand the limit absorbed, not a bypass (night-private-research-7 relabeled the line for exactly that read). Honest zeroes at rest (`0 B/s`). |
-| `avg arrival dl | ul = 2.9 MB/s \| 143.6 KB/s` | The session's average per-direction arrival rate: the same per-direction totals the grand sums, divided by the SAME uptime the total row renders — the three lines of the paragraph share their legs and their clock, so they can never disagree. |
-| `limit target with 'sudo zyntralium s brave 100kb'` | The action: a ready-to-paste command for the consumer the headline just named — the `s` short alias, and the `100kb` engraved default (the one fixed suggestion value on a line whose every other fact is derived live). The command rides the ACTIVE theme's brand tier — the frame's two living accents, the thing to read and the thing to act on. |
-| status line | The legend: `1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section` — the poll interval, the active theme's name, and the whole six-key map (night-improve-58): quit, theme, the scroll arrows, the section arrows. Rides every compression tier. |
-| Build stamp | `v50.0.0-rc.1 (a1b2c3d) by oxyzenQ` — version, git hash, author, brand purple: the frame's quiet closing paragraph. |
-| `(identities unresolved — labels show raw cgroup IDs)` | The rare honesty note: the /proc walk found no identities this frame, so labels render raw IDs. It rides only when true. |
+| status line | The legend: `1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section` — the poll interval, the active theme's name, and the whole six-key map (night-improve-58). Rides every tier. |
+| Build stamp | `v50.0.0-rc.1 (a1b2c3d) by oxyzenQ` — version, git hash, author, brand purple: the frame's quiet last row, with one blank of air above it on the Full tier. |
 
-Colors, on a live terminal: the footer text renders calm grey except
-the purple grid, the purple build stamp, the brand-purple consumer
-name, and the theme-accented suggestion command — subordinate
+Colors, on a live terminal: the band text renders calm grey except
+the purple grids, the purple build stamp, and the brand-purple
+consumer name on the strip — subordinate
 information reads dimmer than the data it annotates, actionable
 accents brighter. On 256-color terminals the gradient quantizes
 onto the xterm cube; 16-color terminals render the rails flat;
 piped output renders the plain glyphs you see above.
 
-Short terminals compress the footer through a tier ladder — the
-window never scrolls and the footer never detaches; lines drop in a
-fixed order before the table loses a single row:
+Short terminals compress the bands through a tier ladder — the
+window never scrolls and the bottom band never detaches; rows drop
+in a fixed order before the table loses a single row (the budget:
+the title bar, the tier's top rows, the table's header and grid, the
+tier's bottom band, one data row):
 
-| Tier | Footer lines | What drops |
-|---|---|---|
-| Full | 11 | nothing — the whole dashboard, with its air |
-| Compact | 10 | the blank above the status line (the owner's gap above the copyright survives) |
-| Minimal | 5 | the census family and the limit suggestion — the speed pair drops with the census (survival outranks statistics; the total row alone carries the story) |
-| Tiny | 3 | the consumer headline and the roof grid — total row, status line, copyright only: the survival floor |
+| Tier | Top band | Bottom band | What drops |
+|---|---|---|---|
+| Full | strip + grid | hints, air, stamp | nothing — from 10 lines up |
+| Compact | strip + grid | hints, stamp | the air above the stamp (9 lines) |
+| Minimal | strip | hints | the stamp and the strip's grid (8..7 lines) |
+| Tiny | — | hints | the strip too — column header, rows, and key hints only (6 lines and down) |
 
 Reading order, the five-second answer to "who is eating my
-network": the headline names the eater, the census says the scale,
-the total row says the session's story, the speed pair says how
-hard it ran, and the suggestion line is the action — copy it, paste
-it, the limiter takes over from the observer.
+network": the strip names the eater, says the scale, tells the
+session's story and how hard it ran; the table ranks the apps; the
+action lives one `--depth` away, where the report's act-on-this tail
+hands over the copy-paste limit command.
 
 ### doctor — support check
 
@@ -2500,8 +2480,8 @@ point.**
 `eagle-eyes` answers one question class — *who is eating the
 network* — with a closed set of figures: per-direction live rates
 (the DOWNLOAD/UPLOAD columns), session-accumulated totals per app
-(the TOTAL column and the footer's grand row), the session speed
-statistics (max and average per direction, NIGHT-engrave-6), the
+(the TOTAL column and the strip's grand total), the session peak
+statistics (the peak pair per direction, NIGHT-engrave-6), the
 session census (packets + cgroups), and kernel-named cgroup →
 process attribution with endpoint trees. Nothing else is missing
 from that class, and nothing else is coming: interface-level

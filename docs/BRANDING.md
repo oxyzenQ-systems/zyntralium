@@ -110,7 +110,7 @@ numerics, and no per-cell noise (values are never packed as
   the frame's TOP border (NIGHT-boost-20): rounded corners
   connecting to the bar's own fill; identity only, the fill owning
   both corners since NIGHT-engrave-3 retired the top-right key
-  hint (the legend lives in the footer's status line alone).
+  hint (the legend lives in the bottom band's status line alone).
   NIGHT-engrave-12: the title rides the MIDDLE of the bar — the
   former fixed `╭───` prefix (one trailing space) hugged it to the
   top-left; the
@@ -125,7 +125,7 @@ numerics, and no per-cell noise (values are never packed as
   regular purple (NIGHT-engrave-1: lowercase, the owner's exact
   titles). NIGHT-engrave-4: the `top process` title spans the whole
   identity region (rank cell + gap + label column) so it starts at
-  the frame's canonical text column — the same line every footer and
+  the frame's canonical text column — the same line every band and
   note row starts on — and the numeric titles close at the
   two-column right gutter, the mirror of the left: the table's
   figures end two columns before the right rail on BOTH edges,
@@ -171,28 +171,24 @@ numerics, and no per-cell noise (values are never packed as
   night-improve-61), busy sockets flagged `[busy]`; remaining
   holders collapse into `+N more socket-holding processes`. Detail
   lines count against the height budget so frames never scroll.
-- Footer block (NIGHT-engrave-4, the owner's dashboard rebuild; the
-  NIGHT-engrave-6 speed pair seated below the story row): the
-  bottom block reads in the owner's exact line order — `top consumer
-  is curl` (the name brand purple, the engrave-1 contract: the one
-  living thing in the grey block), `478 packets + 1 cgroups` (grey,
-  session horizon), `total usage internet in 1h:20s = 10.2 GB` (grey,
-  SI decimal — the same ladder every byte figure rides),
-  `peak arrival dl | ul = 20.2 GB/s | 1.0 GB/s` and `avg arrival dl |
-  ul = 10.2 GB/s | 1.1 MB/s` (grey — the session speed pair: the peak
-  and the average per direction, arrival-labeled since
-  night-private-research-7 — pre-verdict figures, so a peak above the
-  policy is the demand the limit absorbed; same watched scope and
-  same clock as the total row above them, honest `0 B/s` zeroes at
-  rest),
-  `limit target with 'sudo zyntralium ss curl 100kb'` (grey prefix,
-  the quoted command in the ACTIVE theme's brand tier since
-  NIGHT-engrave-7 — purple under oQs, the theme's own accent
-  under itself: the frame's two living accents, the consumer's name
-  and the command to act on it), the status line, and the build stamp
-  (purple). Purple grid and stamp, brand-tier consumer name and
-  command, grey everything else: subordinate information
-  dimmer than the data it annotates, actionable accents brighter.
+- The three bands (night-engrave-monitor, the Band edition; the
+  NIGHT-engrave-4 footer block it re-cut): the TOP band is one grey
+  status strip under the title bar — `chrome · 8 packets + 4 cgroups
+  · 1h:2m = 3.5 MB · peak arrival dl | ul = 2.2 MB/s | 1.2 MB/s` (the
+  consumer's name in the ACTIVE theme's brand tier — purple under oQs,
+  the theme's own accent under itself: the strip's one living accent;
+  the census, the usage story, and the session peak pair in grey, SI
+  decimal, arrival-labeled since night-private-research-7 — a segment
+  that cannot fit whole drops, never a cut figure). The MIDDLE band is
+  the table: the centered column titles over their figures, the grid
+  in the monitor's own purple under the strip and under the header.
+  The BOTTOM band is the status line (grey — the legend's only home)
+  and the build stamp (purple) as the frame's last row, with one blank
+  of air above it. Purple grids and stamp, brand-tier consumer name,
+  grey everything else: subordinate information dimmer than the data
+  it annotates. On a terminal wider than 100 columns the table keeps
+  its 100-column stage and centers inside the frame with equal air at
+  both rails.
 
 #### 2.1.1. The report-table family (NIGHT-engrave-5)
 

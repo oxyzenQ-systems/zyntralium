@@ -22,8 +22,20 @@ retrans cell 9 wide and seated right of total, the full rung's
 threshold 62 -> 64) and `eb8c7ce` (the deep legend's retirement: the
 law line moved to `ee --help` and the `--depth` report's traffic
 section, the Full footer dropped to its ten pinned rows). Option B
-stays unlanded — the 2027 re-cut, its own task if the owner calls
-it; this record's frames are its before-evidence.
+followed on the same day as its own task (night-engrave-monitor):
+implemented for review on the branch `band_monitor`, never merged
+unreviewed — the stage (the body centers at a fixed 100-column
+width), the quality rung (the retrans share and the rtt pair ride
+the row, the deep line retires above the stage), the status strip
+under the title, and the three-row bottom band (the key hints, the
+owner's gap, the stamp as the frame's last row). The branch carries
+the re-cut's pins and docs; main keeps option A until the owner's
+verdict. Two shapes differ from the section 5 drawing on purpose:
+the stamp is the frame's last row (the owner's NIGHT-engrave-3 law
+outranks the drawing's trailing air), and the rtt cell is 16
+columns wide because the kernel's rtt renders in fractional
+milliseconds (`40.2ms ±14.6ms`), so the label column is 29, not 38.
+This record's frames are the before-evidence either way.
 
 ## 1. The reported collision: `upload retrans`
 
