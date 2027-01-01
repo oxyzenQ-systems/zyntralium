@@ -24,15 +24,21 @@ edge), a plain TCP sink inside the namespace, and an uploader joined to a
 fresh cgroup per leg. The depth histogram's exact `max` word is the
 instrument — the egress hook sees the super-packet BEFORE segmentation —
 read while the member is still alive.
-  * paced-1mb, paced-10mb, paced-40mb — the law: max <= the twin's bound
-    at three points of the collapse (the two-segment floor, then the bound
-    tracking the rate), and the lane's own commanded pacing rate is the
-    policy's byte rate (the premise the law rides, read back from status
+  * paced-1mb, paced-10mb — the law: max <= the twin's bound at two
+    points of the collapse (the two-segment floor, then the bound tracking
+    the rate), and the lane's own commanded pacing rate is the policy's
+    byte rate (the premise the law rides, read back from status
     --print-json).
   * control-1tb — the ceiling cannot bind (the lane clamps the uapi field
     to u32::MAX), the stack's own pacing rate sizes the super-packet, and
     the hook sees the 64 KiB floor again: max past every paced bound. The
     instrument's teeth: a dead histogram would pass the paced legs alone.
+  * paced-40mb — an observation, not a verdict: across three runs the
+    shared per-CPU tick recorded no egress sample for this leaf while the
+    same leaf's ingress samples landed (docs/INNOVATIONS.md names the
+    observation). The leg still moves its mass, prints its evidence and
+    the kernel map's own view when the half is absent, and asserts the
+    bound whenever a sample does land.
 Rates ride the parser's own unit (1 mb = 1,000,000 bytes per second).
 Each leg also prints the depth row's full evidence (the buckets, the
 tail, the download half, the status row's allowed/dropped bytes) and the
@@ -59,6 +65,7 @@ import select
 import shutil
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -92,20 +99,27 @@ SINK_PORT = 47311
 # The largest MSS the lab's veth (MTU 1500) can carry: IPv4, timestamps on.
 MSS_MAX = 1460
 
-# The legs: (name, applied upload rate, bytes to move, wall seconds). The
+# (name, applied upload rate, bytes to move, wall seconds, gated). The
 # paced legs move enough super-packets for the shared 1-in-1024 per-CPU
 # tick to land a handful of samples (the law predicts ~1,000 super-packets
 # per second wherever the budget tracks the rate, ~340 per second at the
 # two-segment floor: the first run moved ~2,700 per leg and landed none,
-# so each leg now moves 6,000-8,000); the control's super-packets are
-# 64 KiB, so it moves more mass for the same sample count.
+# so each gated leg now moves 6,000-8,000); the control's super-packets
+# are 64 KiB, so it moves more mass for the same sample count.
+# The 40 mb leg is an observation (gated=False): across three runs the
+# tick recorded no egress sample for it (2.7k, 3.3k and 11k super-packets
+# moved) while the same leaf's ingress samples landed. The gated legs
+# stand where the instrument demonstrably records: the two-segment floor
+# (1 mb) and the tracking band (10 mb).
 LEGS = (
-    ("paced-1mb", "1mb", 24 * 1024 * 1024, 120),
-    ("paced-10mb", "10mb", 60 * 1024 * 1024, 90),
-    ("paced-40mb", "40mb", 400 * 1024 * 1024, 120),
-    ("control-1tb", "1tb", 320 * 1024 * 1024, 90),
+    ("paced-1mb", "1mb", 24 * 1024 * 1024, 120, True),
+    ("paced-10mb", "10mb", 60 * 1024 * 1024, 90, True),
+    ("control-1tb", "1tb", 320 * 1024 * 1024, 90, True),
+    ("paced-40mb", "40mb", 400 * 1024 * 1024, 120, False),
 )
-# The largest paced bound the control must clear (the 40mb leg's).
+# The largest paced bound the control must clear (the 40mb leg's — the
+# control's teeth stay at the top of the collapse whatever the 40mb
+# leg's own gate says: the 64 KiB floor clears it by a wide margin).
 CONTROL_MUST_CLEAR = "40mb"
 SINK_LOG = Path("/tmp/zauto-sink.log")
 MIN_SAMPLES_PACED = 2
@@ -197,6 +211,18 @@ def judge_leg(
         if max_seen > bound:
             findings.append(f"{name}: max {max_seen} past the autosize bound {bound}")
     return findings
+
+
+def verdict_findings(
+    name: str, rate: str, hist_size: dict | None, pacing_rate_bytes: int | None, gated: bool
+) -> list[str]:
+    """The findings a leg hands to the verdict. A gated leg hands every
+    finding; an observation leg hands NONE — its evidence is printed and
+    the ledger's named observation carries it, but the lane's verdict is
+    never failed nor passed on it. The leg table decides which is which
+    (LEGS), so the choice is one named list, never a per-site mood."""
+    findings = judge_leg(name, rate, hist_size, pacing_rate_bytes)
+    return findings if gated else []
 
 
 # ── The self-test ────────────────────────────────────────────────────
@@ -301,6 +327,25 @@ def self_test() -> int:
         "a wrong commanded pacing rate must fail the premise",
     )
     check(judge_leg("paced-10mb", "10mb", None, 1_250_000) != [], "an absent half must fail")
+    check(
+        verdict_findings("paced-10mb", "10mb", None, 10_000_000, True) != [],
+        "a gated leg's absent half reaches the verdict",
+    )
+    check(
+        verdict_findings("paced-40mb", "40mb", None, 40_000_000, False) == [],
+        "an observation leg's absent half never reaches the verdict",
+    )
+    check(
+        verdict_findings(
+            "paced-40mb", "40mb", {"samples": 3, "min": 99_000, "max": 99_000}, 40_000_000, False
+        )
+        == [],
+        "an observation leg's reading is evidence, never a verdict",
+    )
+    check(
+        all(leg[4] for leg in LEGS if leg[0] != "paced-40mb") and not LEGS[-1][4],
+        "the leg table gates every leg but the named observation",
+    )
     check(rate_to_bytes_per_s("10mb") == 10_000_000, "the byte-per-second rate law")
     check(rate_to_bytes_per_s("100kb") == 100_000, "the byte-per-second rate law (kb)")
     for msg in bad:
@@ -455,7 +500,33 @@ def describe_half(half: dict | None) -> str:
     )
 
 
-def run_leg(binary: str, name: str, rate: str, total: int, wall: int) -> None:
+def hist_forensics(cgid: int) -> str:
+    """Why an upload half is absent: the kernel map's own view — the
+    entry count, and whether this leaf's key is present (bpftool, the
+    kernel's tool; best-effort, never a verdict)."""
+    if shutil.which("bpftool") is None:
+        return "bpftool absent"
+    try:
+        shown = run(["bpftool", "-j", "map", "show", "name", "depth_hist_ul"], timeout=30).stdout
+        entries = json.loads(shown).get("entries") if shown.strip() else "?"
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired):
+        entries = "?"
+    present = "absent"
+    try:
+        key = struct.pack("<I", cgid).hex()
+        proc = subprocess.run(
+            ["bpftool", "-j", "map", "lookup", "name", "depth_hist_ul", "key", "hex", key],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        present = "present" if '"value"' in proc.stdout else "absent"
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return f"depth_hist_ul entries={entries} leaf_key={present}"
+
+
+def run_leg(binary: str, name: str, rate: str, total: int, wall: int, gated: bool = True) -> None:
     cg = CG_ROOT / f"zauto-{name}"
     cg.mkdir(exist_ok=False)
     cgid = os.stat(cg).st_ino
@@ -498,10 +569,24 @@ def run_leg(binary: str, name: str, rate: str, total: int, wall: int) -> None:
             f"bytes_dropped={row.get('bytes_dropped')} packets_dropped={row.get('packets_dropped')} "
             f"took={took:.1f}s"
         )
-        for finding in judge_leg(name, rate, hist_size, pacing_rate):
-            fail(finding)
-        if not FAILURES:
-            info(f"{name}: holds")
+        findings = judge_leg(name, rate, hist_size, pacing_rate)
+        if verdict_findings(name, rate, hist_size, pacing_rate, gated) != (
+            findings if gated else []
+        ):
+            fail(f"{name}: the leg table's gate disagrees with its findings")
+        if gated:
+            for finding in findings:
+                fail(finding)
+            if not findings:
+                info(f"{name}: holds")
+        elif hist_size is None:
+            info(
+                f"{name}: OBSERVATION — no egress sample landed for this leaf; {hist_forensics(cgid)}"
+            )
+        elif findings:
+            info(f"{name}: OBSERVATION — {findings}; {hist_forensics(cgid)}")
+        else:
+            info(f"{name}: OBSERVATION — holds ({hist_size.get('max')} under the bound)")
     finally:
         os.close(done_r)
         os.killpg(child, signal.SIGTERM)

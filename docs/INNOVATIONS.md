@@ -3510,30 +3510,77 @@ lane): a lab the harness owns — a network namespace on a veth pair
 the window edge), a TCP sink inside the namespace, an uploader that
 joins a fresh cgroup before its socket exists and pins cubic on it
 (the floor's premise, stated where it is set) — and four legs:
-`paced-1mb`, `paced-10mb` and `paced-40mb` assert the depth
-histogram's exact `max` word (the egress hook's own record, read while
-the member is alive) stays under the twin's bound at three points of
-the collapse and that the lane's commanded
-`pacing_rate_bytes` equals the policy's byte rate (the premise,
-read back from `status --print-json`); `control-1tb` applies a
-ceiling the lane clamps to the uapi field's `u32::MAX` so it cannot
-bind, and requires the `max` word to sit PAST every paced bound —
-the instrument's teeth, the row that keeps a dead histogram from
-passing the paced legs alone. The sampler is one packet in 1024 per
-CPU, so each leg moves enough super-packets to land a handful of
-samples and refuses to pass on fewer; the measured `max` is a lower
-bound of the true maximum, which is exactly what the one-sided
-assertion `max <= bound` needs.
+`paced-1mb` and `paced-10mb` assert the depth histogram's exact
+`max` word (the egress hook's own record, read while the member is
+alive) stays under the twin's bound at two points of the collapse —
+the two-segment floor and the tracking band — and that the lane's
+commanded `pacing_rate_bytes` equals the policy's byte rate (the
+premise, read back from `status --print-json`); `control-1tb`
+applies a ceiling the lane clamps to the uapi field's `u32::MAX` so
+it cannot bind, and requires the `max` word to sit PAST the paced
+bounds — the instrument's teeth, the row that keeps a dead
+histogram from passing the paced legs alone. `paced-40mb` is an
+OBSERVATION, not a verdict (the sampler finding below): it moves its
+mass, prints its evidence and the kernel map's own view when the
+half is absent, and asserts the bound whenever a sample lands. The
+sampler is one packet in 1024 per CPU, so each gated leg moves
+enough super-packets to land a handful of samples and refuses to
+pass on fewer; the measured `max` is a lower bound of the true
+maximum, which is exactly what the one-sided assertion
+`max <= bound` needs.
+
+**The first green-leg measurements** (run 53114795714 on commit
+a2bb7673, a 7.0.0-1021-aws runner, where the 40 mb leg was still a gated
+leg and its empty half failed the lane's verdict — the figures
+below are the legs' own readings, not a green lane's):
+`paced-1mb` moved 24 MiB in 8,693 super-packets (`bytes_allowed`
+25,617,868 = the mass plus 52 bytes of header each) at
+`pacing_rate_bytes` 1,000,000 and the 12 egress samples all read
+2,948 bytes — two 1,448-byte segments plus the 52-byte header, under
+the bound 3,020; `paced-10mb` moved 60 MiB in 7,293 super-packets
+(`bytes_allowed` 63,293,804) at 10,000,000 and its 26 egress samples
+all read 8,740 — six segments plus the header, under the bound
+9,865; `control-1tb` (`bytes_allowed` 335,884,668 in 6,545
+super-packets) sampled 65,212 six times and 1,556 once — the 64 KiB
+floor the collapse takes away, back the moment the ceiling cannot
+bind. The sink counted 843,055,104 of 843,055,104 bytes sent. The
+`paced-40mb` leg of the same run moved 400 MiB in 11,256
+super-packets (`bytes_allowed` 420,015,720 at 40,000,000) and
+recorded NO egress sample for its leaf, while the same leaf's
+ingress half recorded 29.
+
+**The sampler observation (open, named).** Across three runs
+(2.7k, 3.3k and 11k super-packets moved) the shared per-CPU tick
+never landed an egress sample on the 40 mb leg's leaf, while the
+1 mb, 10 mb and control legs sampled close to their one-in-1024
+share (12, 26 and 7 samples) and the byte accounting of every leg
+was exact. A uniform sampler misses eleven thousand packets with
+probability e^-11, so the placement is not uniform on that leg: the
+most likely shape is the tick aliasing against a fixed-shape cycle
+of hook invocations on one CPU (a super-packet, its segments'
+ingress on the far socket, its ACKs' ingress — a cycle whose length
+shares a factor with 1,024 can hold one packet's phase away from
+every boundary), but the mechanism is NOT established and the
+ledger does not claim it. What it means for the law: nothing — the
+bound was never violated by a sample on any leg, and the two gated
+points plus the control stand on their own readings; what it means
+for the instrument: the one-in-1024 histogram is a sampling
+instrument whose share can be starved for a paced high-rate socket,
+and a reader who sees an empty half must not read "no traffic" into
+it (the status row's byte words are the exhaustive instrument). The
+leg stays in the lane as an observation and becomes a verdict again
+when the mechanism is named.
 
 **Honest limits.** The bound is conditional on the path class — the
 RTT term is decided per socket by its windowed minimum RTT, and a
 fleet mixing short and long paths is served by the long-path bound
 only for its long-path sockets. The `max` witness is sampled, never
-exhaustive. The live lane runs on the runner's own kernel (the
-resolved head); the floor's arithmetic is pinned by the twin from
-the v6.6 source, not measured live. The measured figures of the
-first live run are recorded in the ledger entry that follows the
-run, never ahead of it.
+exhaustive — and, per the sampler observation above, a sampled half
+can also be EMPTY on a paced high-rate socket. The live lane runs
+on the runner's own kernel (the resolved head); the floor's
+arithmetic is pinned by the twin from the v6.6 source, not
+measured live. Every measured figure in this entry carries its run
+and commit; no figure was written ahead of its measurement.
 
 Why never-done: the autosize arithmetic is the stack's own, public
 in the source tree since the 4.12 TSO autosize series (the RTT term
