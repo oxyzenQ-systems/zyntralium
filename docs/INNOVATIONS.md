@@ -3585,10 +3585,16 @@ datapath: the uploader and a jittered UDP stream on the harness's own
 unpolicied leaf are pinned to one CPU, so every datagram lands its
 ticks on the counter the paced packets are counted against and each
 paced packet's phase against the boundary is random again — the
-uniform share the sampler was designed for. The 40 mb leg stays in
-the lane as an observation (its evidence is printed and the bound is
-asserted on every sample that lands) until its yield is seen steady
-across runs with the scrambler beside it.
+uniform share the sampler was designed for. The first run beside
+the scrambler (run 53124011577, commit d602058c, 569,089 datagrams)
+landed every leg — 6, 3, 6 and 4 egress samples at 1 mb, 10 mb, the
+control and 40 mb, each sample the exact segment count the twin
+predicts — at a share of 0.35-0.7 per thousand against the uniform
+0.98, so the legs now move enough super-packets for that share to
+land a dozen. The 40 mb leg stays in the lane as an observation (its
+evidence is printed and the bound is asserted on every sample that
+lands) until its yield is seen steady across runs with the scrambler
+beside it.
 
 **Honest limits.** The bound is conditional on the path class — the
 RTT term is decided per socket by its windowed minimum RTT, and a

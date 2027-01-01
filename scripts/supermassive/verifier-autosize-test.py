@@ -142,11 +142,17 @@ MSS_MAX = 1460
 # (1 mb) and the tracking band (10 mb), with the scrambler below holding
 # the tick's share uniform; the observation leg stays named until its
 # yield is seen steady across runs.
+# The masses: with the scrambler beside the legs the paced legs' egress
+# share read 0.35-0.7 per thousand against the uniform 0.98 (run
+# 53124011577: 6, 3, 4 and 6 samples), so each leg moves enough
+# super-packets for that share to land a dozen samples — a gated leg
+# refusing under two must stay a reading of the instrument, never a
+# coin toss.
 LEGS = (
-    ("paced-1mb", "1mb", 24 * 1024 * 1024, 120, True),
-    ("paced-10mb", "10mb", 60 * 1024 * 1024, 90, True),
-    ("control-1tb", "1tb", 320 * 1024 * 1024, 90, True),
-    ("paced-40mb", "40mb", 400 * 1024 * 1024, 120, False),
+    ("paced-1mb", "1mb", 48 * 1024 * 1024, 150, True),
+    ("paced-10mb", "10mb", 240 * 1024 * 1024, 120, True),
+    ("control-1tb", "1tb", 480 * 1024 * 1024, 90, True),
+    ("paced-40mb", "40mb", 800 * 1024 * 1024, 150, False),
 )
 # The largest paced bound the control must clear (the 40mb leg's — the
 # control's teeth stay at the top of the collapse whatever the 40mb
