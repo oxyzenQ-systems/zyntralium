@@ -113,7 +113,10 @@ fn name_targets_expand_and_misses_note() {
         &mut SessionState::new(),
         &BaselineLane::new(),
         Duration::from_secs(70),
-        classic(),
+        FrameGeometry {
+            width: 120,
+            height: 24,
+        },
         &mut ScrollState::new(),
     );
     let joined = lines.join("\n");
@@ -137,22 +140,23 @@ fn name_targets_expand_and_misses_note() {
         joined.contains("11 packets + 1 cgroups"),
         "engrave-4: filtered frames carry their OWN census — the filtered board's session packets (1 ul + 10 dl) and its one cgroup: {joined}"
     );
-    // NIGHT-engrave-6: the speed pair carries the same filtered
-    // scope — MAX is the watched set's peak (cg 7001's own deltas,
-    // 5000 dl / 100 ul at interval 1s; cg 7004's traffic is invisible
-    // to it exactly as it is to the board), AVG divides the filtered
-    // session legs by the 70s uptime. One paragraph, one story.
+    // NIGHT-engrave-6: the peak pair carries the same filtered scope
+    // — the watched set's peak (cg 7001's own deltas, 5000 dl / 100 ul
+    // at interval 1s; cg 7004's traffic is invisible to it exactly as
+    // it is to the board). Since night-engrave-monitor the pair rides
+    // the status strip, whole, at a width that holds it (120 columns
+    // here; the classic width drops the segment, never a figure).
     assert!(
         joined.contains("peak arrival dl | ul = 5.0 KB/s | 100 B/s"),
         "the filtered frame's peaks are the watched set's own: {joined}"
     );
     assert!(
-        joined.contains("avg arrival dl | ul = 71 B/s | 1 B/s"),
-        "the filtered frame's avg divides the watched legs by the uptime: {joined}"
+        !joined.contains("avg arrival"),
+        "the average pair retired with the engraved footer (night-engrave-monitor): {joined}"
     );
     assert!(
-        joined.contains("top consumer is brave"),
-        "engrave-4: the consumer headline names the filtered board's champion: {joined}"
+        joined.contains("brave · 11 packets + 1 cgroups"),
+        "engrave-4: the strip names the filtered board's champion: {joined}"
     );
 }
 

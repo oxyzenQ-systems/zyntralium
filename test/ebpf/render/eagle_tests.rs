@@ -529,13 +529,18 @@ fn rate_columns_divide_by_the_measured_span_not_the_cadence() {
             &mut SessionState::new(),
             &BaselineLane::new(),
             Duration::from_secs(70),
-            classic(),
+            FrameGeometry {
+                width: 120,
+                height: 24,
+            },
             &mut ScrollState::new(),
         );
         let joined = lines.join("\n");
+        // 120 columns: the stage's left air rides in front of the
+        // rank cell, so the row is found past the rail and the air.
         let rank1 = lines
             .iter()
-            .find(|l| l.starts_with(" │    1  "))
+            .find(|l| l.trim_start_matches([' ', '│']).starts_with("1  "))
             .unwrap_or_else(|| panic!("no rank-1 row at span {span:?}: {joined}"));
         assert!(
             rank1.contains(dl_rate),
@@ -548,7 +553,7 @@ fn rate_columns_divide_by_the_measured_span_not_the_cadence() {
         // The footer's MAX pair converts with the same measured span.
         assert!(
             joined.contains(&format!("peak arrival dl | ul = {dl_rate} | {ul_rate}")),
-            "span {span:?}: the footer MAX pair reads the same figures: {joined}"
+            "span {span:?}: the strip peak pair reads the same figures (120 columns hold it whole): {joined}"
         );
         // The status line stays on the CONFIGURED cadence — the
         // span is the rate denominator, never the cadence identity.

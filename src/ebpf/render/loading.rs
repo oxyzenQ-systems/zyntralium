@@ -60,28 +60,10 @@ pub(crate) fn loading_frame(interval: Duration, geo: FrameGeometry) -> Vec<Strin
         &mut bar,
     );
     lines.push(bar);
-    // The breathing gap (the live frame's top-chrome ladder — the
-    // header never sat directly under the brand).
-    lines.push(String::new());
-    // The one honest note: loading, grey — subordinate information
-    // like every footer census line, not a headline.
-    lines.push(format!("  {}", grey("loading observer…")));
-
-    // The pinned footer an empty session renders at t=0: the tier a
-    // terminal of this height earns (extra=0 — see the honesty
-    // decisions in the module docs) and the census of nothing. The
-    // rows are byte-identical to the first live frame's footer, so
-    // the morph never touches them. NIGHT-engrave-6: the speed pair
-    // rides the census-of-nothing as honest zeroes (`0 B/s`, never
-    // `BLOCKED` — the observer does not judge), and the sub-second
-    // uptime the first live frame carries divides the zero legs to
-    // the same zeroes — the morph contract holds with the new lines.
     let tier = plan_footer_tier(geo.height, 0);
     let census = FooterCensus {
         tier,
         grand: 0,
-        dl: 0,
-        ul: 0,
         peak_dl: 0,
         peak_ul: 0,
         packets: 0,
@@ -89,16 +71,34 @@ pub(crate) fn loading_frame(interval: Duration, geo: FrameGeometry) -> Vec<Strin
         identities_unresolved: false,
         uptime: Duration::ZERO,
     };
+    // The band shape (night-engrave-monitor): the status strip and
+    // its grid under the title — the first live frame's own chrome,
+    // so the morph never shifts a rail — then the loading verdict
+    // where the table's header will land, and the bottom band pinned
+    // to the bottom.
+    let body = super::FrameGeometry {
+        width: super::stage::width(geo.width),
+        height: geo.height,
+    };
+    if tier.top() > 0 {
+        let mut strip = String::new();
+        let strip_w = geo.width - super::stage::air(geo.width);
+        super::strip::status_strip_into(&mut strip, &census, strip_w, None);
+        lines.push(strip);
+    }
+    if tier.top() == 2 {
+        lines.push(super::footer::grid_line(body.width));
+    }
+    lines.push(format!("  {}", grey("loading observer…")));
     let footer = build_grip_footer(&census, geo, interval, None);
-
-    // The pin: the footer lands at the bottom of the frame, blank
-    // padding absorbing the middle — the same pin math the eagle
-    // renderer applies.
     let footer_start = geo.height.saturating_sub(footer.len());
     while lines.len() < footer_start {
         lines.push(String::new());
     }
     lines.extend(footer);
+    for line in lines.iter_mut().skip(1) {
+        super::stage::pad(line, geo.width);
+    }
     border::wrap(&mut lines, full_width);
     lines
 }

@@ -78,8 +78,8 @@ fn the_note_says_loading_not_the_idle_state() {
     };
     let frame = loading_frame(Duration::from_secs(1), geo);
     assert!(
-        frame[2].contains("loading observer…"),
-        "row 2 carries the loading note, got: {}",
+        frame[3].contains("loading observer…"),
+        "row 3 carries the loading note (under the title, the strip, and its grid), got: {}",
         frame[2]
     );
     // Honesty: the observer is not up yet, so the idle-state line
@@ -91,7 +91,7 @@ fn the_note_says_loading_not_the_idle_state() {
 }
 
 #[test]
-fn the_footer_is_the_empty_session_footer() {
+fn the_bands_are_the_empty_session_bands() {
     let geo = FrameGeometry {
         width: 80,
         height: 24,
@@ -104,23 +104,24 @@ fn the_footer_is_the_empty_session_footer() {
     // NIGHT-engrave-6 speed pair rides as honest zeroes (`0 B/s`,
     // never the limiter's BLOCKED verdict) so the morph never
     // touches these rows either.
+    // night-engrave-monitor: the top band's strip speaks the empty
+    // session's honest zeroes (the saturated peak segment cannot fit
+    // the classic width whole, so the piecewise law drops it); the
+    // bottom band carries the hints and the stamp.
     for fragment in [
-        "0 packets + 0 cgroups",
-        "total usage internet in 0s = 0 B",
-        "peak arrival dl | ul = 0 B/s | 0 B/s",
-        "avg arrival dl | ul = 0 B/s | 0 B/s",
+        "0 packets + 0 cgroups · 0s = 0 B",
         "1s realtime - theme ",
         " - q quit - t theme",
         "by rezky_nightky (oxyzenQ)",
     ] {
         assert!(
             joined.contains(fragment),
-            "the empty-session footer carries '{fragment}'"
+            "the empty-session bands carry '{fragment}'"
         );
     }
     assert!(
-        !joined.contains("top consumer is"),
-        "no consumer headline before a board exists"
+        !joined.contains("avg arrival"),
+        "the average pair retired with the engraved footer"
     );
     assert!(
         !joined.contains("limit target with"),
@@ -175,8 +176,8 @@ fn the_first_live_frame_morphs_only_the_note_row() {
 
     assert_eq!(loading.len(), live.len(), "both frames fill the terminal");
     assert!(
-        live[2].contains("waiting for traffic…"),
-        "the live t=0 frame is idle at row 2, got: {}",
+        live[3].contains("waiting for traffic…"),
+        "the live t=0 frame is idle at row 3 (under the strip and its grid), got: {}",
         live[2]
     );
     let mut diffs = Vec::new();
@@ -187,7 +188,7 @@ fn the_first_live_frame_morphs_only_the_note_row() {
     }
     assert_eq!(
         diffs,
-        vec![2],
+        vec![3],
         "exactly the note row differs (loading -> waiting); got diffs at {diffs:?}"
     );
 }
@@ -214,7 +215,7 @@ fn short_terminals_keep_the_note_and_the_fill() {
         "the centered title, inset column first: {}",
         frame[0]
     );
-    assert!(frame[2].contains("loading observer…"));
+    assert!(frame[3].contains("loading observer…"));
     let joined = frame.join("\n");
     assert!(
         joined.contains("5s realtime - theme "),

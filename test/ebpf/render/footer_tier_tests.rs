@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! Footer tier pins (NIGHT-engrave-4): the compression ladder the
-//! short-terminal degradation walks down, and the RENDERED frames at
-//! each tier — which lines survive where. Split from footer_tests.rs
+//! Footer tier pins (NIGHT-engrave-4; re-cut by night-engrave-monitor
+//! for the three bands): the compression ladder the short-terminal
+//! degradation walks down, and the RENDERED frames at each tier —
+//! which band rows survive where. Split from footer_tests.rs
 //! when the engrave-4 rebuild pushed that file past the owner's LOC
 //! cap (cosmostrix Pattern C: one file per contract, #[path]-wired
 //! from src/ebpf/render/footer.rs exactly like the composition pins).
@@ -48,159 +49,154 @@ fn frame(cg: u32, dl: u64, ul: u64) -> CounterSummary {
     }
 }
 
-/// Footer compression ladder (NIGHT-boost-14; NIGHT-engrave-4 re-cut
-/// it for the rebuilt block; NIGHT-engrave-6 grew Full and Compact
-/// by the speed pair — 11/10/5/3): the classic 80x24 carries the
-/// full engraved block; a 15-row window drops to Compact (the air
-/// above the status line goes, the owner's copyright gap stays), 14
-/// to Minimal, and the survival floor holds from 9 down. The rare
-/// identities-unresolved note costs one line and moves the Full
-/// boundary with it.
+/// The band frame's compression ladder (NIGHT-boost-14;
+/// night-engrave-monitor): the budget is the title bar, the tier's
+/// top rows (the strip and, on the rich tiers, its grid), the
+/// table's chrome (header plus grid), the tier's bottom band, and
+/// one data row. The classic 80x24 carries Full; a 10-row window is
+/// Full's floor, 9 drops to Compact (the air above the stamp goes),
+/// 8..7 to Minimal (the stamp goes, the strip loses its grid), and
+/// the survival floor holds from 6 down (the strip goes; the header,
+/// the rows, and the key hints are the whole frame). The rare
+/// identities-unresolved note costs one line and moves every
+/// boundary up one.
 #[test]
 fn footer_tier_ladder() {
     assert_eq!(plan_footer_tier(24, 0), FooterTier::Full);
     assert_eq!(
-        plan_footer_tier(16, 0),
+        plan_footer_tier(9, 0),
         FooterTier::Full,
-        "16 = 4 chrome + 11 footer + 1 row"
+        "9 = 1 title + 2 strip and grid + 2 table chrome + 3 band + 1 row"
     );
-    assert_eq!(plan_footer_tier(15, 0), FooterTier::Compact);
-    assert_eq!(plan_footer_tier(14, 0), FooterTier::Minimal);
-    assert_eq!(plan_footer_tier(12, 0), FooterTier::Minimal);
-    assert_eq!(plan_footer_tier(11, 0), FooterTier::Minimal);
-    assert_eq!(plan_footer_tier(10, 0), FooterTier::Minimal);
-    assert_eq!(plan_footer_tier(9, 0), FooterTier::Tiny);
-    assert_eq!(plan_footer_tier(5, 0), FooterTier::Tiny, "survival floor");
-    // The rare identities-unresolved note rides the footer and is
-    // accounted: it costs one line, so every boundary moves up one.
-    assert_eq!(plan_footer_tier(17, 1), FooterTier::Full);
-    assert_eq!(plan_footer_tier(16, 1), FooterTier::Compact);
-    assert_eq!(plan_footer_tier(10, 1), FooterTier::Tiny);
+    assert_eq!(plan_footer_tier(8, 0), FooterTier::Compact);
+    assert_eq!(plan_footer_tier(7, 0), FooterTier::Minimal);
+    assert_eq!(plan_footer_tier(6, 0), FooterTier::Minimal);
+    assert_eq!(plan_footer_tier(5, 0), FooterTier::Tiny);
+    assert_eq!(plan_footer_tier(1, 0), FooterTier::Tiny, "survival floor");
+    // The rare identities-unresolved note rides under the strip and
+    // is accounted: it costs one line, so every boundary moves up one.
+    assert_eq!(plan_footer_tier(10, 1), FooterTier::Full);
+    assert_eq!(plan_footer_tier(9, 1), FooterTier::Compact);
+    assert_eq!(plan_footer_tier(7, 1), FooterTier::Minimal);
+    assert_eq!(plan_footer_tier(6, 1), FooterTier::Tiny);
 }
 
-/// The tier degradation ladder on rendered frames (NIGHT-engrave-4
-/// re-cut: 9/8/5/3; NIGHT-engrave-6 grew the top tiers to 11/10 with
-/// the speed pair): Compact drops the air above the status line (the
-/// owner's gap above the copyright survives), Minimal drops the
-/// census family — the speed pair WITH it (survival outranks
-/// statistics; the total row alone carries the story) — and the
-/// limit suggestion, Tiny drops the grid and the headline too — the
-/// total row, the status line, and the copyright are the survivors,
-/// as they have been since engrave-3. Rendered heights carry the
+fn render(height: usize) -> Vec<String> {
+    let identity = identity_with(&[("alacritty", 7001)]);
+    let mut lines = Vec::new();
+    render_eagle_eyes_at(
+        &mut lines,
+        &frame(7001, 500_000, 5_000),
+        &[],
+        &identity,
+        None,
+        Duration::from_secs(1),
+        Duration::from_secs(1),
+        &mut SessionState::new(),
+        &BaselineLane::new(),
+        Duration::from_secs(70),
+        FrameGeometry { width: 80, height },
+        &mut ScrollState::new(),
+    );
+    lines
+}
+
+const HINTS: &str = "1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section";
+
+/// The tier degradation on rendered frames (night-engrave-monitor):
+/// Compact drops the air above the stamp, Minimal drops the stamp
+/// and the strip's grid, Tiny drops the strip — the key hints and
+/// one table row survive every height. Rendered heights carry the
 /// closing border row, so the ladder sees height-1.
 #[test]
-fn footer_tiers_degrade_in_the_engraved_order() {
-    let identity = identity_with(&[("alacritty", 7001)]);
+fn footer_tiers_degrade_in_the_band_order() {
+    // Full (rendered 10, the ladder's floor): the strip, its grid,
+    // one table row, and the whole bottom band — hints, air, stamp.
+    let full = render(10);
+    assert_eq!(full.len(), 10, "pinned to the terminal height");
+    assert!(
+        full[1].contains("alacritty · 2 packets + 1 cgroups"),
+        "the strip opens the frame: {}",
+        full[1]
+    );
+    assert!(full[2].starts_with(" │─"), "the grid roofs the table");
+    assert!(full[3].contains("top process"), "the header under the grid");
+    assert!(full[4].starts_with(" │─"), "the header's grid: {}", full[4]);
+    assert!(
+        full[5].starts_with(" │    1  "),
+        "one data row survives: {}",
+        full[5]
+    );
+    assert!(full[6].contains(HINTS), "the key hints: {}", full[6]);
+    assert!(
+        full[7].chars().all(|c| c == ' ' || c == '│'),
+        "the owner's gap above the stamp (one blank row): {:?}",
+        full[7]
+    );
+    assert!(
+        full[8].starts_with(" │  v"),
+        "the stamp is the last content row: {}",
+        full[8]
+    );
+    assert!(full[9].starts_with(" ╰"), "the closing border: {}", full[9]);
 
-    let render = |height: usize| -> Vec<String> {
-        let mut lines = Vec::new();
-        render_eagle_eyes_at(
-            &mut lines,
-            &frame(7001, 500_000, 5_000),
-            &[],
-            &identity,
-            None,
-            Duration::from_secs(1),
-            Duration::from_secs(1),
-            &mut SessionState::new(),
-            &BaselineLane::new(),
-            Duration::from_secs(70),
-            FrameGeometry { width: 80, height },
-            &mut ScrollState::new(),
-        );
-        lines
-    };
-
-    // Compact (rendered height 16 — the closing border row eats
-    // one, so the ladder sees 15): every line, the air above the
-    // status line gone — but the owner's gap above the copyright
-    // survives (the engrave-3 paragraph call): one blank, and only
-    // that one.
-    let compact = render(16);
-    assert_eq!(compact.len(), 16, "pinned to the terminal height");
+    // Compact (rendered 9): the air goes; the hints and the stamp
+    // close the frame; the strip and its grid stay.
+    let compact = render(9);
+    assert_eq!(compact.len(), 9);
     assert!(
-        compact
-            .iter()
-            .any(|l| l.contains("top consumer is alacritty"))
+        compact[1].contains("alacritty · 2 packets + 1 cgroups"),
+        "the strip rides Compact: {}",
+        compact[1]
     );
-    assert!(compact.iter().any(|l| l.contains("packets + 1 cgroups")));
-    assert!(compact.iter().any(|l| l.contains("limit target with")));
+    assert!(compact[2].starts_with(" │─"), "the grid rides Compact");
+    assert!(compact[6].contains(HINTS), "the key hints: {}", compact[6]);
     assert!(
-        compact
-            .iter()
-            .any(|l| l.contains("total usage internet in"))
-    );
-    // The speed pair rides Compact (the census family's member).
-    assert!(
-        compact
-            .iter()
-            .any(|l| l.contains("peak arrival dl | ul = 500.0 KB/s | 5.0 KB/s"))
-    );
-    assert!(
-        compact
-            .iter()
-            .any(|l| l.contains("avg arrival dl | ul = 7.1 KB/s | 71 B/s"))
-    );
-    // Footer spans the block below the table territory: rows 5..15.
-    let footer_rows = &compact[5..15];
-    let blank_row = format!(" │{}│", " ".repeat(76));
-    assert_eq!(
-        footer_rows.iter().filter(|l| **l == blank_row).count(),
-        1,
-        "Compact carries exactly one blank — the owner's gap above the copyright: {:?}",
-        footer_rows
-    );
-    assert!(
-        footer_rows[8] == blank_row && footer_rows[9].starts_with(" │  v"),
-        "the one blank sits directly above the copyright: {:?}",
-        footer_rows
+        compact[7].starts_with(" │  v"),
+        "the stamp directly under the hints — no air: {}",
+        compact[7]
     );
 
-    // Minimal (rendered height 11, ladder sees 10): the census
-    // family — the speed pair with it — and the limit suggestion
-    // drop; the consumer headline and the roof grid survive.
-    let minimal = render(11);
-    assert_eq!(minimal.len(), 11);
+    // Minimal (rendered 7): the stamp goes and the strip loses its
+    // grid — the strip sits directly above the column header; the
+    // hints are the frame's last content row.
+    let minimal = render(7);
+    assert_eq!(minimal.len(), 7);
     assert!(
-        minimal
-            .iter()
-            .any(|l| l.contains("top consumer is alacritty"))
+        minimal[1].contains("alacritty · 2 packets + 1 cgroups"),
+        "the strip rides Minimal: {}",
+        minimal[1]
     );
-    assert!(!minimal.iter().any(|l| l.contains("packets +")));
-    assert!(!minimal.iter().any(|l| l.contains("limit target")));
-    assert!(!minimal.iter().any(|l| l.contains("peak arrival dl")));
-    assert!(!minimal.iter().any(|l| l.contains("avg arrival dl")));
     assert!(
-        minimal
-            .iter()
-            .any(|l| l.contains("total usage internet in"))
+        minimal[2].contains("top process"),
+        "no grid under the strip at Minimal — the header follows: {}",
+        minimal[2]
     );
+    assert!(
+        minimal[3].starts_with(" │─"),
+        "the header's own grid stays: {}",
+        minimal[3]
+    );
+    assert!(
+        !minimal
+            .iter()
+            .any(|l| l.contains(") by rezky_nightky (oxyzenQ)")),
+        "the stamp dropped at Minimal"
+    );
+    assert!(minimal[5].contains(HINTS), "the key hints: {}", minimal[5]);
 
-    // Tiny (rendered height 10, ladder sees 9): the survival floor —
-    // the grid and the headline go too; the total row, the status
-    // line, and the copyright are the last three rows of content.
-    let tiny = render(10);
-    assert_eq!(tiny.len(), 10);
-    assert!(!tiny.iter().any(|l| l.contains("top consumer")));
-    assert!(!tiny.iter().any(|l| l.contains("packets +")));
-    assert!(!tiny.iter().any(|l| l.contains("peak arrival dl")));
-    assert!(!tiny.iter().any(|l| l.contains("avg arrival dl")));
-    assert!(tiny.iter().any(|l| l.contains("total usage internet in")));
-    assert!(tiny.iter().any(|l| l.contains("1s realtime")));
+    // Tiny (rendered 6): the strip goes too; the column header, one
+    // row, and the key hints are the whole frame.
+    let tiny = render(6);
+    assert_eq!(tiny.len(), 6);
     assert!(
-        tiny.iter()
-            .any(|l| l.contains(") by rezky_nightky (oxyzenQ)"))
+        tiny[1].contains("top process"),
+        "no strip at survival height — the header follows the title: {}",
+        tiny[1]
     );
-    // No roof grid at survival height: the row above the total row
-    // is the table's own territory (the header grid or a data row),
-    // never the footer's roof.
-    let total_idx = tiny
-        .iter()
-        .position(|l| l.contains("total usage internet in"))
-        .expect("total row in tiny");
     assert!(
-        !tiny[total_idx - 1].starts_with("│─"),
-        "the roof grid is gone at survival height: {}",
-        tiny[total_idx - 1]
+        !tiny.iter().any(|l| l.contains("packets +")),
+        "the census left the frame at Tiny"
     );
+    assert!(tiny[4].contains(HINTS), "the key hints: {}", tiny[4]);
 }

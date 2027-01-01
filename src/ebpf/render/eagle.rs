@@ -56,7 +56,9 @@ use std::time::Duration;
 use super::baseline::BaselineLane;
 use super::baseline_panel::{PANEL_FLOOR, render_panel, view_rows};
 use super::border;
-use super::footer::{FooterCensus, TOP_CHROME, build_grip_footer_into, plan_footer_tier};
+use super::footer::{
+    FooterCensus, TABLE_CHROME, build_grip_footer_into, grid_line_into, plan_footer_tier,
+};
 use super::scroll::ScrollState;
 use super::{
     FrameGeometry, SessionState, focus::board_rows_in_place, focus::render_eagle_focus,
@@ -227,29 +229,6 @@ pub(super) fn render_eagle_eyes_at(
     lines.push(bar);
     super::recycle_line(title_core);
 
-    // The breathing gap (NIGHT-boost-14): one blank line of air —
-    // the header used to sit too near the brand. night-frontier-Z13
-    // stage 4c: the gap row rides the pool — a fresh String::new()
-    // carried zero capacity, so the border wrap grew it from scratch
-    // every frame (six heap events the walk could see).
-    lines.push(super::pooled_line());
-    // The medium screen-fit notice (night-cybermaster-3): one warn
-    // line under the title when the screen is under the 900x600 px
-    // minimum. The room math below reads lines.len(), so the board
-    // and the pinned footer absorb the row.
-    if let Some(notice) = super::screen_fit::medium_notice_line() {
-        lines.push(notice);
-    }
-
-    // A watched name with no live cgroup says so — the empty-table
-    // lie is exactly what the discovery stage must not tell.
-    for name in unresolved {
-        super::push_pooled(
-            lines,
-            format_args!("   no app named '{name}' — see 'zyntralium list-apps'"),
-        );
-    }
-
     // The leaderboard: session-accumulated per cgroup, consumption-
     // ordered (NIGHT-boost-5 — the old per-frame delta sort wiped
     // idle apps entirely); the board filter (NIGHT-hunt-Z1's dead-
@@ -271,43 +250,28 @@ pub(super) fn render_eagle_eyes_at(
         (!tokens.is_empty()).then_some(ids),
     );
 
-    // Empty-board honesty: before the first packet (or for a watched
-    // set that never talked) the frame says so, keeping the title and
-    // pinned footer; once traffic HAS been seen this branch is dead
-    // (the board holds every live row; transients retire).
-    if empty {
-        super::push_pooled(lines, format_args!("   waiting for traffic…"));
-    } else if !tokens.is_empty() && board.is_empty() {
-        super::push_pooled(
-            lines,
-            format_args!("   no traffic for the watched targets yet"),
-        );
-    }
-
-    // Footer planning FIRST (NIGHT-boost-14): the pinned footer is
-    // BUILT before the table renders, so the pin's line count is the
-    // MEASURED footer length — a shortened block adds middle padding
-    // without shifting the pin off the bottom. The tier ladder picks
-    // the compression level; the table gets the height that remains.
+    // Band planning FIRST (NIGHT-boost-14's law, the Band edition's
+    // shape): the tier decides the TOP band's shape too (whether the
+    // strip rides, whether its grid does), so it is picked before the
+    // first row under the title renders; the table gets the height
+    // that remains after both bands.
     let extra = usize::from(identity.is_empty());
     let tier = plan_footer_tier(geo.height, extra);
 
-    // ── The engraved footer (NIGHT-boost-14 / NIGHT-engrave-4) ──
+    // ── The top band (night-engrave-monitor) ──────────────────────
     //
-    // Built BEFORE the table renders (see render/footer.rs): the
-    // MEASURED length of the block is what pins it to the bottom,
-    // and the table renders into whatever height remains. The
-    // census gathers itself from the live board since
-    // NIGHT-engrave-4 (footer data, gathered where it renders); the
-    // session peaks ride along since NIGHT-engrave-6.
-    // night-frontier-Z13 stage 4c: the whole assembly runs INSIDE
-    // the frame's retained blocks — the headline's name resolves
-    // into the capacity-warm TOP_NAME buffer (the champion's
-    // busiest process comm, then the identity's own comm, then the
-    // raw cg: label — the same fallback order the census carried,
-    // byte for byte, zero heap events) and the rows compose into
-    // the capacity-warm FOOTER_BLOCK, whose length pins the frame.
-    let footer_len = TOP_NAME.with(|name_cell| {
+    // The status strip: the census family in one grey line — the
+    // champion's name (the busiest process comm, the identity's own
+    // comm, then the raw cg: label: the same fallback order the
+    // engraved footer's census carried, byte for byte), the
+    // packets, the cgroups, the usage horizon and the grand total,
+    // the peak pair when the width holds it. The name resolves into
+    // the capacity-warm TOP_NAME buffer and the strip reads it as a
+    // &str (zero heap events); the census gathers itself from the
+    // live board where it renders. Tiny drops the strip (survival
+    // height); Full and Compact roof the table with the grid.
+    let mut strip = pooled_line();
+    let census = TOP_NAME.with(|name_cell| {
         let mut name = name_cell.borrow_mut();
         name.clear();
         let mut resolved = false;
@@ -337,12 +301,83 @@ pub(super) fn render_eagle_eyes_at(
         }
         let top_name = resolved.then(|| name.as_str());
         let census = FooterCensus::gather(tier, board, identity, uptime, peaks);
-        FOOTER_BLOCK.with(|cell| {
-            let mut footer = cell.borrow_mut();
-            build_grip_footer_into(&mut footer, &census, body, interval, top_name);
-            footer.len()
-        })
+        if tier.top() > 0 {
+            // The strip's width is the frame's, not the stage's: it anchors
+            // at the stage's left edge (the pad seats every body row)
+            // and may run past the stage's right edge into the right
+            // margin — the peak pair rides "from 100 columns up".
+            let strip_w = geo.width - super::stage::air(geo.width);
+            super::strip::status_strip_into(&mut strip, &census, strip_w, top_name);
+        }
+        census
     });
+    if tier.top() > 0 {
+        lines.push(strip);
+    } else {
+        super::recycle_line(strip);
+    }
+    if tier.top() == 2 {
+        let mut grid = pooled_line();
+        grid_line_into(body.width, &mut grid);
+        lines.push(grid);
+    }
+    // The rare identities note rides under the strip (the row the
+    // `extra` budget accounts): it explains the raw labels the table
+    // shows right below it.
+    if census.identities_unresolved {
+        use crate::output::{grey_open, reset};
+        super::push_pooled(
+            lines,
+            format_args!(
+                "  {}(identities unresolved — labels show raw cgroup IDs){}",
+                grey_open(),
+                reset()
+            ),
+        );
+    }
+    // The medium screen-fit notice (night-cybermaster-3): one warn
+    // line under the title when the screen is under the 900x600 px
+    // minimum. The room math below reads lines.len(), so the board
+    // and the pinned footer absorb the row.
+    if let Some(notice) = super::screen_fit::medium_notice_line() {
+        lines.push(notice);
+    }
+
+    // A watched name with no live cgroup says so — the empty-table
+    // lie is exactly what the discovery stage must not tell.
+    for name in unresolved {
+        super::push_pooled(
+            lines,
+            format_args!("   no app named '{name}' — see 'zyntralium list-apps'"),
+        );
+    }
+
+    // Empty-board honesty: before the first packet (or for a watched
+    // set that never talked) the frame says so, keeping the title and
+    // pinned footer; once traffic HAS been seen this branch is dead
+    // (the board holds every live row; transients retire).
+    if empty {
+        super::push_pooled(lines, format_args!("   waiting for traffic…"));
+    } else if !tokens.is_empty() && board.is_empty() {
+        super::push_pooled(
+            lines,
+            format_args!("   no traffic for the watched targets yet"),
+        );
+    }
+
+    // ── The bottom band (night-engrave-monitor) ────────────────────
+    //
+    // Built BEFORE the table renders (NIGHT-boost-14's pin law): the
+    // MEASURED length of the band is what pins it to the bottom, and
+    // the table renders into whatever height remains. The band reads
+    // neither the geometry nor the consumer's name — the strip owns
+    // the census figures.
+    let footer_len = FOOTER_BLOCK.with(|cell| {
+        let mut footer = cell.borrow_mut();
+        build_grip_footer_into(&mut footer, &census, body, interval, None);
+        footer.len()
+    });
+
     // The pin line: the footer's measured length fixes where the
     // frame's content must stop.
     let footer_start = geo.height.saturating_sub(footer_len);
@@ -362,7 +397,7 @@ pub(super) fn render_eagle_eyes_at(
     // primary view, and a frame too short for both keeps it.
     let panel_filter: Option<&[u32]> = if tokens.is_empty() { None } else { Some(ids) };
     let panel_floor = if !view_rows(baseline, panel_filter).is_empty()
-        && footer_start.saturating_sub(lines.len()) >= (TOP_CHROME - 1) + PANEL_FLOOR
+        && footer_start.saturating_sub(lines.len()) >= TABLE_CHROME + 1 + PANEL_FLOOR
     {
         PANEL_FLOOR
     } else {
@@ -376,7 +411,7 @@ pub(super) fn render_eagle_eyes_at(
     // least one data row; below that the footer carries the story.
     // night-frontier-Z13-6: the table's body is its own module now
     // (the 600-LOC owner cap) — render/eagle_table.rs, moved verbatim.
-    if show_table && table_room >= TOP_CHROME - 1 {
+    if show_table && table_room > TABLE_CHROME {
         super::eagle_table::render_ranked_table(
             lines,
             board,

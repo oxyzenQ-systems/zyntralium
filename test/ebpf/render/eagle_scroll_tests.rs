@@ -14,15 +14,6 @@ use crate::ebpf::loader::CgroupDelta;
 use crate::ebpf::render::ScrollState;
 use std::time::Duration;
 
-/// The 80x24 classic terminal, self-contained (the Pattern C rule:
-/// every #[path] tree carries its own fixtures).
-fn classic() -> FrameGeometry {
-    FrameGeometry {
-        width: 80,
-        height: 24,
-    }
-}
-
 /// An identity naming every cgroup `app` (the pin's labels stay
 /// predictable regardless of resolution).
 fn flat_identity(ids: &[u32]) -> IdentityMap {
@@ -47,6 +38,13 @@ fn flat_identity(ids: &[u32]) -> IdentityMap {
 /// right arrow moves the focus to the panel.
 #[test]
 fn arrow_scroll_walks_the_table_window() {
+    // night-engrave-monitor: the band frame shows 15 rows at 24
+    // lines, so the 12-row board no longer truncates there — a
+    // 14-line window (five table rows) is the truncating shape.
+    let short = || FrameGeometry {
+        width: 80,
+        height: 14,
+    };
     let identity = flat_identity(&(1..=12u32).map(|i| 70000 + i).collect::<Vec<_>>());
     // Twelve roots, the heaviest first: rank i belongs to cg:7000i
     // (the board sorts by session total, descending).
@@ -85,7 +83,7 @@ fn arrow_scroll_walks_the_table_window() {
         &mut session,
         &BaselineLane::new(),
         Duration::from_secs(70),
-        classic(),
+        short(),
         &mut scroll,
     );
     let joined = lines.join("\n");
@@ -115,7 +113,7 @@ fn arrow_scroll_walks_the_table_window() {
         &mut session,
         &BaselineLane::new(),
         Duration::from_secs(70),
-        classic(),
+        short(),
         &mut scroll,
     );
     let w = walked.join("\n");
@@ -148,7 +146,7 @@ fn arrow_scroll_walks_the_table_window() {
         &mut session,
         &BaselineLane::new(),
         Duration::from_secs(70),
-        classic(),
+        short(),
         &mut scroll,
     );
     let header = refocused

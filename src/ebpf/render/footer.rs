@@ -1,78 +1,42 @@
 // SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-//! The pinned grip footer (NIGHT-boost-14) — the eagle-eyes frame's
-//! bottom block, split from the eagle renderer by the cohesion
-//! discipline when the layout work pushed it past the owner's LOC
-//! cap. One theme: everything the frame owes the bottom of the
-//! terminal.
-//!
-//! The owner's NIGHT-engrave-4 spec (the dashboard rebuild: the
-//! headline, the census, the story, the action, the legend, the
-//! stamp — in that exact order), extended by NIGHT-engrave-6 with
-//! the session speed pair directly below the story row:
+//! The band frame's tiers and census (night-engrave-monitor, the
+//! Band edition — the grip footer's module re-cut): the ranked
+//! frame is three bands, each with one job —
 //!
 //! ```text
-//! ──────────────────────────────────────────  <- purple grid, flush to the rails (engrave-3)
-//!   top consumer is curl                     <- grey + brand purple name (engrave-4)
-//!   478 packets + 1 cgroups                  <- grey (engrave-4: session horizon)
-//!   total usage internet in 1h:20s = 10.2 GB <- grey (engrave-3: `= total`, SI)
-//!   peak arrival dl | ul = 20.2 GB/s | 1.0 GB/s <- grey (engrave-6: the session peak)
-//!   avg arrival dl | ul = 10.2 GB/s | 1.1 MB/s <- grey (engrave-6: total / uptime)
-//!   limit target with 'sudo zyntralium s curl 100kb'  <- grey + brand command (engrave-7)
-//!
-//!   1s realtime - theme oQs - q quit - t theme  <- grey (engrave-2)
-//!
-//!   v11.0.0 (a1b2c3d) by <authors>            <- the build stamp (engrave-3;
-//!                                                   the authors materialize
-//!                                                   from the masked layer,
-//!                                                   night-signature-advanced-1)
+//! ╭────────────────────── zyntralium eagle-eyes ──────────────────────╮  <- the frame's top border
+//! │  chrome · 8 packets + 4 cgroups · 1h:2m = 3.5 MB                  │  <- the status strip (render/strip.rs)
+//! │────────────────────────────────────────────────────────────────────│  <- purple grid, flush to the rails
+//! │=> top process                  download    upload     total     retrans│  <- the table (render/eagle_table.rs)
+//! │────────────────────────────────────────────────────────────────────│
+//! │    1  cg:2 (chrome)           812.3 KB/s   1.0 MB/s     1.8 MB         —│
+//! │                                                                       │
+//! │  1s realtime - theme oQs - q quit - t theme - ↑↓ scroll - ←→ section│  <- the key hints (render/footer_grip.rs)
+//! │                                                                       │  <- the owner's gap above the stamp
+//! │  v80.8.1 (a1b2c3d) by rezky_nightky (oxyzenQ)                        │  <- the build stamp, the frame's last row
+//! ╰────────────────────────────────────────────────────────────────────╯
 //! ```
 //!
-//! The NIGHT-engrave-6 pair (the owner's data-center spec): the MAX
-//! line renders the session's peak watched-set rate — the running
-//! maximum of the per-frame aggregate deltas, tracked in the session
-//! state beside the totals, converted to a rate with the poll
-//! interval; the AVG line derives per direction as the session
-//! total divided by the session uptime — the same totals and the
-//! same clock the total row renders, so the three lines of the
-//! paragraph can never disagree. Both render through the honest-zero
-//! SI ladder (`0 B/s`, never `BLOCKED` — a policy verdict the
-//! observer does not make), both ride the same watched scope as the
-//! grand (one paragraph, one story), and both drop with the census
-//! family at Minimal — survival outranks statistics.
-//!
-//! The census composition moved here from the eagle renderer at
-//! NIGHT-engrave-4 (the census IS footer data — gathered where it
-//! renders): the top consumer is the rank-1 cgroup's busiest process
-//! (the NIGHT-hunt-8 autodetect — socket detail first, the label's
-//! comm second, the raw label last: the identity-honest name
-//! whatever the identity walk knew); the packets line counts the
-//! SESSION's packets (the same horizon as the total row's bytes,
-//! where the pre-engrave-3 census mixed a per-frame packet count
-//! with a session cgroup count on adjacent words of one line); the
-//! cgroup count is the board the frame shows — filtered frames tell
-//! their own story.
-//!
-//! NIGHT-engrave-3 lineage (the trim that this pass partially
-//! rolls back, at the owner's direction): the census text, the
-//! discovery pair, and the second grid retired then are BACK —
-//! re-cut to the owner's exact engrave-4 wording (lowercase, the
-//! `ss` short alias, the quoted command), and the air survived:
-//! one blank above the status line and one above the copyright
-//! (the build stamp still reads as its own quiet paragraph).
+//! The census family the NIGHT-engrave-4 footer spread over seven
+//! rows (the consumer headline, the packets, the usage story, the
+//! peak and average pairs, the limit suggestion) rides the TOP
+//! band's one strip now, so the table keeps every row the
+//! paragraphs cost — the layout audit's finding 5 (at 24 rows the
+//! engraved footer left 7 table rows, 3 apps with deep lines; the
+//! band frame leaves 15). The limit suggestion rides the `--depth`
+//! report's act-on-this tail, where the copy-paste commands already
+//! live.
 //!
 //! Two contracts live here:
-//! - **The tiers**: the compression ladder short terminals walk down
-//!   (the blanks first, then the census and the limit suggestion,
-//!   then the consumer headline and the roof grid) so the total row,
-//!   the status line, and the copyright survive at every height.
-//! - **The build**: one pure function assembling the block from the
-//!   frame's census data — the MEASURED length of its output is what
-//!   pins the footer to the bottom (the rare identities note and an
-//!   absent consumer pair ride along and shorten the table's room
-//!   without shifting the pin).
-
+//! - **The tiers**: the compression ladder short terminals walk
+//!   down (the air first, then the version stamp, then the strip
+//!   and its grid) so the key hints and at least one table row
+//!   survive at every height.
+//! - **The census**: the session figures the strip renders,
+//!   gathered where they render (NIGHT-engrave-4's law — pure board
+//!   sums, saturating).
 use std::time::Duration;
 
 use super::SessionAcc;
@@ -81,75 +45,70 @@ use crate::ebpf::identity::IdentityMap;
 use crate::output::theme;
 use crate::output::{ColorCapability, capability, grey_open, reset};
 
-/// Top chrome above the table: the title bar, the NIGHT-boost-14
-/// breathing gap below it, the column header, and the purple grid
-/// line under the header.
-pub(super) const TOP_CHROME: usize = 4;
+/// The table's own chrome: the column header and the purple grid
+/// line under it (night-engrave-monitor: the title bar, the status
+/// strip, and the strip's grid are the TIER's top rows —
+/// [`FooterTier::top`] — so the budget reads each tier's shape).
+pub(super) const TABLE_CHROME: usize = 2;
 
-/// The suggested limit rate for the footer's actionable line
-/// (NIGHT-engrave-4, the owner's exact spec:
-/// `limit target with 'sudo zyntralium s x 100kb'` — the NIGHT-improve-53
-/// masterclass short alias; engrave-4's era spelled it 'ss'). A named,
-/// documented default — the same discipline as the border
-/// gradient's DARK_FACTOR: every dynamic fact on the line (the
-/// consumer's name, the packets, the cgroups, the uptime, the
-/// grand, the theme, the interval, the version stamp) is derived
-/// live; this is the one fixed suggestion VALUE, the owner's
-/// engraved default, not a measurement rendered as one.
-pub(super) const SUGGESTED_LIMIT: &str = "100kb";
-
-/// Compression tiers for the pinned footer (NIGHT-boost-14;
+/// Compression tiers for the band frame (NIGHT-boost-14;
 /// NIGHT-engrave-4 re-cut the ladder for the rebuilt block;
-/// NIGHT-engrave-6 grew Full and Compact by the speed pair): short
-/// terminals drop the breathing blanks first, then the census and
-/// the limit suggestion (with the speed pair), then the consumer
-/// headline and the roof grid — the total row, the status line, and
-/// the copyright survive in every tier.
+/// night-engrave-monitor re-cut it again for the three bands): short
+/// terminals give rows back to the table in a fixed order — the
+/// air above the stamp, then the stamp itself, then the strip's
+/// grid, then the strip — while the key hints and one table row
+/// survive in every tier.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum FooterTier {
-    /// grid, top consumer, census, total, max, avg, limit, blank,
-    /// status, blank, copyright — the owner's engrave-4 spec plus
-    /// the engrave-6 speed pair: every line, with the air that
-    /// keeps the paragraphs.
+    /// The strip and its grid above the table; the key hints, the
+    /// owner's gap above the stamp, and the version stamp below it
+    /// (the stamp is the frame's last row).
     Full,
-    /// The blanks drop first — save the owner's gap above the
-    /// copyright, which survives to Compact (the engrave-3
-    /// paragraph call: the build stamp reads as its own quiet
-    /// paragraph as long as there is room for one): grid, top
-    /// consumer, census, total, max, avg, limit, status, blank,
-    /// copyright.
+    /// The gap above the stamp drops: the hints and the stamp close
+    /// the frame; the strip and its grid stay.
     Compact,
-    /// The census family drops — the speed pair with it (survival
-    /// outranks statistics at this height; the total row carries
-    /// the one-line story): grid, top consumer, total, status,
-    /// copyright.
+    /// The stamp drops and the strip loses its grid: the strip sits
+    /// directly above the column header, the hints close the frame
+    /// (survival height — every row the frame can spare is a data
+    /// row).
     Minimal,
-    /// The survival floor: total row, status, copyright — the grid
-    /// goes too, every row the frame can spare becomes a data row.
+    /// The survival floor: the strip goes too; the column header,
+    /// the rows, and the key hints are the whole frame.
     Tiny,
 }
 
 impl FooterTier {
-    /// Lines the tier occupies at most (the rare identities note and
-    /// an absent consumer pair ride unaccounted here — they shorten
-    /// the table's room, never the pin: the builder measures the real
-    /// block).
+    /// Rows the tier's BOTTOM band occupies (the builder measures
+    /// the real block; this is the budget the ladder plans with).
     pub(super) fn lines(self) -> usize {
         match self {
-            FooterTier::Full => 11,
-            FooterTier::Compact => 10,
-            FooterTier::Minimal => 5,
-            FooterTier::Tiny => 3,
+            FooterTier::Full => 3,
+            FooterTier::Compact => 2,
+            FooterTier::Minimal => 1,
+            FooterTier::Tiny => 1,
+        }
+    }
+
+    /// Rows the tier places between the title bar and the table's
+    /// column header: the status strip and, on the two richest
+    /// tiers, the grid that roofs the table.
+    pub(super) fn top(self) -> usize {
+        match self {
+            FooterTier::Full | FooterTier::Compact => 2,
+            FooterTier::Minimal => 1,
+            FooterTier::Tiny => 0,
         }
     }
 }
 
 /// Pick the richest footer tier the terminal can carry while still
-/// showing at least one table row (NIGHT-boost-14): the classic
-/// 80x24 gets the full engraved block, a 13-row window drops to
-/// Compact, and the survival floor holds from 9 rows down. `extra`
-/// accounts for the rare identities-unresolved note that rides the
-/// footer.
+/// showing at least one table row (NIGHT-boost-14): the budget is
+/// the title bar, the tier's top rows, the table's chrome (header
+/// plus grid), the tier's bottom band, and one data row. The
+/// classic 80x24 earns Full (23 content rows against the 9 Full
+/// needs), a 10-row window drops to Compact, and the survival floor
+/// holds from 6 rows down. `extra` accounts for the rare
+/// identities-unresolved note that rides under the strip.
 #[must_use]
 pub(super) fn plan_footer_tier(height: usize, extra: usize) -> FooterTier {
     for tier in [
@@ -158,7 +117,7 @@ pub(super) fn plan_footer_tier(height: usize, extra: usize) -> FooterTier {
         FooterTier::Minimal,
         FooterTier::Tiny,
     ] {
-        if height > TOP_CHROME + tier.lines() + extra {
+        if height > 1 + tier.top() + TABLE_CHROME + tier.lines() + extra {
             return tier;
         }
     }
@@ -248,12 +207,6 @@ pub(super) struct FooterCensus {
     /// since NIGHT-lts-5 — the server long-endurance widening: the
     /// session surface sums wrap-coherent deltas past the exabyte).
     pub grand: u128,
-    /// The session's accumulated download bytes (NIGHT-engrave-6:
-    /// the AVG line's dividend — the same board sum the grand
-    /// totals, split by direction).
-    pub dl: u128,
-    /// The session's accumulated upload bytes — the mirror leg.
-    pub ul: u128,
     /// The session's peak per-frame download RATE in B/s
     /// (NIGHT-engrave-6; NIGHT-hunt-38 — the peak is tracked as a
     /// rate at fold time, the delta divided by the span it was
@@ -314,24 +267,9 @@ impl FooterCensus {
             .iter()
             .map(|(_, a)| a.dl.saturating_add(a.ul))
             .fold(0, u128::saturating_add);
-        // The per-direction legs (NIGHT-engrave-6): the same board
-        // walk the grand totals, split — the AVG line divides these
-        // by the uptime, so the pair and the grand can never
-        // disagree (dl + ul saturates to the grand's ceiling — past
-        // the quettabyte since NIGHT-lts-5's u128 widening).
-        let dl = board
-            .iter()
-            .map(|(_, a)| a.dl)
-            .fold(0, u128::saturating_add);
-        let ul = board
-            .iter()
-            .map(|(_, a)| a.ul)
-            .fold(0, u128::saturating_add);
         Self {
             tier,
             grand,
-            dl,
-            ul,
             peak_dl: peaks.0,
             peak_ul: peaks.1,
             packets,

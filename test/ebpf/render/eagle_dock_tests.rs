@@ -71,19 +71,23 @@ fn baseline_panel_docks_flush_above_the_footer() {
             .iter()
             .position(|l| l.contains("learning 7/8"))
             .unwrap_or_else(|| panic!("height {height}: no panel row in: {joined}"));
-        // The masterclass law: the footer's roof grid lands DIRECTLY
-        // under the panel's last row — no blank slack below the
-        // panel, at any height.
+        // The masterclass law: the bottom band lands DIRECTLY under
+        // the panel's last row — no blank slack below the panel, at
+        // any height (night-engrave-monitor: the band opens with the
+        // key hints; the engraved footer's roof grid retired).
         assert!(
-            lines[row + 1].contains('─'),
-            "engrave-10: the footer grid rides directly under the panel's last row \
+            lines[row + 1].contains("realtime - theme"),
+            "engrave-10: the bottom band rides directly under the panel's last row \
              (height {height}): {:?}",
             lines[row + 1]
         );
+        // night-engrave-monitor: the champion's name rides the TOP
+        // band's strip now (the engraved headline retired with the
+        // footer's paragraphs).
         assert!(
-            lines[row + 2].contains("top consumer is"),
-            "the consumer headline follows its roof grid (height {height}): {:?}",
-            lines[row + 2]
+            lines[1].contains("packets +"),
+            "the status strip rides under the title (height {height}): {:?}",
+            lines[1]
         );
         // The panel's own shape is intact: header above the row.
         assert!(

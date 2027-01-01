@@ -108,51 +108,24 @@ fn footer_census_packets_ride_the_si_compact_ladder() {
     );
 }
 
-/// NIGHT-engrave-7: the limit line's command rides the ACTIVE
-/// theme's brand tier — purple under oQs, each theme's own
-/// accent under itself (the owner's call). A source-scan pin (the
-/// mouse-contract precedent — process-wide capability forcing is
-/// OnceLock-poisoned in the shared test binary, so composition pins
-/// of this shape ride the source): the footer must paint the
-/// suggestion through `brand(...)`, never the CLI's hardwired
-/// suggestion white.
 #[test]
-fn limit_line_rides_the_brand_tier() {
-    // night-frontier-Z11: the builder's rows moved into footer_grip.rs
-    // (the NIGHT-improve-44 split), so the scan reads both halves of
-    // the footer's source.
-    let mut src = String::new();
-    for part in ["footer.rs", "footer_grip.rs"] {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("src/ebpf/render")
-            .join(part);
-        src.push_str(
-            &std::fs::read_to_string(&path)
-                .unwrap_or_else(|e| panic!("{part} source readable: {e}")),
-        );
-    }
-    // night-frontier-Z11: the composition moved into the pooled row
-    // (brand_open + reset bracket the command's bytes), so the pin
-    // greps the tier's own markers - the contract is the same, the
-    // spelling is the into-twin's.
+fn the_strip_name_rides_the_brand_tier() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ebpf/render/strip.rs");
+    let src =
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("strip.rs source readable: {e}"));
     assert!(
-        src.contains("line.push_str(brand_open());"),
-        "the limit command must render through the brand tier — the theme-aware tier"
+        src.contains("out.push_str(brand_open());"),
+        "the consumer's name must render through the brand tier — the \
+         theme-aware tier (the strip's one living accent since \
+         night-engrave-monitor moved the actionable line to --depth)"
     );
     assert!(
         !src.contains("suggestion("),
         "suggestion white is the CLI error surface's own tier; the monitor's \
-         actionable line follows the theme"
+         strip follows the theme"
     );
 }
 
-/// The zettabyte census (NIGHT-lts-5, the server long-endurance
-/// ask — "harden and robust for future when reach limit of zyntralium
-/// like possible 1 zettabyte ZB even quettabyte QB"): the footer's
-/// grand total is the SESSION surface — u128 since lts-5, summing
-/// the wrap-coherent deltas the kernel's u64 counters hand up — so
-/// a monitor fed a ~4.7-years-at-1-Tbps stream renders a census
-/// the u64 ladder could never print: "1.0 ZB", meant.
 #[test]
 fn the_census_total_can_read_zettabytes() {
     let mut session = SessionState::new();
@@ -193,8 +166,8 @@ fn the_census_total_can_read_zettabytes() {
     );
     let joined = lines.join("\n");
     assert!(
-        joined.contains("total usage internet in 232d:18h"),
-        "the uptime horizon rides the census row, got: {joined:?}"
+        joined.contains("232d:18h = 1.0 ZB"),
+        "the uptime horizon and the grand ride the status strip, got: {joined:?}"
     );
     assert!(
         joined.contains("= 1.0 ZB"),
