@@ -309,6 +309,26 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
                 "skb_overhead_is_the_loopback_datagram_header",
             ],
         },
+        # ── night-frontier-Z33 (the certified-confidence mirror) ─────
+        # The ladder's truth is decided in exact big integers at the
+        # test tier; a rung whose count drifted by one sample claims a
+        # confidence the samples do not carry — the exact pin must
+        # catch it (sufficiency fails at the shifted count).
+        {
+            "id": "R11-tolerance-rung-shifted",
+            "tier": TIER_BATTERY,
+            "file": "src/ebpf/limiter/selfcost_tolerance.rs",
+            "anchor": "        samples_required: 299,",
+            "replacement": "        samples_required: 298,",
+            "fault": "the first certified-quantile rung shifted one sample below its exact least count",
+            "law": "level^n * 20 <= unit^n at every rung's count, failing one sample below (the order-statistic certificate's sufficiency)",
+            "instrument": cargo
+            + [
+                "--bin",
+                "zyntralium",
+                "every_rung_is_the_exact_minimal_sample_count",
+            ],
+        },
     ]
 
 

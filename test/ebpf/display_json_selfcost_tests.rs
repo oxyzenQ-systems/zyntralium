@@ -148,6 +148,9 @@ fn json_self_cost_block_carries_the_sampled_shape() {
     assert_eq!(block["upload"]["mean_ns"].as_u64(), Some(100));
     assert_eq!(block["upload"]["min_ns"].as_u64(), Some(1 << 4));
     assert_eq!(block["upload"]["max_ns"].as_u64(), Some((1 << 5) - 1));
+    // night-frontier-Z33: seven samples sit below the ladder's first
+    // rung — the certificate rides null, the honest absence.
+    assert!(block["upload"]["tolerance"].is_null());
     // The unpaired half's Z24 additive tail: null, the honest absence.
     assert!(block["upload"]["self_weight"].is_null());
     assert!(block["upload"]["corrected_sum_ns"].is_null());
@@ -193,4 +196,46 @@ fn json_self_weight_pair_rides_the_status_surface() {
     assert_eq!(half["corrected_sum_ns"].as_u64(), Some(609));
     // 609 / 7 = 87 exactly.
     assert_eq!(half["corrected_mean_ns"].as_u64(), Some(87));
+}
+
+/// night-frontier-Z33 (D36): the SAME writer, the SAME bytes on the
+/// status surface — the certificate rides the sampled half's
+/// additive tail (the one-writer law: this document and the depth
+/// doc share the wire), and the ladder's first rung is exact (299
+/// samples: 99%, its least count 299).
+#[test]
+fn json_tolerance_certificate_rides_the_status_surface() {
+    let mut row = crate::ebpf::limiter::selfcost::SelfCostRowRaw::default();
+    row.buckets[10] = 299;
+    row.sum_ns = 299 * 1500;
+    let section = crate::ebpf::render::SelfCostSection {
+        upload: Some(row),
+        download: None,
+        sw_upload: None,
+        sw_download: None,
+    };
+    let json = status_json(
+        &[],
+        &[],
+        &[],
+        &IdentityMap::new(),
+        Some(0),
+        &RingReads::absent(),
+        &[],
+        &inert_recwn(),
+        Some(section),
+        0,
+        0,
+    );
+    let text = json.to_json();
+    assert!(
+        text.contains("\"corrected_mean_ns\":null,\"tolerance\":{\"confidence_bp\":9500,\"quantile_bp\":9900,\"samples_required\":299,\"bound_ns\":2048}"),
+        "the certificate rides the status document's half tail: {text}"
+    );
+    let doc = crate::json::Value::parse_str(&text).unwrap();
+    let cert = &doc["self_cost"]["upload"]["tolerance"];
+    assert_eq!(cert["confidence_bp"].as_u64(), Some(9500));
+    assert_eq!(cert["quantile_bp"].as_u64(), Some(9900));
+    assert_eq!(cert["samples_required"].as_u64(), Some(299));
+    assert_eq!(cert["bound_ns"].as_u64(), Some(2048));
 }

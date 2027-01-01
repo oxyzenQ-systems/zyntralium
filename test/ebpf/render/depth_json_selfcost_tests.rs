@@ -97,6 +97,9 @@ fn json_self_cost_block_carries_the_sampled_shape() {
     assert_eq!(block["download"]["mean_ns"].as_u64(), Some(669_397));
     assert_eq!(block["download"]["min_ns"].as_u64(), Some(1 << 12));
     assert_eq!(block["download"]["max_ns"].as_u64(), Some((1 << 21) - 1));
+    // night-frontier-Z33: three samples sit below the ladder's first
+    // rung (299) — the certificate rides null, the honest absence.
+    assert!(block["download"]["tolerance"].is_null());
     assert!(
         text.contains("\"upload\":null"),
         "the absent upload half rides null inside the present block"
@@ -193,4 +196,72 @@ fn json_self_weight_pair_rides_the_z24_shape() {
     // raw figures stay exactly the v36 wire's own numbers.
     assert_eq!(half["samples"].as_u64(), Some(3));
     assert_eq!(half["mean_ns"].as_u64(), Some(669_397));
+}
+
+/// night-frontier-Z33 (D36): the certificate rides the depth doc's
+/// sampled half as the additive tail — the rung the count reaches
+/// (733 samples: the 99.5% rung, its exact least count 598), the
+/// bound the row dominates (bucket 10's ceiling, 2048 ns), both
+/// levels in basis points, the wire position after corrected_mean_ns
+/// (existing keys never move); the nested self-weight half carries
+/// null (the instrument's weight is not a verdict population); the
+/// top rung saturates (29956 samples: 99.99%); the clamped bucket
+/// (31) refuses a bound outright.
+#[test]
+fn json_tolerance_certificate_rides_the_depth_doc() {
+    let row_with = |samples: u64, bucket: usize| {
+        let mut row = SelfCostRowRaw::default();
+        row.buckets[bucket] = samples;
+        row.sum_ns = samples * 1500;
+        row
+    };
+    let section = crate::ebpf::render::SelfCostSection::from_rows(
+        Some(row_with(733, 10)),
+        Some(row_with(29_956, 8)),
+        Some(row_with(733, 9)),
+        None,
+    )
+    .expect("sampled halves");
+    let doc = depth_doc_json(
+        &[report_fixture(Enforcement::Unlimited)],
+        &[],
+        None,
+        Some(&section),
+    );
+    let text = doc.to_json();
+    assert!(
+        // The paired sw row carries the same mass (the fixture's own
+        // sum), so the corrected mean reads zero — the certificate rides
+        // behind it at the tail.
+        text.contains("\"corrected_mean_ns\":0,\"tolerance\":{\"confidence_bp\":9500,\"quantile_bp\":9950,\"samples_required\":598,\"bound_ns\":2048}"),
+        "the certificate rides the half's additive tail after the corrected pair: {text}"
+    );
+    let parsed = crate::json::Value::parse_str(&text).expect("the document parses");
+    let half = &parsed["self_cost"]["download"];
+    assert_eq!(half["tolerance"]["confidence_bp"].as_u64(), Some(9500));
+    assert_eq!(half["tolerance"]["quantile_bp"].as_u64(), Some(9950));
+    assert_eq!(half["tolerance"]["samples_required"].as_u64(), Some(598));
+    assert_eq!(half["tolerance"]["bound_ns"].as_u64(), Some(2048));
+    // The paired self-weight half: its own certificate stays null.
+    assert!(half["self_weight"]["tolerance"].is_null());
+    // The upload half saturates the ladder at the top rung.
+    let up = &parsed["self_cost"]["upload"];
+    assert_eq!(up["tolerance"]["quantile_bp"].as_u64(), Some(9999));
+    assert_eq!(up["tolerance"]["samples_required"].as_u64(), Some(29_956));
+    assert_eq!(up["tolerance"]["bound_ns"].as_u64(), Some(1 << 9));
+    // The clamped bucket states no ceiling: no certificate.
+    let clamped =
+        crate::ebpf::render::SelfCostSection::from_rows(Some(row_with(733, 31)), None, None, None)
+            .expect("a sampled half");
+    let clamped_doc = depth_doc_json(
+        &[report_fixture(Enforcement::Unlimited)],
+        &[],
+        None,
+        Some(&clamped),
+    )
+    .to_json();
+    assert!(
+        clamped_doc.contains("\"corrected_mean_ns\":null,\"tolerance\":null"),
+        "the clamped bucket refuses a bound: {clamped_doc}"
+    );
 }

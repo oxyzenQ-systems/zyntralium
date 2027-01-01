@@ -13,8 +13,10 @@
 
 use crate::ebpf::limiter::Limiter;
 use crate::ebpf::limiter::selfcost::{
-    SelfCostRowRaw, bucket_bounded_bounds, corrected_mean, format_ns, self_cost_samples,
+    SelfCostRowRaw, bucket_bounded_bounds, certified_bound, corrected_mean, format_level_bp,
+    format_ns, self_cost_samples,
 };
+use crate::ebpf::limiter::selfcost_tolerance::certified_rung;
 use crate::ebpf::limiter::types::Direction;
 use crate::ebpf::limiter::types::SCHEMA_VERSION_EXPECTED;
 use crate::ebpf::pin::read_pinned_schema_version;
@@ -153,6 +155,23 @@ fn self_cost_half_sentence(
             }
         }
         None => sentence.push_str(" · self-weight unpaired"),
+    }
+    // night-frontier-Z33 (D36): the certified-confidence clause — the
+    // rung the sample count reaches and the bound the row's buckets
+    // dominate, with the premise printed beside the figure (the
+    // certificate holds when the sampled set is a random sample of
+    // the verdict population; the systematic gate's alias law is the
+    // docs' — the text never states the figure without it). Below the
+    // ladder's first rung the clause is absent, the honest absence.
+    if let Some((rung, bound_ns)) =
+        certified_rung(samples).and_then(|rung| certified_bound(row).map(|bound| (rung, bound)))
+    {
+        sentence.push_str(&format!(
+            " · {} confidence: ≥{} of verdicts < {} (random-sample premise)",
+            format_level_bp(crate::ebpf::limiter::selfcost_tolerance::TOLERANCE_CONFIDENCE_BP),
+            format_level_bp(rung.quantile_bp),
+            format_ns(bound_ns)
+        ));
     }
     sentence
 }

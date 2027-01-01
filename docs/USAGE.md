@@ -3078,7 +3078,7 @@ single verdict path); verdict paths run microsecond-class.
 
 Since night-frontier-Z24 (schema v37) each half also carries the
 instrument's OWN weight and the corrected pair:
-`{"samples":N,"buckets":[...],"sum_ns":S,"mean_ns":M,"min_ns":LO,"max_ns":HI,"self_weight":{"samples":N,"buckets":[32 counters],"sum_ns":WS,"mean_ns":WM,"min_ns":WLO,"max_ns":WHI,"self_weight":null},"corrected_sum_ns":S-WS,"corrected_mean_ns":(S-WS)/N}`
+`{"samples":N,"buckets":[...],"sum_ns":S,"mean_ns":M,"min_ns":LO,"max_ns":HI,"self_weight":{"samples":N,"buckets":[32 counters],"sum_ns":WS,"mean_ns":WM,"min_ns":WLO,"max_ns":WHI,"self_weight":null},"corrected_sum_ns":S-WS,"corrected_mean_ns":(S-WS)/N,"tolerance":{"confidence_bp":9500,"quantile_bp":Q,"samples_required":R,"bound_ns":B}}`
 — `self_weight` is the nested probe's distribution over the SAME
 sampled set (the tail's in-window machinery: the t0 scratch read and
 the exit clock's own cost, priced between the sampled arm's clock
@@ -3087,7 +3087,26 @@ read per sampled packet, the unsampled arm never reaches it), and
 the corrected pair is the raw mass with that measured weight removed.
 The pair rides null while the half's sw row is absent or its count
 does not pair with the raw count (the pairing law — a mismatched
-population is never corrected, it is named). The honest reading:
+population is never corrected, it is named). Since night-frontier-Z33 (D36) each half also carries `tolerance` —
+the certified-confidence mirror, the statistical tier of the sampler
+theorem: `quantile_bp` is the population quantile level the half's
+sample count certifies at `confidence_bp` (both basis points — 9500
+is 95%, 9990 is 99.90%), `samples_required` the exact least count
+that rung needed, and `bound_ns` the last nonempty bucket's ceiling
+the certified quantile sits strictly below. The four figures read:
+with 95% confidence, at least 99.90% of the verdict population cost
+less than 2048 ns. The statement is distribution-free (an exact
+integer power comparison per rung — 99.9% needs 2995 samples, 99.99%
+needs 29956) and it carries its PREMISE: the sampled set must be a
+random sample of the verdict population, which the systematic
+1-in-1024 gate is not for a stream whose per-CPU period is even (at
+most half its phases reachable) or divides 1024 (one phase). The
+text line prints the premise beside the figure; the law, the alias
+table, and the de-alias lever are told once in
+[INNOVATIONS.md](INNOVATIONS.md)'s night-frontier-Z33 section. Below
+299 samples, and on the nested self-weight half, the key rides null.
+
+The honest reading:
 `mean_ns` errs HIGH by the full instrument bias; `corrected_mean_ns`
 errs HIGH by the named static residual only (the callee head's
 instruction count, pinned in the verifier budget ledger — never

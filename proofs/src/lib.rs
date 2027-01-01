@@ -174,6 +174,19 @@ mod kani_tightness;
 #[cfg(kani)]
 mod kani_sampler;
 
+// night-frontier-Z33 (D36, the certified-confidence mirror): the
+// statistical tier of the sampler theorem — the selection law, the
+// alias law, and the bound law at the for-all tier, over the law
+// file the binary builds (src/ebpf/limiter/selfcost_tolerance.rs by
+// #[path], the diff.rs precedent for a src/ law — core-only, no
+// crate:: paths) beside the kernel's own bucket ladder the Z23
+// family already includes (selfcost_core below). The ladder's
+// powers are decided in exact big integers at the test tier.
+#[cfg(kani)]
+mod kani_tolerance;
+#[path = "../../src/ebpf/limiter/selfcost_tolerance.rs"]
+mod selfcost_tolerance_core;
+
 // The mirror's kernel half, the sampler family's second member:
 // selfcost.rs is #[path]-wired the hist.rs way (the same bytes
 // the kernel object builds; cost_bucket/cost_record/the constants

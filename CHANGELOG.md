@@ -65,6 +65,30 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z33: the certified-confidence mirror (D36) — the
+  statistical tier of the sampler theorem, distribution-free.** The
+  self_cost block's each half carries `tolerance`: the population
+  quantile level the sample count certifies at 95% confidence
+  (`quantile_bp`, basis points — each rung's exact least count
+  decided in big integers: 99% needs 299 samples, 99.5% 598, 99.9%
+  2995, 99.99% 29956) and the bound the certified quantile sits
+  below (`bound_ns`, the last nonempty bucket's ceiling); null below
+  the first rung. The order-statistic law (q^n <= alpha in exact
+  integers) needs no distribution assumption — the concentration
+  route the Z23 ledger refused stays refused. The premise is printed
+  beside the figure (the text clause's `random-sample premise`) and
+  named as the alias law: the systematic 1-in-1024 gate reaches
+  `p / gcd(p, 1024)` phases of a period-p stream (one phase for a
+  period dividing 1024, at most half for every even period); the
+  de-alias lever (a uniformly placed admission per block, a schema
+  bump) is named, not shipped. No datapath byte moved, no schema
+  bump. Pins: test/ebpf/limiter/selfcost_tolerance_tests.rs (twelve:
+  the exact ladder, the float cross-check, the selection, the alias
+  enumeration, the bound, the text premise); the for-all tier
+  proofs/src/kani_tolerance.rs (the selection and bound laws; the
+  alias for-all shapes retired by census); the sampler ledger's
+  census 9 -> 12; the battery's independent-recomputation row and
+  the census's eleventh fault (R11).
 - **night-frontier-Z31: the autosize law (D33) — the paced
   super-packet bound.** The pacing lane's ceiling (SO_MAX_PACING_RATE)
   is a hard one on the kernel's own store (tcp_update_pacing_rate

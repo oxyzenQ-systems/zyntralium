@@ -27,10 +27,34 @@
 
 use super::super::selfcost_section::SelfCostSection;
 use crate::ebpf::limiter::selfcost::{
-    SELF_COST_SAMPLE_SHIFT, SelfCostRowRaw, bucket_bounded_bounds, corrected_mass, corrected_mean,
-    self_cost_samples,
+    SELF_COST_SAMPLE_SHIFT, SelfCostRowRaw, bucket_bounded_bounds, certified_bound, corrected_mass,
+    corrected_mean, self_cost_samples,
 };
+use crate::ebpf::limiter::selfcost_tolerance::{TOLERANCE_CONFIDENCE_BP, certified_rung};
 use crate::json::write::{write_array, write_number};
+
+/// The certified-confidence certificate (night-frontier-Z33, D36):
+/// the population quantile level the half's sample count certifies
+/// at the ladder's confidence (both in basis points of the tolerance
+/// unit — 9500 = 95 percent, 9990 = 99.90 percent), the exact sample
+/// count that rung required (so a reader sees why the level stopped
+/// where it did), and the nanosecond bound the certified quantile
+/// sits strictly below (the last nonempty bucket's ceiling). The
+/// statement the four figures make: with confidence
+/// `confidence_bp`, at least `quantile_bp` of the verdict population
+/// cost less than `bound_ns` — distribution-free, the order-
+/// statistic law (q^n <= alpha in exact integers, the law file's
+/// ladder). THE PREMISE rides the docs and the text surface, never a
+/// prose field: the sampled set must be a random sample of the
+/// population (the systematic gate's alias law —
+/// docs/INNOVATIONS.md, the Z33 section).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ToleranceJson {
+    pub confidence_bp: u16,
+    pub quantile_bp: u16,
+    pub samples_required: u64,
+    pub bound_ns: u64,
+}
 
 /// One direction's folded cost row as JSON. All fields numeric —
 /// the scripting surface's own law (the HistStatsJson precedent:
@@ -73,6 +97,13 @@ pub struct SelfCostHalfJson {
     /// count), the tool does not flatter itself. None while
     /// self_weight is None.
     pub corrected_mean_ns: Option<u64>,
+    /// The certified-confidence certificate (night-frontier-Z33):
+    /// the rung the half's sample count reaches and the bound its
+    /// buckets dominate. None below the ladder's first rung — the
+    /// honest absence, never a zero dressed as a confidence. The
+    /// nested self-weight half carries None (the instrument's own
+    /// weight is not a verdict population).
+    pub tolerance: Option<ToleranceJson>,
 }
 
 /// The machine-scope block: the sampling cadence plus one half per
@@ -110,6 +141,7 @@ pub fn self_cost_json(section: Option<&SelfCostSection>) -> Option<SelfCostJson>
                 self_weight: None,
                 corrected_sum_ns: None,
                 corrected_mean_ns: None,
+                tolerance: None,
             })
         });
         let corrected = match (sw_row, self_weight.as_ref()) {
@@ -120,6 +152,19 @@ pub fn self_cost_json(section: Option<&SelfCostSection>) -> Option<SelfCostJson>
             }
             _ => None,
         };
+        // night-frontier-Z33: the certificate is born only where the
+        // ladder reaches (a rung the sample count certifies) AND the
+        // row dominates a bound (a nonempty fold — implied by the
+        // first rung's count, never assumed: the and_then keeps the
+        // two conditions honest side by side).
+        let tolerance = certified_rung(samples).and_then(|rung| {
+            certified_bound(row).map(|bound_ns| ToleranceJson {
+                confidence_bp: TOLERANCE_CONFIDENCE_BP,
+                quantile_bp: rung.quantile_bp,
+                samples_required: rung.samples_required,
+                bound_ns,
+            })
+        });
         SelfCostHalfJson {
             samples,
             buckets: row.buckets,
@@ -130,6 +175,7 @@ pub fn self_cost_json(section: Option<&SelfCostSection>) -> Option<SelfCostJson>
             self_weight,
             corrected_sum_ns: corrected.as_ref().map(|(sum, _)| *sum),
             corrected_mean_ns: corrected.map(|(_, mean)| mean),
+            tolerance,
         }
     };
     Some(SelfCostJson {
@@ -198,6 +244,25 @@ fn self_half_json(out: &mut String, half: Option<&SelfCostHalfJson>) {
             out.push_str(",\"corrected_mean_ns\":");
             match h.corrected_mean_ns {
                 Some(mean) => write_number(out, mean),
+                None => out.push_str("null"),
+            }
+            // night-frontier-Z33 (D36): the certificate rides the
+            // half's additive tail — the wire law's own append
+            // discipline (existing keys never move), null below the
+            // ladder's first rung (the honest absence).
+            out.push_str(",\"tolerance\":");
+            match h.tolerance {
+                Some(cert) => {
+                    out.push_str("{\"confidence_bp\":");
+                    write_number(out, u64::from(cert.confidence_bp));
+                    out.push_str(",\"quantile_bp\":");
+                    write_number(out, u64::from(cert.quantile_bp));
+                    out.push_str(",\"samples_required\":");
+                    write_number(out, cert.samples_required);
+                    out.push_str(",\"bound_ns\":");
+                    write_number(out, cert.bound_ns);
+                    out.push('}');
+                }
                 None => out.push_str("null"),
             }
             out.push('}');

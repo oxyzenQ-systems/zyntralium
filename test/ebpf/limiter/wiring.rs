@@ -161,3 +161,12 @@ mod rate_ring_tests;
 #[cfg(test)]
 #[path = "failopen_tests.rs"]
 mod failopen_tests;
+
+// night-frontier-Z33 (D36 — the certified-confidence mirror): the
+// statistical tier of the sampler theorem, the law file the proofs
+// crate includes by #[path] and this tree pins natively — the exact
+// big-integer ladder decision, the selection boundaries, the alias
+// law, the bound, and the text's premise clause.
+#[cfg(test)]
+#[path = "selfcost_tolerance_tests.rs"]
+mod selfcost_tolerance_tests;

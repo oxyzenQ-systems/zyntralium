@@ -9,8 +9,8 @@ night-frontier-Z24, D24 — the mirror's mirror's correction laws, the
 same gate one family wider).
 
 The hole: the sampler soundness theorem (proofs/src/kani_sampler.rs,
-the nine kani harnesses the proofs lane runs — six Z23 sampler rows
-plus three Z24 correction rows) is the estate's first
+the twelve kani harnesses the proofs lane runs — six Z23 sampler rows
+plus three Z24 correction rows plus three Z33 tolerance rows) is the estate's first
 instrument that proves the SAMPLER family's laws for all states —
 the gate/tail equivalence (the sampled set the publication folds
 is the set the gate actually sampled), the one-cadence family law,
@@ -59,6 +59,7 @@ LEDGER = REPO_ROOT / "scripts" / "supermassive" / "verifier-sampler-ledger.json"
 SAMPLER_FILES = (
     REPO_ROOT / "proofs" / "src" / "kani_sampler.rs",
     REPO_ROOT / "proofs" / "src" / "kani_selfweight.rs",
+    REPO_ROOT / "proofs" / "src" / "kani_tolerance.rs",
 )
 PROOF_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "proofs.yml"
 
@@ -116,10 +117,11 @@ def validate_schema(ledger: dict) -> list:
         if key not in ledger:
             errors.append(f"missing top-level key '{key}'")
     harnesses = ledger.get("harnesses", [])
-    if len(harnesses) != 9:
+    if len(harnesses) != 12:
         errors.append(
-            f"harnesses must carry exactly 9 rows (the theorem census: six Z23 "
-            f"sampler rows + three Z24 correction rows), got {len(harnesses)}"
+            f"harnesses must carry exactly 12 rows (the theorem census: six Z23 "
+            f"sampler rows + three Z24 correction rows + three Z33 tolerance rows), "
+            f"got {len(harnesses)}"
         )
     for i, row in enumerate(harnesses):
         for key in HARNESS_KEYS:
@@ -155,8 +157,9 @@ def main() -> int:
                 fail(f"self-test: {e}")
             return 1
         print(
-            "self-test: OK — the ledger holds (schema, 9 harness rows: six Z23 "
-            "sampler + three Z24 correction, 3 calibrations, the open lane named)"
+            "self-test: OK — the ledger holds (schema, 12 harness rows: six Z23 "
+            "sampler + three Z24 correction + three Z33 tolerance, the calibrations, "
+            "the open lane named)"
         )
         return 0
     if errors:

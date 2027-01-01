@@ -147,6 +147,49 @@ pub fn bucket_bounded_bounds(folded: &SelfCostRowRaw) -> Option<(u64, u64)> {
     Some((1u64 << first, (1u64 << (last + 1)) - 1))
 }
 
+/// The certificate's nanosecond bound (night-frontier-Z33): the last
+/// nonempty bucket's CEILING — `max_ns + 1`, a power of two. Every
+/// sampled cost sits strictly below it (the bucket ladder's own law:
+/// bucket b covers [2^b, 2^(b+1)), pinned for all ns below the clamp
+/// at the for-all tier by the Z33 bound law), so the certified
+/// quantile sits below it too — the order-statistic bound is stated
+/// on the figure the row's own buckets dominate, never on an
+/// interpolated one. THE CLAMP CLASS REFUSES: the kernel ladder
+/// clamps every cost at or past 2^31 ns into bucket 31 and states no
+/// ceiling there (a cost of 2^32 ns sits in that bucket above the
+/// 2^32 - 1 a naive read would state), so a row whose last nonempty
+/// bucket is 31 answers None — no bound is invented for it. None on
+/// an empty fold too: the honest absence.
+#[must_use]
+pub fn certified_bound(folded: &SelfCostRowRaw) -> Option<u64> {
+    let (_, max_ns) = bucket_bounded_bounds(folded)?;
+    if max_ns == (1u64 << 32) - 1 {
+        // The clamped bucket's ceiling-minus-one: bucket 31's upper
+        // bound read, the one the ladder does not state.
+        return None;
+    }
+    Some(max_ns + 1)
+}
+
+/// The certificate's quantile level in the text surface's form
+/// (night-frontier-Z33): basis points of the tolerance unit rendered
+/// as a percent figure with no trailing zero beyond the unit's own
+/// resolution — 9900 reads "99%", 9950 "99.5%", 9999 "99.99%".
+#[must_use]
+pub fn format_level_bp(quantile_bp: u16) -> String {
+    let percent_bp = crate::ebpf::limiter::selfcost_tolerance::TOLERANCE_UNIT / 100;
+    let level = u64::from(quantile_bp);
+    let whole = level / percent_bp;
+    let frac = level % percent_bp;
+    if frac == 0 {
+        format!("{whole}%")
+    } else if frac % 10 == 0 {
+        format!("{whole}.{}%", frac / 10)
+    } else {
+        format!("{whole}.{frac:02}%")
+    }
+}
+
 /// The nanosecond figure's human form (the text surface's read): ms
 /// past a millisecond, us past a microsecond, raw ns below -- the
 /// three-tier ladder the render labels ride. Quantile bounds carry

@@ -191,6 +191,14 @@ the battery's live rows), and nothing here re-measures them;
 the theorem proves the write side sound so those read-side laws
 have a sound foundation under them.
 
+### The landing (2027-01-02)
+
+The open lane landed at night-frontier-Z33 (D36) by the
+order-statistic route — the distribution-free half — with its
+premise named as the alias law and the de-alias lever priced; the
+record lives in [INNOVATIONS.md](../INNOVATIONS.md)'s Z33 section
+(tell-once: this page keeps the boundary as it stood and points).
+
 ## Why never-done
 
 No per-app bandwidth limiter in this class publishes its own

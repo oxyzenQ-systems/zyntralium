@@ -2530,7 +2530,10 @@ the ledger JSON carries the `open_lane` row stating exactly
 that. The equivalence tier IS the foundation the statistical
 tier would build on: sampling soundness is the claim the
 sampled set is the gate's set; the concentration bounds are the
-claim about what the set implies. The full record — the six
+claim about what the set implies. (Landed at night-frontier-Z33,
+D36, its own section below — by the order-statistic route, which
+needs no distribution assumption; the concentration route stays
+refused.) The full record — the six
 laws, the three refutations, the boundary — lives in
 [docs/research/NIGHT_Z23_SAMPLER_SOUNDNESS_THEOREM.md](research/NIGHT_Z23_SAMPLER_SOUNDNESS_THEOREM.md).
 
@@ -3866,6 +3869,186 @@ the exhibit: it counted syntax, published the count as loops, and
 the miscount stood until a depth re-asked the bytes. The correction
 is recorded where it happened — the ledger's history, the census's
 own docstring, this section — never erased.
+
+## night-frontier-Z33 — the certified-confidence mirror (D36): the statistical tier of the sampler theorem, distribution-free
+
+Z23 proved the sampled set a published row folds IS the set the
+gate sampled, and named the half it left open by verdict: what N
+samples prove about the verdicts the gate never saw. The named
+blocker was real — a concentration bound on the mean (Chernoff,
+sub-Gaussian tails) needs a distribution assumption the tree refuses
+to assume without field evidence. This rung takes the other route:
+the ORDER-STATISTIC law needs no distribution at all. For a random
+sample of n verdict costs and the population's q-quantile, the
+sample maximum falls below it with probability exactly q^n (every
+sample must land below it), so the maximum exceeds that quantile
+with confidence at least 1 - alpha exactly when
+
+    q^n <= alpha            (q and alpha rationals: the exact form)
+
+and the whole certificate is an integer power comparison — no
+logarithm, no float, no model of the cost distribution. The owner's
+"lower-bound-on-samples-at-confidence half" lands as a table the
+binary reads and the pins decide exactly. No datapath byte moved,
+no schema bump: the certificate rides the self_cost block's
+additive tail on both machine-scope surfaces (the endpoint-rate /
+self_cost additive precedent).
+
+**The ladder (the law file:
+`src/ebpf/limiter/selfcost_tolerance.rs`).** Four rungs, each a
+population quantile level and the EXACT least sample count that
+certifies it at 95 percent (alpha = 1/20), decided in exact big
+integers by the test tier (sufficient at n, insufficient at n - 1):
+
+| level | least n | (level / unit)^n against 1/20 |
+|------:|--------:|:------------------------------|
+| 99.00% | 299 | `99^299 x 20 <= 100^299` |
+| 99.50% | 598 | `199^598 x 20 <= 200^598` |
+| 99.90% | 2995 | `999^2995 x 20 <= 1000^2995` |
+| 99.99% | 29956 | `9999^29956 x 20 <= 10000^29956` |
+
+A publication names the HIGHEST rung its sample count reaches; the
+exact level for an arbitrary n sits between two rungs, so the rung
+errs LOW on the level it claims, never high. The same rows agree
+with the float estimate (the second route), the selection is exact
+at every boundary and monotone across the domain, and the text
+surface renders the level with no precision the unit does not carry
+(99%, 99.5%, 99.9%, 99.99%).
+
+**The bound.** The certificate states its figure on the last
+nonempty bucket's CEILING (2^(b+1), a power of two): every sampled
+cost sits strictly below it by the bucket ladder's own law (the Z23
+ladder theorem), so the certified quantile sits below it too — the
+figure the row's own buckets dominate, never an interpolated one.
+
+**The premise, printed where the figure is.** The law holds when
+the sampled set is a random sample of the verdict population — the
+admission point must not depend on the verdict's cost. The gate Z23
+pinned is SYSTEMATIC (a fixed position in every block of 2^SHIFT
+ticks per CPU), and the alias law names what that costs: a stream
+whose per-CPU period is p has p phases, and the gate can reach
+exactly `p / gcd(p, 1024)` of them — ONE phase for every period
+that divides the grid (fully aliased: every sample the same phase of
+the stream), at most HALF the phases for every even period (the
+alternating cheap/expensive stream is the shape to keep in mind:
+every sample lands on the same parity), every phase when the period
+is coprime with the grid. The research note that opened this rung
+had the count as `1024 / gcd` — the residues the TICKS reach, not
+the stream's phases — and the first pin run refuted it (period 1
+and period 2048 both answered wrong); the corrected law is the one
+the tree pins. The publication never states the figure without the
+premise: the text clause reads `95% confidence: ≥99.9% of verdicts
+< 2.0us (random-sample premise)`, the JSON block's docs say it, and
+the field log carries the premise as a watch target
+([FIELD_EVIDENCE.md](FIELD_EVIDENCE.md)) — a field entry recording a
+traffic shape the systematic gate aliases is the graduation event.
+
+**The tiers, each stated where it decides.** The exact powers ride
+the TEST tier (`test/ebpf/limiter/selfcost_tolerance_tests.rs`, a
+minimal base-2^32 big integer beside its pins): the solver cannot
+carry a 150k-bit multiplier circuit, the Z12 lesson one tier up, and
+the same pin set cross-checks every rung against the float estimate.
+The for-all tier (`proofs/src/kani_tolerance.rs`, three harnesses on
+the pinned kani 0.69.0 / CBMC 6.11.0, over the SAME law file the
+binary builds by #[path] — the diff.rs precedent for a src/ law —
+beside the kernel's own bucket ladder) carries the selection law
+(the highest reached rung, monotone, exact at the edges; 323 checks)
+and the bound law (the ceiling dominates every cost below the clamp
+for all u64). The alias law's two for-all shapes RETIRED BY CENSUS,
+the record in the sampler ledger: the enumerated form (a
+symbolic-index array walk, undecided past 4m40s even over every
+period up to 64) and the closed form against a Euclid loop (the
+law's `%` on symbolic words is the division-inversion class the Z12
+census named, undecided past 3m20s with the domain bounded to
+sixteen bits) — the law rides the test tier's exact enumeration
+(every period up to twice the grid, the divisors, the even periods,
+the coprime shapes, the multiples of the grid, u64::MAX), and the
+reopen levers are named (a divider-free statement of the phase
+count, or a solver generation that decides the class). The
+calibration, run before any verdict was believed (2027-01-02): three
+negative controls REFUTED with concrete counterexamples — the
+selection overshooting (0.87s), the first rung reached one sample
+early (0.40s), the ceiling not dominating the cost (0.17s). The
+sampler ledger's census moved 9 -> 12 (the gate's own schema), its
+`open_lane` row now names what stays open: the premise by
+CONSTRUCTION.
+
+**The publication.** `self_cost.download.tolerance` /
+`self_cost.upload.tolerance` on `status --print-json` and
+`ee <target> --depth --print-json`, additive at the half's tail,
+null below the first rung (the honest absence) and on the nested
+self-weight half (the instrument's weight is not a verdict
+population):
+
+    {"confidence_bp":9500,"quantile_bp":9990,"samples_required":2995,"bound_ns":2048}
+
+reads: with 95 percent confidence, at least 99.90 percent of the
+verdict population cost less than 2048 ns. Both levels ride basis
+points of one unit (10000), so a script never mixes percent and
+permilles; `samples_required` is the rung's exact least count, so a
+reader sees why the level stopped where it did. The nested rows'
+existing keys never move.
+
+**The battery's anti-gimmick row, and the mutant.** The supermassive
+server phase's self_cost stage gained the Z33 row: on the real bulk
+legs' sampled halves the published certificate must equal an
+INDEPENDENT recomputation (Python's big integers re-deriving each
+level's least n from the same exact power comparison, the bound
+read off the published buckets), every sampled half must agree, and
+at least one certificate must exist — thousands of samples beside a
+null certificate is the JSON-shaped lie the row exists to catch. The
+harness-sensitivity census gained its eleventh fault (R11): the
+first rung shifted one sample below its exact least count must turn
+the exact pin red — verified locally before the commit (the pin
+fails with `298 samples do NOT certify`).
+
+**The finding the rung filed against its own neighborhood.** The
+bound law's clamp witness exposed a wording the existing publication
+carries: `max_ns` is documented as "the last nonempty bucket's
+upper ceiling minus one (the true largest is below it)", and that
+is exact for every bucket but the last — the kernel ladder clamps
+every cost at or past 2^31 ns into bucket 31, where it states no
+ceiling (a cost of 2^32 ns sits in bucket 31 ABOVE the 2^32 - 1 the
+wire would read). No measured verdict has ever approached 2.1
+seconds, and the row is not a claim any session can reach; the
+certificate this rung adds refuses that bucket outright (no bound is
+stated for the clamped class — the publication's own refusal law),
+and the `max_ns` wording is recorded here as the named residual for
+the owner's call, not changed under this rung's commit.
+
+**The de-alias lever, named.** The premise can hold by construction
+instead of by measurement: a UNIFORMLY placed admission per block
+of 2^SHIFT ticks (the block index's stateless hash picking the
+position, the next admission point kept in the per-CPU scratch row —
+one map-memory load on the unsampled arm, the sampled arm computing
+the next point) makes the sampled set a random sample of every
+stream, alias-free, and the alias law retires with it. It moves
+datapath bytes and a map layout (a schema bump), so it is a lever
+this ledger names, not a change this rung ships: the certificate is
+honest today with its premise printed, and the lever lands the day a
+field entry records a shape the systematic gate aliases.
+
+**Honest limits.** The certificate is per direction, machine-scope,
+pooled over the rows' whole life (the same population the mean and
+the bounds describe); it bounds the RAW cost the buckets hold (the
+corrected pair is a mean alone — the certificate errs HIGH with the
+instrument's own weight inside it, the tool does not flatter
+itself); the level is a rung, never the exact level (it errs LOW);
+and the figure is bucket-bounded (a power-of-two ceiling, never the
+true maximum).
+
+**Why never-done**: no limiter in this class publishes a confidence
+certificate on its own per-packet cost at all, and no measurement
+tool of this shape states the sampling premise beside the figure
+with a law that names the streams it fails — the industry shape is a
+mean and a p99 with no sample count, no confidence, and no
+admission law. Here the arithmetic is exact integers, the selection
+and the bound are theorems, the retired shapes are recorded, the
+battery recomputes the figure independently on real traffic, and a
+seeded fault proves the pin has teeth. The search result, not a
+proof of absence: a distribution-free tolerance bound on a
+systematic self-sampler with its alias law named and its
+de-alias lever priced is a shape this tree found nowhere else.
 
 ## The Quota Saver — the Workload-Conditional Claim
 

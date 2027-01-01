@@ -199,6 +199,7 @@ import errno
 import inspect
 import io
 import json
+import math
 import os
 import shutil
 import socket
@@ -3306,6 +3307,75 @@ def stage_server_selfcost():
                 else "; no sampled half carried a valid self-weight pair "
                 "(a pre-v37 binary or a pairing break — both are the "
                 "row's own catch)"
+            ),
+        )
+        == "PASS"
+        and ok
+    )
+    # night-frontier-Z33 (D36, the certified-confidence mirror): the
+    # distribution-free tolerance certificate on the SAME sampled
+    # halves, recomputed here INDEPENDENTLY (Python's big integers,
+    # the exact power comparison the law file's test tier rides) and
+    # compared figure by figure with what the binary published:
+    #   - the rung is the HIGHEST ladder level the sample count
+    #     certifies, each level's least n re-derived here from
+    #     (level / unit)^n <= 1/20 in exact integers (sufficient at
+    #     n, insufficient one sample below);
+    #   - bound_ns is the last nonempty bucket's ceiling, never the
+    #     clamped bucket's (bucket 31 states no ceiling — the
+    #     certificate must be null there);
+    #   - below the first rung the certificate rides null (the
+    #     honest absence).
+    # The bulk legs' volume makes at least one certificate mandatory:
+    # thousands of samples beside a null certificate is the
+    # JSON-shaped lie this row exists to catch.
+    z33_ladder = (9900, 9950, 9990, 9999)
+
+    def z33_least_n(level_bp):
+        # Exact: (level/10000)^n <= 1/20  <=>  level^n * 20 <= 10000^n.
+        # Float estimate first, then the exact integers decide both
+        # directions (the same two-route discipline the pins ride).
+        n = max(1, math.ceil(math.log(1 / 20) / math.log(level_bp / 10000)))
+        while n > 1 and pow(level_bp, n - 1) * 20 <= pow(10000, n - 1):
+            n -= 1
+        while pow(level_bp, n) * 20 > pow(10000, n):
+            n += 1
+        return n
+
+    z33_ok = []
+    z33_certs = []
+    for h in sampled:
+        tol = h.get("tolerance")
+        n = h.get("samples", 0)
+        buckets = h.get("buckets", [])
+        last = max((i for i, c in enumerate(buckets) if c > 0), default=None)
+        expected = None
+        if last is not None and last < 31:
+            reached = [bp for bp in z33_ladder if n >= z33_least_n(bp)]
+            if reached:
+                level = max(reached)
+                expected = {
+                    "confidence_bp": 9500,
+                    "quantile_bp": level,
+                    "samples_required": z33_least_n(level),
+                    "bound_ns": 1 << (last + 1),
+                }
+        if tol == expected:
+            z33_ok.append(h)
+        if isinstance(tol, dict):
+            z33_certs.append(tol)
+    ok = (
+        record(
+            "server: ee --depth self_cost block carries the certified-confidence mirror (Z33)",
+            "PASS" if z33_ok and len(z33_ok) == len(sampled) and z33_certs else "FAIL",
+            f"recomputed-equal halves: {len(z33_ok)} of {len(sampled)} sampled; "
+            f"certificates {z33_certs}"
+            + (
+                ""
+                if z33_ok and len(z33_ok) == len(sampled) and z33_certs
+                else "; a certificate the independent recomputation does not reproduce, "
+                "or no certificate beside thousands of samples (a pre-Z33 binary or a "
+                "publication drift — both are the row's own catch)"
             ),
         )
         == "PASS"
