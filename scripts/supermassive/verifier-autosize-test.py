@@ -24,13 +24,20 @@ edge), a plain TCP sink inside the namespace, and an uploader joined to a
 fresh cgroup per leg. The depth histogram's exact `max` word is the
 instrument — the egress hook sees the super-packet BEFORE segmentation —
 read while the member is still alive.
-  * paced-10mb, paced-80mb — the law: max <= the twin's bound, and the
-    lane's own commanded pacing rate is the policy's byte rate (the
-    premise the law rides, read back from status --print-json).
+  * paced-1mb, paced-10mb, paced-40mb — the law: max <= the twin's bound
+    at three points of the collapse (the two-segment floor, then the bound
+    tracking the rate), and the lane's own commanded pacing rate is the
+    policy's byte rate (the premise the law rides, read back from status
+    --print-json).
   * control-1tb — the ceiling cannot bind (the lane clamps the uapi field
     to u32::MAX), the stack's own pacing rate sizes the super-packet, and
     the hook sees the 64 KiB floor again: max past every paced bound. The
     instrument's teeth: a dead histogram would pass the paced legs alone.
+Rates ride the parser's own unit (1 mb = 1,000,000 bytes per second).
+Each leg also prints the depth row's full evidence (the buckets, the
+tail, the download half, the status row's allowed/dropped bytes) and the
+sink's received total is checked against the mass sent, so a zero or a
+gap in the instrument is visible, never assumed away.
 Loopback cannot witness this law (a sub-512-us path reads the whole GSO
 ceiling as its RTT term); the legs refuse a host without netem.
 
@@ -69,7 +76,7 @@ MIN_TSO_SEGS = 2
 GSO_MAX_SIZE = 65_536
 HEADER_CEILING = 100
 RTT_TERM_ABSENT_SHIFT = 32
-PACING_RATE_MAX_BPS = 2**32 - 1  # the lane's uapi clamp (ebpf/src/pace.rs)
+PACING_RATE_MAX_BPS = 2**32 - 1  # the lane's uapi clamp (ebpf/src/pace.rs), the kernel decision's
 
 # The lab: a netns named zauto, a veth pair, 20 ms of netem on each side.
 NETNS = "zauto"
@@ -88,13 +95,17 @@ MSS_MAX = 1460
 # The legs: (name, applied upload rate, bytes to move, wall seconds). The
 # paced legs move enough super-packets for the 1-in-1024 sampler to land a
 # handful of samples (a 2-segment super-packet is ~2.9 KB, a 6-segment one
-# ~8.7 KB); the control's super-packets are 64 KiB, so it moves more mass
-# for the same sample count.
+# ~8.7 KB, a 26-segment one ~38 KB); the control's super-packets are
+# 64 KiB, so it moves more mass for the same sample count.
 LEGS = (
-    ("paced-10mb", "10mb", 16 * 1024 * 1024, 75),
-    ("paced-80mb", "80mb", 48 * 1024 * 1024, 60),
+    ("paced-1mb", "1mb", 8 * 1024 * 1024, 90),
+    ("paced-10mb", "10mb", 24 * 1024 * 1024, 60),
+    ("paced-40mb", "40mb", 100 * 1024 * 1024, 60),
     ("control-1tb", "1tb", 320 * 1024 * 1024, 90),
 )
+# The largest paced bound the control must clear (the 40mb leg's).
+CONTROL_MUST_CLEAR = "40mb"
+SINK_LOG = Path("/tmp/zauto-sink.log")
 MIN_SAMPLES_PACED = 2
 MIN_SAMPLES_CONTROL = 1
 
@@ -141,12 +152,12 @@ def paced_super_packet_bound(policy_bytes_per_s: int, mss_max: int = MSS_MAX) ->
 
 
 def rate_to_bytes_per_s(rate: str) -> int:
-    """Decimal SI, the parser's law: 1kb = 1000 bits per second."""
+    """The parser's law (README "Rate Formats"): 1kb = 1000 BYTES per second."""
     units = {"kb": 1000, "mb": 1_000_000, "gb": 1_000_000_000, "tb": 1_000_000_000_000}
     m = re.fullmatch(r"(\d+)([kmgt]b)", rate)
     if not m:
         raise ValueError(rate)
-    return int(m.group(1)) * units[m.group(2)] // 8
+    return int(m.group(1)) * units[m.group(2)]
 
 
 # ── The verdict logic (pure: the live legs and the self-test share it) ──
@@ -168,13 +179,13 @@ def judge_leg(
         findings.append(f"{name}: only {samples} sample(s), the instrument needs {min_samples}")
     if max_seen <= 0 or min_seen <= 0:
         findings.append(f"{name}: a torn or empty aggregate pair (min {min_seen}, max {max_seen})")
-    if pacing_rate_bytes != min(rate_bytes, PACING_RATE_MAX_BPS):
+    if pacing_rate_bytes != rate_bytes:
         findings.append(
             f"{name}: the lane commands pacing_rate_bytes={pacing_rate_bytes}, "
-            f"the law's premise is {min(rate_bytes, PACING_RATE_MAX_BPS)}"
+            f"the law's premise is {rate_bytes}"
         )
     if name.startswith("control"):
-        if max_seen <= paced_super_packet_bound(rate_to_bytes_per_s("80mb")):
+        if max_seen <= paced_super_packet_bound(rate_to_bytes_per_s(CONTROL_MUST_CLEAR)):
             findings.append(
                 f"{name}: max {max_seen} sits under the paced bounds — the instrument "
                 "never saw the 64 KiB floor"
@@ -271,23 +282,15 @@ def self_test() -> int:
         check(segs * mss <= GSO_MAX_SIZE, f"mss {mss}: {segs} x {mss} past the GSO ceiling")
     # The verdict logic's teeth on recorded shapes.
     check(
-        judge_leg(
-            "control-1tb", "1tb", {"samples": 3, "min": 52, "max": 65_536}, PACING_RATE_MAX_BPS
-        )
-        == [],
+        judge_leg("control-1tb", "1tb", {"samples": 3, "min": 52, "max": 65_536}, 10**12) == [],
         "control holds",
     )
     check(
-        len(
-            judge_leg(
-                "control-1tb", "1tb", {"samples": 3, "min": 52, "max": 3_000}, PACING_RATE_MAX_BPS
-            )
-        )
-        == 1,
+        len(judge_leg("control-1tb", "1tb", {"samples": 3, "min": 52, "max": 3_000}, 10**12)) == 1,
         "a control under the paced bounds must fail",
     )
     check(
-        len(judge_leg("paced-10mb", "10mb", {"samples": 1, "min": 52, "max": 2_972}, 1_250_000))
+        len(judge_leg("paced-10mb", "10mb", {"samples": 1, "min": 52, "max": 2_972}, 10_000_000))
         == 1,
         "one sample must fail the paced floor",
     )
@@ -296,7 +299,8 @@ def self_test() -> int:
         "a wrong commanded pacing rate must fail the premise",
     )
     check(judge_leg("paced-10mb", "10mb", None, 1_250_000) != [], "an absent half must fail")
-    check(rate_to_bytes_per_s("10mb") == 1_250_000, "the decimal SI rate law")
+    check(rate_to_bytes_per_s("10mb") == 10_000_000, "the byte-per-second rate law")
+    check(rate_to_bytes_per_s("100kb") == 100_000, "the byte-per-second rate law (kb)")
     for msg in bad:
         print(f"FAIL: {msg}")
     print(f"Z31: self-test: {len(bad)} failed, {len(rows)} Rust table rows cross-read")
@@ -308,17 +312,22 @@ def self_test() -> int:
 SINK_PROGRAM = r"""
 import socket, sys
 port = int(sys.argv[1])
+log = sys.argv[2]
 srv = socket.socket()
 srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 srv.bind(("10.201.0.2", port))
 srv.listen(16)
 while True:
     conn, _ = srv.accept()
+    received = 0
     while True:
         data = conn.recv(1 << 20)
         if not data:
             break
+        received += len(data)
     conn.close()
+    with open(log, "a") as handle:
+        handle.write(f"{received}\n")
 """
 
 
@@ -405,7 +414,7 @@ def uploader(cg_procs: Path, total: int, done_w: int) -> None:
         time.sleep(60)
 
 
-def depth_upload_size(binary: str, cgid: int) -> dict | None:
+def depth_histogram(binary: str, cgid: int) -> dict | None:
     proc = run([binary, "ee", f"cg:{cgid}", "--depth", "--print-json"])
     if proc.returncode != 0:
         fail(f"cg:{cgid}: the depth read refused: {proc.stderr.strip()[:200]}")
@@ -413,22 +422,35 @@ def depth_upload_size(binary: str, cgid: int) -> dict | None:
     doc = json.loads(proc.stdout)
     for target in doc.get("targets", []):
         if target.get("cgroup_id") == cgid:
-            hist = target.get("histogram") or {}
-            upload = hist.get("upload") or {}
-            return upload.get("size")
+            return target.get("histogram") or {}
     return None
 
 
-def status_pacing_rate(binary: str, cgid: int) -> int | None:
+def status_row(binary: str, cgid: int) -> dict:
     proc = run([binary, "status", "--print-json"])
     if proc.returncode != 0:
-        return None
+        return {}
     doc = json.loads(proc.stdout)
     for row in doc.get("limits", []):
         if row.get("cgroup_id") == cgid:
-            value = row.get("pacing_rate_bytes")
-            return int(value) if value is not None else None
-    return None
+            return row
+    return {}
+
+
+def describe_half(half: dict | None) -> str:
+    """The leg's evidence, printed whole so a zero in the instrument is
+    visible in the log, never assumed away: the size half's exact words,
+    the non-zero buckets (index: count — bucket b holds sizes in
+    [2^b, 2^(b+1))), and the tail's recorded sizes."""
+    if not half:
+        return "half absent"
+    size = half.get("size") or {}
+    buckets = {i: c for i, c in enumerate(size.get("buckets", [])) if c}
+    tail = [slot.get("size") for slot in (half.get("tail") or [])][:4]
+    return (
+        f"samples={size.get('samples')} sum={size.get('sum')} min={size.get('min')} "
+        f"max={size.get('max')} buckets={buckets} tail_sizes={tail}"
+    )
 
 
 def run_leg(binary: str, name: str, rate: str, total: int, wall: int) -> None:
@@ -461,14 +483,19 @@ def run_leg(binary: str, name: str, rate: str, total: int, wall: int) -> None:
         took = time.monotonic() - started
         if not settled:
             fail(f"{name}: the upload did not settle in {wall} s")
-        pacing_rate = status_pacing_rate(binary, cgid)
-        hist_size = depth_upload_size(binary, cgid)
-        if hist_size:
-            info(
-                f"{name}: samples={hist_size.get('samples')} max={hist_size.get('max')} "
-                f"min={hist_size.get('min')} sum={hist_size.get('sum')} "
-                f"pacing_rate_bytes={pacing_rate} took={took:.1f}s"
-            )
+        hist = depth_histogram(binary, cgid)
+        row = status_row(binary, cgid)
+        pacing_rate = row.get("pacing_rate_bytes")
+        hist_size = ((hist or {}).get("upload") or {}).get("size")
+        info(
+            f"{name}: upload {describe_half((hist or {}).get('upload'))} | "
+            f"download {describe_half((hist or {}).get('download'))}"
+        )
+        info(
+            f"{name}: pacing_rate_bytes={pacing_rate} bytes_allowed={row.get('bytes_allowed')} "
+            f"bytes_dropped={row.get('bytes_dropped')} packets_dropped={row.get('packets_dropped')} "
+            f"took={took:.1f}s"
+        )
         for finding in judge_leg(name, rate, hist_size, pacing_rate):
             fail(finding)
         if not FAILURES:
@@ -488,6 +515,12 @@ def run_leg(binary: str, name: str, rate: str, total: int, wall: int) -> None:
                 info(f"{name}: cgroup dir left behind: {exc}")
 
 
+def sink_received() -> int:
+    if not SINK_LOG.exists():
+        return 0
+    return sum(int(line) for line in SINK_LOG.read_text().split() if line.strip())
+
+
 def live(binary: str) -> int:
     if os.geteuid() != 0:
         fail("the live legs need root (the eBPF attach and the netns lab)")
@@ -498,8 +531,19 @@ def live(binary: str) -> int:
     sink = None
     try:
         lab_up()
+        SINK_LOG.write_text("")
         sink = subprocess.Popen(
-            ["ip", "netns", "exec", NETNS, sys.executable, "-c", SINK_PROGRAM, str(SINK_PORT)],
+            [
+                "ip",
+                "netns",
+                "exec",
+                NETNS,
+                sys.executable,
+                "-c",
+                SINK_PROGRAM,
+                str(SINK_PORT),
+                str(SINK_LOG),
+            ],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -515,6 +559,14 @@ def live(binary: str) -> int:
             probe.close()
         for leg in LEGS:
             run_leg(binary, *leg)
+        # The wire's truth beside the instrument: the sink counted every
+        # byte the uploads delivered, so a leg that moved nothing can
+        # never pass as a quiet instrument.
+        expected = sum(leg[2] for leg in LEGS)
+        received = sink_received()
+        info(f"sink received {received} of {expected} bytes sent")
+        if received != expected:
+            fail(f"the sink received {received} bytes, the legs sent {expected}")
     except (RuntimeError, subprocess.TimeoutExpired, OSError) as exc:
         fail(f"the lab: {exc}")
     finally:

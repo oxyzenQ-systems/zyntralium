@@ -92,20 +92,20 @@ pub fn paced_super_packet_bound(policy_bytes_per_s: u64, mss_max: u64) -> u64 {
 
 /// The collapse table the ledger publishes: the paced super-packet
 /// bound against the 64 KiB floor, across the policy rates the live
-/// leg drives (decimal SI rates — 1 mb = 125000 bytes per second —
-/// the parser's own law).
+/// leg drives (the parser's own unit: 1 mb = 1,000,000 bytes per
+/// second — the README's rate law).
 #[test]
 fn the_collapse_table() {
     const MSS: u64 = 1448;
     const MIN_RTT_LONG_PATH_US: u64 = 40_000;
     // (policy, bytes per second, segments, bound)
     let table = [
-        ("100kb", 12_500, 2, 3_020),
-        ("1mb", 125_000, 2, 3_020),
-        ("10mb", 1_250_000, 2, 3_020),
-        ("80mb", 10_000_000, 6, 9_865),
-        ("512mb", 64_000_000, 43, 62_600),
-        ("1gb", 125_000_000, 45, 65_636),
+        ("100kb", 100_000, 2, 3_020),
+        ("1mb", 1_000_000, 2, 3_020),
+        ("3mb", 3_000_000, 2, 3_029),
+        ("10mb", 10_000_000, 6, 9_865),
+        ("40mb", 40_000_000, 26, 39_162),
+        ("100mb", 100_000_000, 45, 65_636),
     ];
     for (name, rate, segs, bound) in table {
         assert_eq!(
@@ -127,7 +127,7 @@ fn the_collapse_table() {
 /// 512 us step, and is gone from the autosize window's edge.
 #[test]
 fn the_rtt_term_vanishes_past_the_rtt_log_window() {
-    const RATE: u64 = 12_500;
+    const RATE: u64 = 100_000;
     const MSS: u64 = 1448;
     // (min RTT us, segments)
     let table = [
@@ -158,8 +158,8 @@ fn the_rtt_term_vanishes_past_the_rtt_log_window() {
 /// the collapse is a long-path law.
 #[test]
 fn loopback_keeps_the_full_floor() {
-    assert_eq!(tso_segments(12_500, 1448, 0), 45);
-    assert_eq!(paced_super_packet_bound(12_500, 1460), 3_020);
+    assert_eq!(tso_segments(100_000, 1448, 0), 45);
+    assert_eq!(paced_super_packet_bound(100_000, 1460), 3_020);
     // The bound is a LONG-path statement: on loopback the hook sees
     // the floor, and the floor is the budget law's own +64 KiB.
     assert_eq!(HEADER_CEILING + GSO_MAX_SIZE, 65_636);
@@ -173,12 +173,12 @@ fn segments_never_fall_below_the_floor_nor_past_the_gso_cap() {
     for &rate in &[
         0,
         1,
-        12_500,
-        125_000,
-        1_250_000,
+        100_000,
+        1_000_000,
+        3_000_000,
         10_000_000,
-        64_000_000,
-        125_000_000,
+        40_000_000,
+        100_000_000,
         u64::MAX,
     ] {
         for mss in [536_u64, 1200, 1448, 1460, 8960, 65_483] {
@@ -214,12 +214,12 @@ fn segments_are_monotone_in_the_pacing_rate() {
 #[test]
 fn the_byte_bound_covers_every_mss() {
     for &rate in &[
-        12_500,
-        125_000,
-        1_250_000,
+        100_000,
+        1_000_000,
+        3_000_000,
         10_000_000,
-        64_000_000,
-        125_000_000,
+        40_000_000,
+        100_000_000,
     ] {
         for mss in 1200..=1460_u64 {
             let goal = u64::from(tso_segments(rate, mss, 40_000)) * mss;
@@ -234,25 +234,25 @@ fn the_byte_bound_covers_every_mss() {
 
 /// What the law buys the budget: on the paced lane the slack term
 /// collapses from the 64 KiB floor to the bound — twenty times
-/// tighter at the rates the quota saver serves — and the floor
-/// itself returns past the point where the pacing budget reaches
-/// the ceiling (a 1 gb policy: the collapse has nothing left to
-/// give, the bound IS the floor).
+/// tighter at the rates the quota saver serves (every policy up to
+/// 3 mb) — and the floor itself returns past the point where the
+/// pacing budget reaches the ceiling (a 100 mb policy: the collapse
+/// has nothing left to give, the bound IS the floor).
 #[test]
 fn the_bound_tightens_the_budget_slack() {
     let floor = HEADER_CEILING + GSO_MAX_SIZE;
-    for &rate in &[12_500, 125_000, 1_250_000] {
+    for &rate in &[100_000, 1_000_000, 3_000_000] {
         let bound = paced_super_packet_bound(rate, 1460);
         assert!(floor / bound >= 20, "rate {rate}: bound {bound}");
     }
-    for &rate in &[10_000_000, 64_000_000] {
+    for &rate in &[10_000_000, 40_000_000, 64_000_000] {
         let bound = paced_super_packet_bound(rate, 1460);
         assert!(
             bound < floor,
             "rate {rate}: bound {bound} must stay under the floor"
         );
     }
-    assert_eq!(paced_super_packet_bound(125_000_000, 1460), floor);
+    assert_eq!(paced_super_packet_bound(100_000_000, 1460), floor);
     // A rate past the ceiling saturates at the floor, never past it.
     assert_eq!(paced_super_packet_bound(u64::MAX, 1460), floor);
 }
@@ -261,5 +261,5 @@ fn the_bound_tightens_the_budget_slack() {
 /// answers the floor, never a division.
 #[test]
 fn a_zero_mss_answers_the_floor() {
-    assert_eq!(tso_segments(125_000_000, 0, 40_000), MIN_TSO_SEGS);
+    assert_eq!(tso_segments(100_000_000, 0, 40_000), MIN_TSO_SEGS);
 }

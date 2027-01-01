@@ -3471,10 +3471,11 @@ than `headers + max(2 x MSS, rate / 1024)`.
 carries a `+ 64 KiB` slack — `ECN_DEBT_CAP`, the `GSO_ADMIT_FLOOR`
 the drr core names, the largest super-packet the hook can be handed.
 On the paced TCP lane that slack collapses: the per-admit quantum is
-the autosize bound, not the floor. For every rate below ~3 MB/s the
-two-segment floor binds (about 2.9 KB — twenty-two times tighter
+the autosize bound, not the floor. For every policy below 3 mb (bytes
+per second — the parser's own unit, 1 mb = 1,000,000 bytes per second)
+the two-segment floor binds (about 2.9 KB — twenty-two times tighter
 than 64 KiB); the bound then tracks the rate up to the point where
-one millisecond of policy reaches the ceiling (a 1 gb policy: the
+one millisecond of policy reaches the ceiling (a 100 mb policy: the
 collapse has nothing left to give and the bound IS the floor). The
 lane's honest bound reads
 `rate x t + burst + max(2 x MSS, rate / 1024) + headers`, the
@@ -3490,7 +3491,8 @@ witness the collapse and the live leg rides netem.
 
 **The tiers.** The rootless twin
 (`test/ebpf/limiter/autosize_tests.rs`, eight pins): the collapse
-table across the policy rates the live leg drives, the RTT term
+table across the policy rates the live leg drives (the parser's own
+unit), the RTT term
 priced step by step to its vanishing edge, loopback keeping the full
 floor, the segment floor and the GSO cap for every rate and MSS the
 lab can meet (the head's clamp included), monotonicity in the rate,
@@ -3507,10 +3509,11 @@ lane): a lab the harness owns — a network namespace on a veth pair
 (MTU 1500) with 20 ms of netem on each side (RTT ~40 ms, far past
 the window edge), a TCP sink inside the namespace, an uploader that
 joins a fresh cgroup before its socket exists and pins cubic on it
-(the floor's premise, stated where it is set) — and three legs:
-`paced-10mb` and `paced-80mb` assert the depth histogram's exact
-`max` word (the egress hook's own record, read while the member is
-alive) stays under the twin's bound and that the lane's commanded
+(the floor's premise, stated where it is set) — and four legs:
+`paced-1mb`, `paced-10mb` and `paced-40mb` assert the depth
+histogram's exact `max` word (the egress hook's own record, read while
+the member is alive) stays under the twin's bound at three points of
+the collapse and that the lane's commanded
 `pacing_rate_bytes` equals the policy's byte rate (the premise,
 read back from `status --print-json`); `control-1tb` applies a
 ceiling the lane clamps to the uapi field's `u32::MAX` so it cannot
