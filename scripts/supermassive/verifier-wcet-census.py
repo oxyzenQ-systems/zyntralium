@@ -231,10 +231,8 @@ def walk_object(path: Path) -> dict:
                 }
 
         text_idx = shndx_of.get(".text")
-        text_funcs = {v: (canon_callee(n), sz) for (n, v, sz) in funcs.get(text_idx, [])}
         # The builtins share names; canonicalize them whole.
-        if text_idx is not None:
-            text_funcs = {v: (canon_callee(n), sz) for (n, v, sz) in funcs.get(text_idx, [])}
+        text_funcs = {v: (canon_callee(n), sz) for (n, v, sz) in funcs.get(text_idx, [])}
 
         census = {"programs": {}, "callees": {}}
         for off in sorted(text_funcs):
@@ -304,16 +302,15 @@ def walk_object(path: Path) -> dict:
                             "a spelling this census does not know (the "
                             "pseudo-func family the bound refuses to guess)"
                         )
-                elif is_cond_jump(op) or op == OP_JA:
-                    pass
-                # The backward-jump census: any jump whose target sits at
-                # or behind its own site — the merged-epilogue gotos and
-                # the one counted loop's latch, counted alike. The count
-                # is the D31 figure kept verbatim (53 / 48); it counts
-                # SYNTAX, never cycles — the TRUE cycle census is the
-                # certificate's cfg_cycles below (one per enforcement
-                # program; the backward jumps the first refusal read as
-                # retry loops close nothing).
+
+            # The backward-jump census: any jump whose target sits at
+            # or behind its own site — the merged-epilogue gotos and
+            # the one counted loop's latch, counted alike. The count
+            # is the D31 figure kept verbatim (53 / 48); it counts
+            # SYNTAX, never cycles — the TRUE cycle census is the
+            # certificate's cfg_cycles below (one per enforcement
+            # program; the backward jumps the first refusal read as
+            # retry loops close nothing).
             for i, op, ds, off, imm in sub:
                 if op == OP_JA or is_cond_jump(op):
                     if i + 1 + off <= i:
