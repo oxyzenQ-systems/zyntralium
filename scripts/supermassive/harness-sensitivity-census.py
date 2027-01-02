@@ -211,8 +211,11 @@ def build_catalog(cargo_prefix: str) -> list[dict]:
             "id": "L4-subprogram-sites-drifted",
             "tier": TIER_LEDGERS,
             "file": "scripts/supermassive/verifier-subprogram-shape.json",
-            "anchor": '"cgroup_skb/egress": 15,',
-            "replacement": '"cgroup_skb/egress": 16,',
+            # night-frontier-Z35 moved the pinned sites 15 -> 14 (the
+            # compiler tail-merged one ring tail per program); the
+            # mutant stays a one-site drift off the live pin.
+            "anchor": '"cgroup_skb/egress": 14,',
+            "replacement": '"cgroup_skb/egress": 15,',
             "fault": "a pinned b2b call-site count drifted by one site",
             "law": "D11 ratchet: the callee family's call-site census is pinned",
             "instrument": [
