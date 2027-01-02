@@ -106,8 +106,10 @@
 #      the backup and fails the run. A write this script cannot
 #      verify is a write it does not keep.
 #   4. History law: after a verified write the release's git history
-#      prints — the commits since the previous "release: vPREV"
-#      commit — so the ledger line's association with the work it
+#      prints — the commits since the previous "release[,:] vPREV"
+#      commit (both spellings: the script instructs "release: vNEW",
+#      and history carries bare "release v80.8.1 …" subjects too) —
+#      so the ledger line's association with the work it
 #      releases is verifiable in the same breath, not by a manual
 #      git archaeology session afterwards.
 # Files auto-derived: scripts/build.sh (reads from Cargo.toml), binary (env!("CARGO_PKG_VERSION"))
@@ -464,9 +466,9 @@ git_release_history() {
 		return 0
 	fi
 	prev_esc="${prev//./\\.}"
-	rel_commit="$(git log -E --grep "^release: ${prev_esc}( |$)" --format=%H -n 1 2>/dev/null || true)"
+	rel_commit="$(git log -E --grep "^release:? ${prev_esc}( |$)" --format=%H -n 1 2>/dev/null || true)"
 	if [ -z "${rel_commit}" ]; then
-		echo -e "  ${YELLOW}!${NC} release history     → no 'release: ${prev}' commit found in git history — showing the last 10 commits instead:"
+		echo -e "  ${YELLOW}!${NC} release history     → no 'release: ${prev}' / 'release ${prev}' commit found in git history — showing the last 10 commits instead:"
 		git log --oneline -10 | sed 's/^/    /' || true
 		return 0
 	fi
