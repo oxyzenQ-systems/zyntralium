@@ -104,7 +104,7 @@ frame_member() {
 	length="${#name}"
 	printf '%b' "$(printf '\\%03o\\%03o' $((length % 256)) $((length / 256)))"
 	printf '%s' "${name}"
-	value="$(wc -c < "${file}")"
+	value="$(wc -c <"${file}")"
 	i=0
 	while [ "${i}" -lt 8 ]; do
 		printf '%b' "$(printf '\\%03o' $((value % 256)))"
@@ -151,7 +151,7 @@ else
 	evidence_keyid="$(field signer_keyid)"
 	evidence_signature="$(field signature)"
 	evidence_object="$(field commit_object_b64)"
-	pinned_keyid="$(tr -d '[:space:]' < "${PIN_FPR_FILE}" | tail -c 17)"
+	pinned_keyid="$(tr -d '[:space:]' <"${PIN_FPR_FILE}" | tail -c 17)"
 	pinned_keyid="${pinned_keyid: -16}"
 
 	if [ "$(printf '%s' "${evidence_commit}" | wc -c)" -eq 40 ] &&

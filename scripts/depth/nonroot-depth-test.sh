@@ -350,7 +350,12 @@ expect "removed --duration rejected" 2 "unexpected argument" -- "$BINARY" eagle-
 expect "removed --cgroup rejected" 2 "unexpected argument" -- "$BINARY" eagle-eyes --cgroup 8066
 expect "removed --limit rejected" 2 "unexpected argument" -- "$BINARY" eagle-eyes --limit 20
 expect "removed --help-all rejected" 2 "unexpected argument" -- "$BINARY" --help-all
-expect "removed --no-color rejected" 2 "unexpected argument" -- "$BINARY" --no-color doctor
+# night-critical-estate: --no-color is the flag form of NO_COLOR=1 (it
+# supersedes the NIGHT-hunt-5 removal) — a global flag every level
+# accepts, and under it even a forced truecolor depth renders no escape
+# byte on the one -V body line that carries color.
+expect "--no-color accepted (the flag form of NO_COLOR=1)" 0 "diagnostics report" -- "$BINARY" --no-color doctor
+refute "--no-color renders no escape byte under a forced truecolor depth" $'\e' -- "$BINARY" --color-mode 24 --no-color -V
 
 # ━━ 5. Edge inputs: graceful, never a panic ━━
 

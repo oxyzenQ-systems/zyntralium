@@ -25,10 +25,12 @@
 //! in whatever color depth the terminal actually supports — the full
 //! capability table lives in the [`color`] module docs.
 //!
-//! Color is ALWAYS on for terminals — there is no `--no-color` CLI
-//! flag (NIGHT-hunt-5 owner mandate: purple is branding, branding has
-//! no opt-out). The standard env vars remain the only control
-//! surface, exactly like cosmostrix, `bat`, `fd`, and `ripgrep`:
+//! Color is always on for terminals, and `--no-color` is the flag
+//! form of the `NO_COLOR=1` contract (night-critical-estate,
+//! superseding the NIGHT-hunt-5 removal): every surface renders mono,
+//! and the last of `--color-mode` / `--no-color` on the command line
+//! governs. The standard env vars remain control surfaces beside the
+//! flag, exactly like cosmostrix, `bat`, `fd`, and `ripgrep`:
 //! - `NO_COLOR` (https://no-color.org/) disables all colors.
 //! - `CLICOLOR=0` disables colors.
 //! - `CLICOLOR_FORCE=1` forces colors even when piped.

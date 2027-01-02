@@ -38,36 +38,39 @@ OUT="${ROOT}/assets/gpg/commit-sig.evidence"
 
 TARGET="HEAD"
 if [[ "${1:-}" == "--commit" ]]; then
-  [[ $# -eq 2 ]] || { echo "usage: $0 [--commit SHA]" >&2; exit 2; }
-  TARGET="$2"
+	[[ $# -eq 2 ]] || {
+		echo "usage: $0 [--commit SHA]" >&2
+		exit 2
+	}
+	TARGET="$2"
 elif [[ $# -ne 0 ]]; then
-  echo "usage: $0 [--commit SHA]" >&2
-  exit 2
+	echo "usage: $0 [--commit SHA]" >&2
+	exit 2
 fi
 
 for tool in git gpg b3sum; do
-  command -v "$tool" >/dev/null 2>&1 || {
-    echo "stamp-release: '$tool' is required (git, gpg, b3sum — nothing else)" >&2
-    exit 3
-  }
+	command -v "$tool" >/dev/null 2>&1 || {
+		echo "stamp-release: '$tool' is required (git, gpg, b3sum — nothing else)" >&2
+		exit 3
+	}
 done
 [[ -f "$PINNED_KEY_FILE" && -f "$PINNED_FPR_FILE" ]] || {
-  echo "stamp-release: the pinned key assets are missing under assets/gpg/" >&2
-  exit 3
+	echo "stamp-release: the pinned key assets are missing under assets/gpg/" >&2
+	exit 3
 }
-PINNED_FPR="$(tr -d '[:space:]' < "$PINNED_FPR_FILE")"
+PINNED_FPR="$(tr -d '[:space:]' <"$PINNED_FPR_FILE")"
 TAB=$'\t'
 
 SHA="$(git rev-parse --verify "${TARGET}^{commit}" 2>/dev/null)" || {
-  echo "stamp-release: '${TARGET}' is not a commit" >&2
-  exit 2
+	echo "stamp-release: '${TARGET}' is not a commit" >&2
+	exit 2
 }
 
 # Law 1: an unsigned commit refuses before any keyring exists.
 git cat-file commit "$SHA" | grep -q '^gpgsig ' || {
-  echo "stamp-release: REFUSED — commit ${SHA} carries NO GPG signature;" >&2
-  echo "stamp-release: sign the release commit with the pinned maintainer key first." >&2
-  exit 1
+	echo "stamp-release: REFUSED — commit ${SHA} carries NO GPG signature;" >&2
+	echo "stamp-release: sign the release commit with the pinned maintainer key first." >&2
+	exit 1
 }
 
 # Law 2: verify in an isolated keyring that holds ONLY the pinned key.
@@ -76,18 +79,21 @@ chmod 700 "$GNUPGHOME"
 trap 'rm -rf "$GNUPGHOME"' EXIT
 gpg --batch --quiet --import "$PINNED_KEY_FILE" 2>/dev/null
 STATUS="$(git verify-commit --raw "$SHA" 2>&1)" || {
-  echo "stamp-release: REFUSED — commit ${SHA}'s signature did not verify against the pinned key:" >&2
-  echo "$STATUS" | grep '^\[GNUPG:\]' >&2 || true
-  exit 1
+	echo "stamp-release: REFUSED — commit ${SHA}'s signature did not verify against the pinned key:" >&2
+	echo "$STATUS" | grep '^\[GNUPG:\]' >&2 || true
+	exit 1
 }
 VALIDSIG="$(printf '%s\n' "$STATUS" | grep '^\[GNUPG:\] VALIDSIG ' | head -n 1)"
-[[ -n "$VALIDSIG" ]] || { echo "stamp-release: REFUSED — no VALIDSIG line" >&2; exit 1; }
+[[ -n "$VALIDSIG" ]] || {
+	echo "stamp-release: REFUSED — no VALIDSIG line" >&2
+	exit 1
+}
 # VALIDSIG <signing-fpr> <date> <ts> <expire> <version> <reserved> <pubkey-algo> <hash-algo> <sig-class> <primary-fpr>
 SIGNING_FPR="$(printf '%s\n' "$VALIDSIG" | awk '{print $3}')"
 PRIMARY_FPR="$(printf '%s\n' "$VALIDSIG" | awk '{print $NF}')"
 [[ "$PRIMARY_FPR" == "$PINNED_FPR" ]] || {
-  echo "stamp-release: REFUSED — signed by ${PRIMARY_FPR}, NOT the pinned key ${PINNED_FPR}" >&2
-  exit 1
+	echo "stamp-release: REFUSED — signed by ${PRIMARY_FPR}, NOT the pinned key ${PINNED_FPR}" >&2
+	exit 1
 }
 SIGNER_KEYID="${PRIMARY_FPR: -16}"
 SIGNING_SUBKEY="${SIGNING_FPR: -16}"
@@ -101,8 +107,8 @@ SIGNATURE="$(git cat-file commit "$SHA" | awk '
   in_sig { exit }
 ')"
 [[ "${SIGNATURE}" == *"BEGIN PGP SIGNATURE"* ]] || {
-  echo "stamp-release: the gpgsig header did not decode to an armored signature" >&2
-  exit 1
+	echo "stamp-release: the gpgsig header did not decode to an armored signature" >&2
+	exit 1
 }
 
 # The whole signed commit object (the gpgsig header included): the
@@ -120,29 +126,33 @@ TIMESTAMP="$(TZ=UTC git show -s --format=%cd --date=format-local:'%Y-%m-%dT%H:%M
 # stamps that commit's blobs. A clean checkout of a commit yields the
 # same digest both ways.
 if [[ "$TARGET" == "HEAD" ]]; then
-  SOURCE_TREE_B3="$(
-    git ls-files -z | LC_ALL=C sort -z |
-      while IFS= read -r -d '' f; do
-        printf '%s\n' "$(b3sum --no-names -- "$f")  $f"
-      done | b3sum --no-names
-  )"
+	SOURCE_TREE_B3="$(
+		git ls-files -z | LC_ALL=C sort -z |
+			while IFS= read -r -d '' f; do
+				printf '%s\n' "$(b3sum --no-names -- "$f")  $f"
+			done | b3sum --no-names
+	)"
 else
-  SOURCE_TREE_B3="$(
-    git ls-tree -r -z "$SHA" |
-      while IFS= read -r -d '' entry; do
-        meta="${entry%%"$TAB"*}"; path="${entry#*"$TAB"}"
-        read -r _mode type blob <<< "$meta"
-        [[ "$type" == "blob" ]] || { echo "stamp-release: non-blob entry '${path}' (${type}) — the tree hash law covers blobs only" >&2; exit 1; }
-        printf '%s\t%s\n' "$path" "$blob"
-      done | LC_ALL=C sort |
-      while IFS="$TAB" read -r path blob; do
-        printf '%s\n' "$(git cat-file blob "$blob" | b3sum --no-names)  $path"
-      done | b3sum --no-names
-  )"
+	SOURCE_TREE_B3="$(
+		git ls-tree -r -z "$SHA" |
+			while IFS= read -r -d '' entry; do
+				meta="${entry%%"$TAB"*}"
+				path="${entry#*"$TAB"}"
+				read -r _mode type blob <<<"$meta"
+				[[ "$type" == "blob" ]] || {
+					echo "stamp-release: non-blob entry '${path}' (${type}) — the tree hash law covers blobs only" >&2
+					exit 1
+				}
+				printf '%s\t%s\n' "$path" "$blob"
+			done | LC_ALL=C sort |
+			while IFS="$TAB" read -r path blob; do
+				printf '%s\n' "$(git cat-file blob "$blob" | b3sum --no-names)  $path"
+			done | b3sum --no-names
+	)"
 fi
 [[ "$(printf '%s' "$SOURCE_TREE_B3" | wc -c)" -eq 64 ]] || {
-  echo "stamp-release: source_tree_b3 is not a 64-hex digest" >&2
-  exit 1
+	echo "stamp-release: source_tree_b3 is not a 64-hex digest" >&2
+	exit 1
 }
 
 # JSON, hand-emitted with a fixed field order and no dependency beyond
@@ -150,17 +160,17 @@ fi
 # only escape need is the newline).
 SIGNATURE_JSON="$(printf '%s\n' "$SIGNATURE" | sed ':a;N;$!ba;s/\n/\\n/g')"
 {
-  printf '{\n'
-  printf '  "schema": 1,\n'
-  printf '  "commit": "%s",\n' "$SHA"
-  printf '  "signer_keyid": "%s",\n' "$SIGNER_KEYID"
-  printf '  "signer_fpr": "%s",\n' "$PRIMARY_FPR"
-  printf '  "signing_subkey": "%s",\n' "$SIGNING_SUBKEY"
-  printf '  "signature": "%s",\n' "$SIGNATURE_JSON"
-  printf '  "timestamp": "%s",\n' "$TIMESTAMP"
-  printf '  "source_tree_b3": "%s",\n' "$SOURCE_TREE_B3"
-  printf '  "commit_object_b64": "%s"\n' "$COMMIT_OBJECT_B64"
-  printf '}\n'
+	printf '{\n'
+	printf '  "schema": 1,\n'
+	printf '  "commit": "%s",\n' "$SHA"
+	printf '  "signer_keyid": "%s",\n' "$SIGNER_KEYID"
+	printf '  "signer_fpr": "%s",\n' "$PRIMARY_FPR"
+	printf '  "signing_subkey": "%s",\n' "$SIGNING_SUBKEY"
+	printf '  "signature": "%s",\n' "$SIGNATURE_JSON"
+	printf '  "timestamp": "%s",\n' "$TIMESTAMP"
+	printf '  "source_tree_b3": "%s",\n' "$SOURCE_TREE_B3"
+	printf '  "commit_object_b64": "%s"\n' "$COMMIT_OBJECT_B64"
+	printf '}\n'
 } >"$OUT"
 
 echo "stamp-release: wrote ${OUT#"${ROOT}/"} for commit ${SHA} (signer ${SIGNER_KEYID}, tree b3:${SOURCE_TREE_B3})"
