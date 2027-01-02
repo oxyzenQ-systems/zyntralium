@@ -4098,6 +4098,13 @@ def stage_server_pcpu_negative():
         run_zel(["u", str(a_id)], timeout=30)
         run_zel(["u", str(b_id)], timeout=30)
         return False
+    # The house accounting idiom (the ladder's shape): drain the
+    # apply's banked burst first, read the ledger baseline right
+    # before the measured window, and hand the proofs that baseline
+    # so the row compares the window's own delta — never the
+    # cumulative allowed count against one window's client bytes.
+    lib.drain_cushion(lambda: py_download(4.0, "a", idle=0.5), lib.default_burst(500_000))
+    baseline = (limit_entry(status_json(), a_id) or {}).get("bytes_allowed", 0)
     got = py_download(2.5, name="a")
     py_upload(1.5, name="a")
     stale_ok = True
@@ -4123,6 +4130,7 @@ def stage_server_pcpu_negative():
         "server: the policy landing after a filled slot enforces (Z35)",
         got,
         "a",
+        baseline_allowed=baseline,
         budget_rate_bps=500_000,
     )
     run_zel(["u", str(a_id)], timeout=30)
