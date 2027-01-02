@@ -289,7 +289,10 @@ if ! printf '%s\n' "${sig_report}" | grep -q 'the proof pack re-verified'; then
 fi
 if ! printf '%s\n' "${sig_report}" | grep -q 'verdict: SIGNATURE: AUTHENTIC'; then
 	echo ">> note: the ladder answers non-Authentic on a depth this lane does not own —"
-	printf '%s\n' "${sig_report}" | grep 'FAIL' | sed 's/^/   /'
+	# The integrity depths print FAIL, the commit-signature depth
+	# prints refused (night-critical-estate); an empty match must not
+	# abort the lane under pipefail.
+	printf '%s\n' "${sig_report}" | grep -E 'FAIL|refused' | sed 's/^/   /' || true
 	echo "   (most often D5, the build commit's GPG signature — the commit flow's provenance"
 	echo "   law, not the install's; the pack, D4, is this lane's own row and it verified.)"
 fi
