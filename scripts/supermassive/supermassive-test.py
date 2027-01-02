@@ -4109,16 +4109,28 @@ def stage_server_pcpu_negative():
     py_upload(1.5, name="a")
     lib.drain_cushion(lambda: py_download(4.0, "a", idle=0.5), lib.default_burst(500_000))
     baseline = (limit_entry(status_json(), a_id) or {}).get("bytes_allowed", 0)
+    t_window = time.monotonic()
     got = py_download(2.5, name="a")
-    # The ledger read rides RIGHT AFTER the window: the accounting
-    # row compares the window's own delta, and the slot dumps below
-    # take seconds during which the policed flow keeps crediting.
-    enforced = enforcement_proofs(
+    entry = limit_entry(status_json(), a_id) or {}
+    # The enforcement witness rides the ledger's own law, never a
+    # client-side byte ratio: on a clamped trickle flow a client count
+    # reads low (the write-ahead) and the kernel's count reads high
+    # (retransmit double-booking) - the battery's own upload rows
+    # retired that comparison. The deterministic form (NIGHT-dinner-13):
+    # over ANY measured span the ledger's delta is at most span x rate
+    # + one burst, exact by construction; the kernel's drop counter is
+    # the direct witness that the policer refused packets.
+    span = time.monotonic() - t_window
+    delta = max(0, entry.get("bytes_allowed", 0) - baseline)
+    dropped = entry.get("packets_dropped", 0)
+    ceiling = lib.ledger_budget(span, 500_000) + 65_536
+    enforced = dropped > 0 and got > 0 and delta <= ceiling
+    record(
         "server: the policy landing after a filled slot enforces (Z35)",
-        got,
-        "a",
-        baseline_allowed=baseline,
-        budget_rate_bps=500_000,
+        "PASS" if enforced else "FAIL",
+        f"kernel drops {dropped}; the ledger's window delta {delta:,} B over "
+        f"{span:.2f}s inside the {ceiling:,} B budget (500,000 B/s x span + one "
+        f"burst); the client received {got:,} B",
     )
     stale_ok = True
     details = [f"generation {generation} -> {after}"]
@@ -4141,7 +4153,7 @@ def stage_server_pcpu_negative():
     record(bump_row, "PASS" if stale_ok else "FAIL", "; ".join(details))
     run_zel(["u", str(a_id)], timeout=30)
     run_zel(["u", str(b_id)], timeout=30)
-    return stale_ok and enforced is not None
+    return stale_ok and enforced
 
 
 def run_server_phase():
