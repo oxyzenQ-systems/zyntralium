@@ -4108,8 +4108,12 @@ def stage_server_pcpu_negative():
     # must hold the download alone.
     py_upload(1.5, name="a")
     lib.drain_cushion(lambda: py_download(4.0, "a", idle=0.5), lib.default_burst(500_000))
-    baseline = (limit_entry(status_json(), a_id) or {}).get("bytes_allowed", 0)
+    # The span is measured AROUND both ledger reads: each snapshot is
+    # taken somewhere inside its status call, so a clock started after
+    # the first read would miss the credit that call's own latency
+    # added - the measured span must contain the snapshots' span.
     t_window = time.monotonic()
+    baseline = (limit_entry(status_json(), a_id) or {}).get("bytes_allowed", 0)
     got = py_download(2.5, name="a")
     entry = limit_entry(status_json(), a_id) or {}
     # The enforcement witness rides the ledger's own law, never a
