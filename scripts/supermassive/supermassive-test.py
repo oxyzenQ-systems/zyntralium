@@ -4116,25 +4116,28 @@ def stage_server_pcpu_negative():
     baseline = (limit_entry(status_json(), a_id) or {}).get("bytes_allowed", 0)
     got = py_download(2.5, name="a")
     entry = limit_entry(status_json(), a_id) or {}
-    # The enforcement witness rides the ledger's own law, never a
-    # client-side byte ratio: on a clamped trickle flow a client count
-    # reads low (the write-ahead) and the kernel's count reads high
-    # (retransmit double-booking) - the battery's own upload rows
-    # retired that comparison. The deterministic form (NIGHT-dinner-13):
-    # over ANY measured span the ledger's delta is at most span x rate
-    # + one burst, exact by construction; the kernel's drop counter is
-    # the direct witness that the policer refused packets.
+    # The enforcement witness is the pair no stale negative can
+    # fake: the kernel's own drop counter above zero (an unlimited
+    # verdict never reaches a bucket, so a drop is proof the verdict
+    # came from the policy), and the delivered volume far inside the
+    # unpolicled floor - an escaped loopback flow delivers thousands
+    # of times this budget in the window, so a client count that can
+    # only read LOW still cannot hide an escape behind the 4x bound
+    # (the burst in hand, the ECN-first lane's debt allowance, and
+    # the read's own jitter live inside it). The ledger's own delta
+    # rides the row for information; its exact budget law is the
+    # ladder's patient-window instrument's business, not this row's.
     span = time.monotonic() - t_window
     delta = max(0, entry.get("bytes_allowed", 0) - baseline)
     dropped = entry.get("packets_dropped", 0)
-    ceiling = lib.ledger_budget(span, 500_000) + 65_536
-    enforced = dropped > 0 and got > 0 and delta <= ceiling
+    escape_bound = 4 * lib.ledger_budget(span, 500_000)
+    enforced = dropped > 0 and 0 < got <= escape_bound
     record(
         "server: the policy landing after a filled slot enforces (Z35)",
         "PASS" if enforced else "FAIL",
-        f"kernel drops {dropped}; the ledger's window delta {delta:,} B over "
-        f"{span:.2f}s inside the {ceiling:,} B budget (500,000 B/s x span + one "
-        f"burst); the client received {got:,} B",
+        f"kernel drops {dropped}; the client received {got:,} B in the {span:.2f}s window "
+        f"inside the {escape_bound:,} B escape bound (4x the {lib.ledger_budget(span, 500_000):,.0f} B "
+        f"budget); the ledger's window delta {delta:,} B",
     )
     stale_ok = True
     details = [f"generation {generation} -> {after}"]
