@@ -3909,9 +3909,15 @@ def pcpu_slot(leaf):
 
 
 def _bpftool_json_objects(text):
-    """bpftool prints one JSON object per entry, comma-separated, and
-    a trailing `Found N elements` prose line — decode the objects in
-    sequence and ignore the prose tail."""
+    """bpftool --json answers one object for a lookup and an array for
+    a dump; a plain (non-JSON) stream of comma-separated objects is
+    still decoded in sequence, so the parser does not depend on the
+    bpftool version's default output shape."""
+    stripped = text.lstrip()
+    if stripped.startswith("["):
+        return json.loads(stripped)
+    if stripped.startswith("{") and stripped.rstrip().endswith("}") and "," not in stripped:
+        return [json.loads(stripped)]
     decoder = json.JSONDecoder()
     objects, i, n = [], 0, len(text)
     while i < n:
@@ -3937,7 +3943,7 @@ def _bpftool_word(field, size):
 
 def _bpftool_run(bpftool, argv):
     try:
-        p = subprocess.run([bpftool, *argv], capture_output=True, text=True, timeout=30)
+        p = subprocess.run([bpftool, "--json", *argv], capture_output=True, text=True, timeout=30)
     except subprocess.TimeoutExpired:
         return None, "bpftool timed out"
     if p.returncode != 0:
