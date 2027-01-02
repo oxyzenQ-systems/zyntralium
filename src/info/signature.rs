@@ -459,8 +459,6 @@ pub(crate) fn identity_of(manifest: &str) -> String {
 pub(crate) struct ProvenanceView {
     /// Full lane-honest manifest text for the `Signature:` line.
     pub manifest: String,
-    /// `Depth-matrix:` line body (fingerprint + status + anchor + layers).
-    pub depth_line: String,
     /// Authors text for the `Copyright:` line.
     pub authors: String,
     /// The runtime-recomputed anchor digest, lowercase hex (no `b3:`
@@ -469,6 +467,36 @@ pub(crate) struct ProvenanceView {
     pub anchor_hex: String,
     /// The full verification verdict: fingerprints + binding + anchor.
     pub verified: bool,
+}
+
+impl ProvenanceView {
+    /// The `Depth-matrix:` line body, the one body line `-V` colors.
+    /// Field order is the contract (tests pin it): `fp=`, `status=`
+    /// (the RUNTIME depths d0-d3 only), `depth-verdict=N/6` (the
+    /// six-depth ladder's count over the SAME single pass — one
+    /// evaluation shared with `zyntralium sig`, so the two surfaces
+    /// cannot disagree; night-critical-estate), `anchor=b3:`, the
+    /// storage `layers=` tokens, the constant coverage hint, and
+    /// `commit-sig=` — the d5 build-time verdict in the canonical
+    /// token set `verified:<keyid>` / `unsigned` / `no-vcs` /
+    /// `refused` (a script gating on FULL provenance checks
+    /// `depth-verdict=6/6`, never `status=` alone).
+    #[must_use]
+    pub fn depth_line(&self, depth_verdict: &str) -> String {
+        let status = if self.verified {
+            "verified"
+        } else {
+            "tampered"
+        };
+        format!(
+            "Depth-matrix: fp={:016x} status={status} depth-verdict={depth_verdict} anchor=b3:{} \
+             layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor \
+             (runtime depths; d4/d5 ride zyntralium sig) commit-sig={}",
+            manifest_fingerprint(),
+            self.anchor_hex,
+            crate::commands::sig_commit_sig::commit_sig_token(super::build::vcs_commit_sig())
+        )
+    }
 }
 
 /// Materialize the provenance layers and verify them, in one pass.
@@ -555,34 +583,9 @@ pub(crate) fn provenance_view() -> ProvenanceView {
     } else {
         "tampered"
     };
-    // night-dragon-fly-4: the line names its own coverage — the -V
-    // matrix carries the RUNTIME-verifiable depths (d0-d3); d4 rides
-    // the object stamps, rendered whole by `zyntralium sig`.
-    // night-focus-1 (P1, the honesty fix): the d5 verdict joins the
-    // line as its own field — the bare state word build/gpg.rs
-    // stamped at build time (`verified:<fpr>` renders as `verified`;
-    // the evidence fpr stays in the `sig` report's D5 row). Without
-    // it, status=verified read as a full-provenance pass while `sig`
-    // exited 1 on an unsigned commit — a script parsing this one line
-    // believed the whole ladder green. The field appends AFTER the
-    // pinned layers suffix, so the line's leading shape stays
-    // byte-stable for the fingerprint-token parsers (signature_tests
-    // splits on the layers= field; smoke.rs pins the full shape):
-    // `status=` covers the runtime depths (d0-d3) only, `commit-sig=`
-    // is the d5 build-time verdict, and a script gating on FULL
-    // provenance checks BOTH fields.
-    let commit_sig = super::build::vcs_commit_sig()
-        .split(':')
-        .next()
-        .unwrap_or("unstamped");
-    let depth_line = format!(
-        "Depth-matrix: fp={active_fp:016x} status={status} anchor=b3:{} layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zyntralium sig) commit-sig={commit_sig}",
-        hex32(&runtime_anchor)
-    );
 
     ProvenanceView {
         manifest,
-        depth_line,
         authors,
         anchor_hex: hex32(&runtime_anchor),
         verified: status == "verified",

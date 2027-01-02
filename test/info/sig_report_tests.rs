@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 use super::*;
-use crate::commands::sig_commit_sig::PINNED_MAINTAINER_KEY_FPR;
+use crate::commands::sig_commit_sig::{
+    PINNED_MAINTAINER_KEY_FPR, commit_signature_is_unbound_class,
+};
 
 #[test]
 fn pristine_build_reports_the_stamped_signature_truth() {
     let (text, verdict) = sig_report();
     // The ladder's honesty law (night-solid-defense-2): the D5
     // row reports the BUILD's own verified verdict, so a tree on
-    // an unsigned main reads FAIL "no GPG signature" (5/6) and
+    // an unsigned main reads refused "no GPG signature" (5/6) and
     // a tree whose HEAD is signed by the pinned maintainer key
     // reads AUTHENTIC 6/6 — both are the pristine truth for
     // their build, and the report must never claim otherwise.
@@ -28,8 +30,7 @@ fn pristine_build_reports_the_stamped_signature_truth() {
         // class — a no-GPG build reads UNSIGNED (the missing
         // provenance link, its own note line), every other
         // failure state stays TAMPERED.
-        let state = commit_signature_state(stamp);
-        if state == "unsigned" {
+        if commit_signature_is_unbound_class(stamp) {
             assert_eq!(verdict, SigVerdict::Unsigned, "{text}");
             assert!(
                 text.contains("SIGNATURE: UNSIGNED (5/6 depths verified)"),
@@ -42,9 +43,16 @@ fn pristine_build_reports_the_stamped_signature_truth() {
             .lines()
             .find(|line| line.starts_with("D5 commit-signature"))
             .unwrap_or_else(|| panic!("the D5 row must exist:\n{text}"));
+        // night-critical-estate: the D5 row word is `refused` for
+        // every non-pass state — never `FAIL` (that word belongs to
+        // the integrity depths' tamper class).
         assert!(
-            d5.contains(" FAIL "),
-            "an unstamped-truth build must fail D5 by name:\n{text}"
+            d5.contains(" refused — "),
+            "an unstamped-truth build must refuse D5 by name:\n{text}"
+        );
+        assert!(
+            !d5.contains(" FAIL "),
+            "the D5 row never prints FAIL:\n{text}"
         );
     }
     for row in [
@@ -160,6 +168,17 @@ fn report_shape_is_stable() {
     assert!(text.contains("verdict: SIGNATURE: "));
     assert!(text.contains("note: the self-hash is a fingerprint"));
     assert!(text.contains("commit      ") && text.contains("build-time  "));
+    // night-critical-estate: the evidence line (by digest, or the
+    // stated absence) and the attestation-ledger line ride every
+    // report — no silent omission.
+    assert!(
+        text.contains("evidence    b3:") || text.contains("evidence    none"),
+        "the evidence line rides the report:\n{text}"
+    );
+    assert!(
+        text.contains("attest-log  N/A — stateless ledger"),
+        "the attest-log line rides the report:\n{text}"
+    );
     assert!(matches!(
         verdict,
         SigVerdict::Authentic | SigVerdict::Unsigned | SigVerdict::Tampered

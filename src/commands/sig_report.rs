@@ -8,7 +8,11 @@
 //! The owner runs sibling tools across the fleet (zejtron and
 //! cosmostrix print the same depth-ladder shape), so `zyntralium sig`
 //! renders the same verdict ladder over zyntralium's own provenance
-//! layers:
+//! layers. The ladder itself — the six rows, the pass count, the
+//! verdict class — is evaluated ONCE in src/info/sig_ladder.rs and
+//! shared with the `-V` report's `depth-verdict=` field
+//! (night-critical-estate: the two surfaces can no longer disagree
+//! about what "verified" means); this module renders it:
 //!
 //!   D0  runtime-identity — the lane-honest masked manifest
 //!       materializes and carries the marker and the identity shape.
@@ -19,23 +23,32 @@
 //!   D3  binary-self-hash — blake3 over the running executable image.
 //!   D4  object-integrity — blake3 over each embedded eBPF object,
 //!       compared against the digest build.rs stamped into the binary
-//!       at build time (night-depth-hardening-Z2). The binary proves
-//!       the kernel programs it carries are the ones its build pinned
-//!       (the source-built bytes or the ebpf-prebuilt manifest's pins,
-//!       per lane) — an object patched inside the artifact fails by
-//!       name and the verdict goes TAMPERED. This is the camera's own
-//!       seal: D0-D2 prove the ownership claim, D3 the whole image,
-//!       D4 the ring-0 payload specifically — the most sensitive asset
-//!       in the binary, running in kernel space.
+//!       at build time (night-depth-hardening-Z2), then the proof
+//!       pack against the build's seal and the certified pin
+//!       (night-frontier-Z21, night-critical-estate). The binary
+//!       proves the kernel programs it carries are the ones its build
+//!       pinned — an object patched inside the artifact fails by
+//!       name. This is the camera's own seal: D0-D2 prove the
+//!       ownership claim, D3 the whole image, D4 the ring-0 payload
+//!       specifically — the most sensitive asset in the binary.
 //!   D5  commit-signature — the commit the binary claims is GPG-
 //!       signed by the PINNED maintainer key, verified at build time
 //!       against the repo's own pinned public key in an isolated
-//!       keyring (night-solid-defense-2; the policy lives in
-//!       [`sig_commit_sig`]). This is the row that binds the provenance
-//!       claim to the release channel: with the maintainer key verified
-//!       out-of-band and releases cut from signed tags, D5 closes the
-//!       key → tag → commit → binary chain — the binary swapped on the
-//!       wire can no longer replay its claims unanswered.
+//!       keyring (night-solid-defense-2) — or, when the build had no
+//!       VCS checkout, the embedded commit-sig evidence verified the
+//!       same way (night-critical-estate). This is the row that binds
+//!       the provenance claim to the release channel: with the
+//!       maintainer key verified out-of-band and releases cut from
+//!       signed tags, D5 closes the key → tag → commit → binary chain.
+//!
+//! # Row words (night-critical-estate)
+//!
+//! `pass` when a depth verified. `FAIL` for the integrity depths'
+//! tamper class (a patched object, a drifted pack, a broken anchor).
+//! `refused` for every non-pass state of the commit-signature depth:
+//! an unsigned commit, a foreign key, a stale or forged evidence
+//! file, a build with no VCS — the depth did not verify and the
+//! report says so in the word the contract names.
 //!
 //! Numbering note (the cosmostrix contract, kept verbatim): the
 //! D0-D3 depth rows are the VERIFICATION depths the sibling tools
@@ -44,19 +57,19 @@
 //! binding, the supply-chain layer no sibling carries yet). The
 //! `-V` Depth-matrix line's d0:-d3: tokens are the four STORAGE
 //! layers (masked manifests, masked authors, FNV fingerprints,
-//! blake3 anchor) — a different axis, and the object-digest stamps
-//! and the commit-signature stamp ride no -V token: they are
-//! build-time seals reported through this ladder. The two numbering
-//! systems are documented here so a reader never has to guess which
-//! axis a `D2` refers to.
+//! blake3 anchor) — a different axis; the `-V` line carries the
+//! ladder's COUNT (`depth-verdict=N/6`) and the D5 state token
+//! (`commit-sig=`), while the per-row sentences ride this report
+//! alone. The two numbering systems are documented here so a reader
+//! never has to guess which axis a `D2` refers to.
 //!
 //! The first three depths are the `-V` Depth-matrix line rendered per
 //! depth; they reuse [`provenance_view`]'s single pass (the invariant
 //! documented in `src/info/signature.rs` — the report shows exactly
 //! the bytes the integrity folds verify). D3, D4 and D5 are exclusive
-//! to this command: D3 reads the whole image, D4 hashes the embedded
-//! kernel objects, D5 reports the build-time commit-signature
-//! verdict, and none of the three belongs on the `-V` path.
+//! to this command's DETAIL: D3 reads the whole image, D4 hashes the
+//! embedded kernel objects, D5 reports the build-time commit-signature
+//! verdict.
 //!
 //! # Honest limits of D3
 //!
@@ -71,192 +84,34 @@
 //! # Exit contract
 //!
 //! The report exits 1 on any non-Authentic verdict
-//! ([`SigVerdict::Tampered`] and, since night-dragon-fly-4,
-//! [`SigVerdict::Unsigned`] — the any-failed-depth contract names the
-//! exit, not the verdict class) — this tree's
-//! runtime-fatal code (clap usage errors exit 2, runtime failures exit
-//! 1; the sibling tools gate on their own code under the same law) —
-//! so a script can gate on the verdict without parsing the text. The
-//! report itself stays side-effect free; the dispatcher flushes before
-//! the hard exit because the verdict IS the error surface and a
-//! swallowed buffer would hide it.
-
-use std::io::Read;
+//! ([`SigVerdict::Tampered`] and [`SigVerdict::Unsigned`] — the
+//! any-failed-depth contract names the exit, not the verdict class) —
+//! this tree's runtime-fatal code (clap usage errors exit 2, runtime
+//! failures exit 1; the sibling tools gate on their own code under the
+//! same law) — so a script can gate on the verdict without parsing
+//! the text. The report itself stays side-effect free; the dispatcher
+//! flushes before the hard exit because the verdict IS the error
+//! surface and a swallowed buffer would hide it.
 
 // The provenance lane's surface functions ride info's pub(crate)
 // re-exports (the modules themselves stay private to info — one
 // import point per the tree's visibility discipline).
 use crate::info::{
-    build_hash, build_time, identity_of, manifest_fingerprint, provenance_view, vcs_commit_sig,
+    build_hash, build_time, commit_evidence_b3, commit_evidence_commit, commit_evidence_intact,
+    commit_evidence_present, commit_evidence_signer_keyid, commit_evidence_source_tree_b3,
+    commit_evidence_timestamp, identity_of, manifest_fingerprint, provenance_view,
 };
 use crate::output::brand_bold;
 
-use super::sig_commit_sig::{commit_signature_state, commit_signature_verdict};
-
-/// Verdict of the depth ladder.
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum SigVerdict {
-    /// Every depth passed.
-    Authentic,
-    /// The commit-signature depth is the ONE failure and its stamp
-    /// state is `unsigned` (night-dragon-fly-4): a missing GPG
-    /// binding is a missing provenance link, not a modification —
-    /// every integrity depth above verifies. Still exits 1 (the
-    /// documented any-failed-depth contract).
-    Unsigned,
-    /// At least one depth failed; the report names which.
-    Tampered,
-}
-
-/// One rendered depth row: `D{n} <name>  {pass|FAIL} — {detail}`.
-struct DepthRow {
-    name: &'static str,
-    passed: bool,
-    detail: String,
-}
-
-/// blake3 over the running executable image, read in chunks (the
-/// release artifact is a multi-MB musl binary; streaming keeps the
-/// allocation flat). `Err` names the failure honestly (unreadable
-/// image, mid-read error) and fails the depth instead of guessing.
-fn binary_self_hash() -> Result<String, String> {
-    let path =
-        std::env::current_exe().map_err(|e| format!("cannot locate the running image: {e}"))?;
-    let mut file =
-        std::fs::File::open(&path).map_err(|e| format!("cannot open {}: {e}", path.display()))?;
-    let mut hasher = blake3::Hasher::new();
-    let mut buf = [0u8; 64 * 1024];
-    let mut total = 0usize;
-    loop {
-        let n = file
-            .read(&mut buf)
-            .map_err(|e| format!("read error on {}: {e}", path.display()))?;
-        if n == 0 {
-            break;
-        }
-        hasher.update(&buf[..n]);
-        total += n;
-    }
-    if total == 0 {
-        return Err("image is empty".to_string());
-    }
-    let digest = hasher.finalize();
-    let mut hex = String::with_capacity(64);
-    for byte in digest.as_bytes() {
-        hex.push_str(&format!("{byte:02x}"));
-    }
-    Ok(hex)
-}
-
-/// night-depth-hardening-Z2: one embedded object's identity check —
-/// blake3 over the exact bytes the binary embeds, against the digest
-/// build.rs stamped at build time. Pure, so the tamper test can drive
-/// it with a flipped byte and the D4 row can render its verdict. `Ok`
-/// carries the digest; `Err` names the object AND both hashes — a
-/// tampered artifact answers "which object and what drift", never a
-/// bare false. Feature-gated: the mechanism exists only where the
-/// embedded objects do (the dormant build has no camera to audit).
-#[cfg(feature = "ebpf")]
-fn object_matches_digest(name: &str, bytes: &[u8], pinned: &str) -> Result<String, String> {
-    let hex = blake3::hash(bytes).to_hex().to_string();
-    if hex == pinned {
-        Ok(hex)
-    } else {
-        Err(format!(
-            "object {name} hashes to b3:{hex} but the build stamped b3:{pinned} — the \
-             embedded kernel program is not the one the build pinned"
-        ))
-    }
-}
-
-/// D4 object-integrity (night-depth-hardening-Z2): verify every
-/// embedded eBPF object against its build-time digest stamp. A
-/// full-life build checks both objects; the dormant lane carries no
-/// objects and says so instead of passing silently. The stamps ride
-/// `option_env!` with a fail-closed missing case (the estate's
-/// build-stamp convention — `src/info/build.rs`): a build whose
-/// script failed to stamp produces a binary whose D4 depth FAILS with
-/// the reason named — an unsealed camera is an unverified camera,
-/// never a silent pass.
-#[cfg(feature = "ebpf")]
-fn object_integrity() -> (bool, String) {
-    let checks: [(&str, &[u8], Option<&str>); 2] = [
-        (
-            "zyntralium-observer",
-            crate::ebpf::loader::OBSERVER_ELF,
-            option_env!("ZYNTRALIUM_EBPF_OBJ_DIGEST_OBSERVER"),
-        ),
-        (
-            "zyntralium-limiter",
-            crate::ebpf::limiter::types::LIMITER_ELF,
-            option_env!("ZYNTRALIUM_EBPF_OBJ_DIGEST_LIMITER"),
-        ),
-    ];
-    let mut all_ok = true;
-    let mut parts = Vec::with_capacity(checks.len());
-    for (name, bytes, pinned) in checks {
-        match pinned {
-            Some(pinned) => match object_matches_digest(name, bytes, pinned) {
-                Ok(hex) => parts.push(format!("{name} b3:{hex}")),
-                Err(problem) => {
-                    all_ok = false;
-                    parts.push(problem);
-                }
-            },
-            None => {
-                all_ok = false;
-                parts.push(format!(
-                    "{name}: no build-time digest stamp — fail-closed, the camera \
-                     carries no seal to verify"
-                ));
-            }
-        }
-    }
-    // night-frontier-Z21 (the proof-carrying release): the D4 row's
-    // second half — the proof pack (the census/budget/theorem JSONs)
-    // re-verified against the build's `ZYNTRALIUM_PROOF_PACK` seal. The
-    // pack is repo evidence, not eBPF evidence, so this half rides no
-    // feature gate; a pack edited after the build answers by name.
-    let (pack_ok, pack_detail) = proof_pack_integrity();
-    (
-        all_ok && pack_ok,
-        format!("{}; {pack_detail}", parts.join("; ")),
-    )
-}
-
-/// The dormant lane's honest D4: no embedded objects exist, so there
-/// is nothing to verify and nothing to hide — the row passes with the
-/// reason stated, never with a fake seal.
-#[cfg(not(feature = "ebpf"))]
-fn object_integrity() -> (bool, String) {
-    // night-frontier-Z21 (the proof-carrying release): the proof pack
-    // is repo evidence, not eBPF evidence — a dormant build carries
-    // the same proofs a source-built one does, so the pack row runs
-    // for every lane. The two halves are computed separately so the
-    // eBPF half keeps its own cfg and this one rides no feature.
-    let (objects_ok, objects_detail) = (
-        true,
-        "dormant lane — no embedded eBPF objects to seal".to_string(),
-    );
-    let (pack_ok, pack_detail) = proof_pack_integrity();
-    (
-        objects_ok && pack_ok,
-        format!("{objects_detail}; {pack_detail}"),
-    )
-}
-
-/// night-frontier-Z21 (the proof-carrying release): the D4 row's
-/// second half — the proof pack re-verified against the build's
-/// seal. The full law lives in src/info/proof_pack.rs (the canonical
-/// digest, the resolution order, the fail-closed cases); this is
-/// the row's adapter, feature-independent (the pack is repo
-/// evidence, not eBPF evidence).
-fn proof_pack_integrity() -> (bool, String) {
-    match crate::info::proof_pack_verdict() {
-        Ok(detail) => (true, detail),
-        Err(problem) => (false, problem),
-    }
-}
+pub(crate) use crate::info::sig_ladder::{SigVerdict, evaluate};
+// The ladder's readers the report's own tests exercise (the test
+// module rides `use super::*`; the definitions have one home). The
+// bin build never calls them directly, so the re-exports are
+// test-gated — the -D warnings law.
+#[cfg(test)]
+pub(crate) use crate::info::sig_ladder::binary_self_hash;
+#[cfg(all(test, feature = "ebpf"))]
+pub(crate) use crate::info::sig_ladder::object_matches_digest;
 
 /// Run the six-depth ladder and render the full report block.
 ///
@@ -272,101 +127,22 @@ fn proof_pack_integrity() -> (bool, String) {
 #[must_use]
 pub(crate) fn sig_report() -> (String, SigVerdict) {
     let view = provenance_view();
-
-    // D0: the lane-honest manifest materialized and carries the
-    // identity shape (marker + identity, yearless since
-    // night-ux-orion-3).
+    let ladder = evaluate(&view);
     let identity = identity_of(&view.manifest);
-    let d0_shape_ok = !identity.is_empty();
-
-    // D1: the authors layer materialized and binds to the identity.
-    // identity_of renders the clean core (the defensive trailing-year
-    // strip never fires on the yearless truths), so the binding
-    // compares against it directly - the inline year strip was a
-    // second, drift-prone copy of that law.
-    let binding_ok = !identity.is_empty() && view.authors.starts_with(&identity);
-
-    // D2: the cryptographic anchor (already recomputed in the same
-    // single pass that produced the display bytes — `verified` folds
-    // fingerprints, binding, and anchor).
-    let anchor_ok = view.verified;
-
-    // D3: the running image's own blake3 fingerprint.
-    let self_hash = binary_self_hash();
-
-    // D4: the embedded kernel programs' own identities against the
-    // build's digest stamps (night-depth-hardening-Z2). The stamps are
-    // compile-time env; the bytes are the embedded objects — the
-    // runtime re-hash is the binary auditing its own ring-0 payload.
-    let (objects_ok, objects_detail) = object_integrity();
-
-    // D5: the commit-signature binding (night-solid-defense-2). The
-    // stamp is the build's own verified verdict over the claimed
-    // commit; the policy (pinned fingerprint, honest sentences for
-    // every state) lives in sig_commit_sig.rs.
-    let sig_stamp = vcs_commit_sig();
-    let (sig_ok, sig_detail) = commit_signature_verdict(sig_stamp, build_hash());
-    let sig_state = commit_signature_state(sig_stamp);
-
-    let rows = [
-        DepthRow {
-            name: "runtime-identity",
-            passed: d0_shape_ok,
-            detail: identity.clone(),
-        },
-        DepthRow {
-            name: "embedded-marker",
-            passed: binding_ok,
-            detail: "the masked authors layer binds to the manifest identity".to_string(),
-        },
-        DepthRow {
-            name: "anchor-integrity",
-            passed: anchor_ok,
-            detail: format!("b3:{} recomputes from the masked payload", view.anchor_hex),
-        },
-        DepthRow {
-            name: "binary-self-hash",
-            passed: self_hash.is_ok(),
-            detail: match &self_hash {
-                Ok(hex) => format!("b3:{hex}"),
-                Err(e) => format!("unavailable: {e}"),
-            },
-        },
-        DepthRow {
-            name: "object-integrity",
-            passed: objects_ok,
-            detail: objects_detail,
-        },
-        DepthRow {
-            name: "commit-signature",
-            passed: sig_ok,
-            detail: sig_detail,
-        },
-    ];
-
-    let depths_passed = rows.iter().filter(|r| r.passed).count();
-    // night-dragon-fly-4: the verdict splits the unsigned class out
-    // of TAMPERED — an unsigned commit is a missing provenance link,
-    // not a modification (the live battery's own find: a pristine
-    // local build read "SIGNATURE: TAMPERED" for a plain no-GPG
-    // commit). UNSIGNED fires only when the commit-signature depth
-    // is the ONE failure and the stamp state says `unsigned`; any
-    // integrity-depth failure, a foreign key, or a failed
-    // cryptographic check stays TAMPERED — those are tampering-class,
-    // not absent-provenance-class.
-    let verdict = if depths_passed == rows.len() {
-        SigVerdict::Authentic
-    } else if depths_passed + 1 == rows.len() && !sig_ok && sig_state == "unsigned" {
-        SigVerdict::Unsigned
-    } else {
-        SigVerdict::Tampered
-    };
 
     let mut text = String::new();
     text.push_str(&brand_bold("━━━ zyntralium signature — depth matrix ━━━"));
     text.push('\n');
-    for (i, row) in rows.iter().enumerate() {
-        let status = if row.passed { "pass" } else { "FAIL" };
+    for (i, row) in ladder.rows.iter().enumerate() {
+        // The row word: the commit-signature depth refuses, the
+        // integrity depths FAIL (the contract docs/PROVENANCE.md
+        // records — a reader never has to infer which class a
+        // non-pass row is from its sentence).
+        let status = match (row.passed, row.name) {
+            (true, _) => "pass",
+            (false, "commit-signature") => "refused",
+            (false, _) => "FAIL",
+        };
         text.push_str(&format!(
             "D{} {:<18} {} — {}\n",
             i, row.name, status, row.detail
@@ -388,20 +164,49 @@ pub(crate) fn sig_report() -> (String, SigVerdict) {
     text.push_str(&format!("anchor      b3:{}\n", view.anchor_hex));
     text.push_str(&format!("commit      {}\n", build_hash()));
     text.push_str(&format!("build-time  {}\n", build_time()));
+    // night-critical-estate: the commit-sig evidence the binary
+    // carries — the blob's digest (the value an out-of-band consumer
+    // compares against `b3sum assets/gpg/commit-sig.evidence` in the
+    // signed source tree) and the stamped fields a consumer checks
+    // against the signed commit: which commit, which signer, which
+    // source tree, signed when. None rode the build: said so, never
+    // omitted.
+    if commit_evidence_present() {
+        let state = if commit_evidence_intact() {
+            "intact"
+        } else {
+            "PATCHED — does not hash to its build-time digest"
+        };
+        text.push_str(&format!(
+            "evidence    b3:{} commit {} signer {} tree b3:{} signed {} ({state})\n",
+            commit_evidence_b3(),
+            commit_evidence_commit().unwrap_or("unparseable"),
+            commit_evidence_signer_keyid().unwrap_or("unknown"),
+            commit_evidence_source_tree_b3().unwrap_or("unknown"),
+            commit_evidence_timestamp().unwrap_or("unknown"),
+        ));
+    } else {
+        text.push_str("evidence    none — no commit-sig evidence rode this build\n");
+    }
+    // night-critical-estate: no attestation ledger exists in this
+    // tree (no sigstore/DSSE records, no countersigned log) — the
+    // row says so instead of implying one.
+    text.push_str("attest-log  N/A — stateless ledger\n");
     text.push('\n');
+    let depths_passed = ladder.depths_passed();
     text.push_str(&format!(
         "verdict: SIGNATURE: {} ({depths_passed}/{} depths verified)\n",
-        match verdict {
+        match ladder.verdict {
             SigVerdict::Authentic => "AUTHENTIC",
             SigVerdict::Unsigned => "UNSIGNED",
             SigVerdict::Tampered => "TAMPERED",
         },
-        rows.len()
+        ladder.rows.len()
     ));
     // night-dragon-fly-4: the unsigned class carries its own note —
     // the verdict names the missing link honestly, and the self-hash
     // note below stays the closing line for every verdict.
-    if verdict == SigVerdict::Unsigned {
+    if ladder.verdict == SigVerdict::Unsigned {
         text.push_str(
             "note: an unsigned commit is a missing provenance link, not a\n\
              modification — every integrity depth above verifies; releases\n\
@@ -414,7 +219,7 @@ pub(crate) fn sig_report() -> (String, SigVerdict) {
     // used to carry was the census's only output-hygiene catch.
     text.push_str("published release hash; it cannot embed its own digest.");
 
-    (text, verdict)
+    (text, ladder.verdict)
 }
 
 /// Print the report (the `sig` dispatch calls this, then exits 1 on

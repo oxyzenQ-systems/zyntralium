@@ -273,7 +273,14 @@ fn provenance_view_shape_is_stable() {
         view.manifest.ends_with("rezky_nightky (oxyzenQ)"),
         "manifest ends with the owner identity"
     );
-    let depth = &view.depth_line;
+    // night-critical-estate: the line is a method over the view —
+    // the ladder's count is the caller's (the -V report passes its
+    // own evaluation; the shape pins below are count-independent).
+    let depth = &view.depth_line("6/6");
+    assert!(
+        depth.contains(" status=verified depth-verdict=6/6 anchor=b3:"),
+        "the count field sits between status and anchor: {depth}"
+    );
     assert!(depth.starts_with("Depth-matrix: fp="), "depth line shape");
     assert!(
         depth.contains(" status=verified "),
@@ -305,26 +312,18 @@ fn provenance_view_shape_is_stable() {
             .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
     );
     // night-focus-1 (P1): the d5 commit-signature verdict rides the
-    // same line as its own field — the bare stamp word (the evidence
-    // fpr stays in the `sig` report's D5 row), one of the states
-    // build/gpg.rs stamps. A script gating on FULL provenance reads
-    // this field beside `status=`, never instead of it.
+    // same line as its own field; night-critical-estate narrowed it
+    // to the canonical token set — `verified:<keyid>`, `unsigned`,
+    // `no-vcs`, or `refused` (the stamp's finer states and the
+    // evidence fpr stay in the `sig` report's D5 row). A script
+    // gating on FULL provenance reads `depth-verdict=` beside
+    // `status=`, never `status=` instead of it.
     let commit_sig = depth
         .split(" commit-sig=")
         .nth(1)
         .expect("commit-sig field present");
     assert!(
-        [
-            "verified",
-            "wrong-key",
-            "no-key",
-            "bad-signature",
-            "unsigned",
-            "no-vcs",
-            "unavailable",
-            "unstamped",
-        ]
-        .contains(&commit_sig),
-        "commit-sig carries a bare stamp state word, got: {commit_sig}"
+        ["verified:9877FF11433117A3", "unsigned", "no-vcs", "refused",].contains(&commit_sig),
+        "commit-sig carries a canonical token, got: {commit_sig}"
     );
 }

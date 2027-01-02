@@ -282,19 +282,25 @@ fn test_version() {
             && depth.contains(
                 "layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor"
             )
-            && depth.contains("(runtime depths; d4 rides zyntralium sig)"),
+            && depth.contains("(runtime depths; d4/d5 ride zyntralium sig)"),
         "Depth-matrix line must carry the verified shape, got: {depth}"
     );
-    // night-focus-1: the d5 commit-signature state rides the same
-    // line as its own field — the bare stamp word (never the
-    // evidence fpr), whatever the building HEAD's signature is.
+    // night-critical-estate: the six-depth count rides the line as
+    // `depth-verdict=N/6`, and the d5 commit-signature state rides
+    // the same line in the canonical token set — `verified:<keyid>`,
+    // `unsigned`, `no-vcs`, or `refused` — whatever the building
+    // HEAD's signature is.
+    assert!(
+        depth.contains(" depth-verdict=") && depth.contains("/6 "),
+        "Depth-matrix line must carry the ladder count, got: {depth}"
+    );
     let commit_sig = depth
         .split(" commit-sig=")
         .nth(1)
         .expect("commit-sig field present");
     assert!(
-        !commit_sig.is_empty() && !commit_sig.contains(' '),
-        "commit-sig carries one bare state word, got: {commit_sig}"
+        ["verified:9877FF11433117A3", "unsigned", "no-vcs", "refused"].contains(&commit_sig),
+        "commit-sig carries a canonical token, got: {commit_sig}"
     );
     assert!(
         stdout.contains("zyntralium: v")

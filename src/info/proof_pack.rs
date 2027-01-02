@@ -33,6 +33,23 @@
 //! not re-run the theorems. The solver verdicts stay the CI lanes'
 //! own; this is the release-side binding of "the evidence I carry is
 //! the evidence those lanes certified".
+//!
+//! night-critical-estate: THE EMBEDDED PACK. The resolution order
+//! above had one hole a crates.io install fell straight through — the
+//! binary lands in `~/.cargo/bin` and no `proof-pack/` or
+//! `scripts/supermassive/` sits anywhere beside it, so the D4 pack
+//! half answered "no proof pack found" on the very channel most
+//! users install through. The five members now compile INTO the
+//! binary (`include_bytes!`, the tarball already carries them for the
+//! build stamp) and the embedded pack is verified on EVERY lane: its
+//! canonical digest must equal the build's seal (`ZYNTRALIUM_PROOF_PACK`
+//! — a patched blob refuses by name) AND the certified pin
+//! ([`PROOF_PACK_B3_EXPECTED`] — a build from a tree whose pack moved
+//! without the pin refuses too; scripts/gates/check-proof-pack-parity.sh
+//! keeps the pin equal to the live pack). An on-disk pack, when one
+//! IS found, is verified in addition — a pack edited beside the
+//! binary still answers by name; a binary with no pack beside it
+//! carries its own and says so.
 
 use std::path::{Path, PathBuf};
 
@@ -47,6 +64,80 @@ pub(crate) const PACK_MEMBERS: [&str; 5] = [
     "verifier-subprogram-shape.json",
     "verifier-theorem-ledger.json",
 ];
+
+/// The certified pack pin (night-critical-estate): the canonical
+/// digest of the pack the release certified — the value the live
+/// tree's five members digest to, recomputed by the parity gate on
+/// every push and pinned here so a binary built from a tree whose
+/// pack moved without the pin refuses by name. The published v80.8.1
+/// release pack digested to
+/// `f776d3dec41bcf1cbd596bfd4ebbc3e7b3d1101be742e4f30954f129e7dc4a19`
+/// (docs/PROVENANCE.md records the lineage); three members moved with
+/// the research rungs since, and this pin names what THIS tree
+/// carries — never a value borrowed from an earlier release.
+pub(crate) const PROOF_PACK_B3_EXPECTED: &str =
+    "c4ad3903b3746922ad13a7571dec830fe5935621bfba80975a245b0892ff730b";
+
+/// The embedded pack: the five members compiled into the binary, in
+/// the law's fixed order. `PACK_MEMBERS` names them; this carries
+/// their bytes — the two must agree member for member (the test
+/// below pins the agreement, so a member renamed on one side fails
+/// the unit run, not a user's `sig`).
+const EMBEDDED_PACK: [(&str, &[u8]); 5] = [
+    (
+        "verifier-atomic-shape.json",
+        include_bytes!("../../scripts/supermassive/verifier-atomic-shape.json"),
+    ),
+    (
+        "verifier-budget-ledger.json",
+        include_bytes!("../../scripts/supermassive/verifier-budget-ledger.json"),
+    ),
+    (
+        "verifier-ordering-shape.json",
+        include_bytes!("../../scripts/supermassive/verifier-ordering-shape.json"),
+    ),
+    (
+        "verifier-subprogram-shape.json",
+        include_bytes!("../../scripts/supermassive/verifier-subprogram-shape.json"),
+    ),
+    (
+        "verifier-theorem-ledger.json",
+        include_bytes!("../../scripts/supermassive/verifier-theorem-ledger.json"),
+    ),
+];
+
+/// The embedded members as the digest law's input shape (owned
+/// copies — the law's signature is the same for on-disk and embedded
+/// packs, one function, one framing).
+pub(crate) fn embedded_pack_members() -> Vec<(String, Vec<u8>)> {
+    EMBEDDED_PACK
+        .iter()
+        .map(|(name, bytes)| ((*name).to_string(), bytes.to_vec()))
+        .collect()
+}
+
+/// The certified pin: the pack's digest must equal the pin the
+/// release certified, not merely the seal its own build computed.
+pub(crate) fn certify(hex: &str) -> Result<(), String> {
+    if hex == PROOF_PACK_B3_EXPECTED {
+        Ok(())
+    } else {
+        Err(format!(
+            "the proof pack hashes to b3:{hex} but the certified pin is \
+             b3:{PROOF_PACK_B3_EXPECTED} — this build sealed a pack the release did \
+             not certify (scripts/gates/check-proof-pack-parity.sh owns the pin)"
+        ))
+    }
+}
+
+/// One pack's full verification: the digest against the build's
+/// seal, then the certified pin. Shared by the on-disk and the
+/// embedded lanes (one law, one framing).
+fn verify_members(members: &[(String, Vec<u8>)], stamped: &str) -> Result<String, String> {
+    let hex = verify_pack_digest(members, stamped)?;
+    certify(&hex)?;
+    Ok(hex)
+}
 
 /// The canonical digest law, the build tree's twin (the framing is
 /// specified once, in build/proof_pack.rs's header; this function is
@@ -110,7 +201,7 @@ fn verify_pack_at(dir: &Path, stamped: &str) -> Result<String, String> {
         })?;
         members.push((name.to_string(), content));
     }
-    let hex = verify_pack_digest(&members, stamped)?;
+    let hex = verify_members(&members, stamped)?;
     Ok(format!(
         "the proof pack re-verified: b3:{hex} over {} members ({})",
         members.len(),
@@ -137,12 +228,17 @@ pub(crate) fn verify_pack_digest(
     }
 }
 
-/// The D4 proof-pack row's verdict. Resolution order per the module
-/// header; every failure names the path it could not verify. The
-/// stamp is compile-time env with a fail-closed missing case (the
-/// estate's build-stamp convention): a build whose script failed to
-/// stamp produces a binary whose proof-pack depth FAILS — an
-/// unsealed pack is an unverified pack.
+/// The D4 proof-pack row's verdict. The embedded pack is verified on
+/// EVERY lane first (night-critical-estate: the binary vouches for
+/// the evidence it carries, wherever it was installed from); an
+/// on-disk pack is verified in addition when the resolution order
+/// finds one (release layout, then the checkout layout — the first
+/// existing candidate decides, pass or fail). Every failure names the
+/// path or the member it could not verify. The stamp is compile-time
+/// env with a fail-closed missing case (the estate's build-stamp
+/// convention): a build whose script failed to stamp produces a
+/// binary whose proof-pack depth FAILS — an unsealed pack is an
+/// unverified pack.
 pub(crate) fn proof_pack_verdict() -> Result<String, String> {
     let stamped = match option_env!("ZYNTRALIUM_PROOF_PACK") {
         Some(s) => s,
@@ -154,47 +250,42 @@ pub(crate) fn proof_pack_verdict() -> Result<String, String> {
             );
         }
     };
+    // Lane 1: the embedded pack.
+    let embedded_hex = verify_members(&embedded_pack_members(), stamped)
+        .map_err(|problem| format!("the embedded proof pack did not re-verify: {problem}"))?;
+    let embedded_detail = format!(
+        "the embedded proof pack re-verified: b3:{embedded_hex} over {} members",
+        PACK_MEMBERS.len()
+    );
+    // Lane 2: an on-disk pack, when one is found.
     let exe =
         std::env::current_exe().map_err(|e| format!("cannot locate the running image: {e}"))?;
     let Some(exe_dir) = exe.parent() else {
         return Err("the running image has no parent directory".to_string());
     };
     let dirs = candidate_pack_dirs(exe_dir);
-    let mut last_err = String::new();
     for dir in &dirs {
         // A directory that does not exist is a candidate skipped, not
         // an error — the next layout may hold the pack. A directory
-        // that exists but fails to verify is an error, recorded and
-        // carried (the loop never masks it with a later success:
-        // the first directory that exists but does not verify wins
-        // the verdict below only if no other candidate verifies).
+        // that exists decides the lane: it verifies, or its failure is
+        // the verdict (never masked by a later candidate).
         if !dir.is_dir() {
             continue;
         }
-        match verify_pack_at(dir, stamped) {
-            Ok(detail) => return Ok(detail),
-            Err(problem) => {
-                if last_err.is_empty() {
-                    last_err = format!("at {}: {problem}", dir.display());
-                }
-            }
-        }
-        last_err = format!(
-            "the pack found {} did not re-verify: {} (no later candidate verified)",
-            dir.display(),
-            last_err
-        );
-        break;
+        let on_disk = verify_pack_at(dir, stamped).map_err(|problem| {
+            format!(
+                "the pack found at {} did not re-verify: {problem} (no later candidate \
+                 was consulted)",
+                dir.display()
+            )
+        })?;
+        return Ok(format!("{embedded_detail}; {on_disk}"));
     }
-    Err(if last_err.is_empty() {
-        format!(
-            "no proof pack found — looked for proof-pack/ beside the binary and \
-             scripts/supermassive/ in the checkout ({} candidates)",
-            dirs.len()
-        )
-    } else {
-        last_err
-    })
+    Ok(format!(
+        "{embedded_detail} (no on-disk pack beside the binary or in the checkout — {} \
+         candidates looked; the binary carries its own evidence)",
+        dirs.len()
+    ))
 }
 
 #[cfg(test)]
@@ -272,5 +363,47 @@ mod tests {
         assert!(saw_missing, "at least one candidate must be absent here");
         std::fs::remove_dir_all(&tmp).ok();
         let _ = std::fs::remove_dir_all(tmp.join("proof-pack"));
+    }
+
+    /// night-critical-estate: the embedded pack IS the certified pack
+    /// — its canonical digest equals the pin, so the runtime's second
+    /// comparison (beyond the build's own seal) is anchored to the
+    /// bytes the binary actually carries. The parity gate keeps the
+    /// pin equal to the live files; this test keeps it equal to the
+    /// embedded copy (the two drift together only if the gate and the
+    /// test both fail, which is the point of having both).
+    #[test]
+    fn the_embedded_pack_is_the_certified_pack() {
+        let digest = canonical_pack_digest(&embedded_pack_members());
+        assert_eq!(
+            digest, PROOF_PACK_B3_EXPECTED,
+            "the embedded pack must digest to the certified pin (a moved pack needs \
+             the pin re-cut: scripts/gates/check-proof-pack-parity.sh)"
+        );
+        assert!(certify(&digest).is_ok());
+    }
+
+    /// night-critical-estate: a digest that is not the pin refuses by
+    /// name, naming both digests — a build from a tree whose pack
+    /// moved without the pin is refused, never passed on its own
+    /// seal alone.
+    #[test]
+    fn the_certified_pin_refuses_a_moved_pack_by_name() {
+        let foreign = "0".repeat(64);
+        let err = certify(&foreign).expect_err("a foreign digest must refuse");
+        assert!(err.contains(&foreign), "names the pack's digest: {err}");
+        assert!(err.contains(PROOF_PACK_B3_EXPECTED), "names the pin: {err}");
+    }
+
+    /// The embedded copy and the member list agree member for member:
+    /// a member renamed on one side fails here, never a user's `sig`.
+    #[test]
+    fn the_embedded_pack_names_the_pack_members_in_order() {
+        for (i, (name, _)) in EMBEDDED_PACK.iter().enumerate() {
+            assert_eq!(
+                *name, PACK_MEMBERS[i],
+                "member {i} drifted between the list and the bytes"
+            );
+        }
     }
 }

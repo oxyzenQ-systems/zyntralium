@@ -15,17 +15,37 @@
 /// that lane through the re-exports below; the capability doctor
 /// serializes [`BuildInfo`] directly.
 mod build;
+// night-critical-estate: the embedded commit-sig evidence — the
+// registry-build lane of the D5 depth (the build verifies the signed
+// commit object against the pinned key without git; this module
+// embeds the verified bytes and their fields and checks the blob's
+// integrity at runtime). The build-time twin lives in build/evidence.rs.
+mod commit_evidence;
 // night-frontier-Z21 (the proof-carrying release): the runtime side
-// of the proof pack's digest seal — resolves the pack (release
-// layout first, the checkout second), recomputes the canonical
-// digest, and hands the sig ladder's object-integrity depth its
-// proof-pack verdict. The build-time twin lives in build/proof_pack.rs.
+// of the proof pack's digest seal — resolves the pack (embedded on
+// every lane, then the release layout, then the checkout),
+// recomputes the canonical digest, and hands the sig ladder's
+// object-integrity depth its proof-pack verdict. The build-time twin
+// lives in build/proof_pack.rs.
 mod proof_pack;
+// night-critical-estate: the six-depth ladder, evaluated once and
+// rendered twice (`zyntralium sig` renders every row; the `-V`
+// report renders the count and the d5 token). pub(crate): the sig
+// report re-exports its surface for the report's own tests, and the
+// D5 policy it reads lives in commands/sig_commit_sig.rs.
+pub(crate) mod sig_ladder;
 mod signature;
 
 pub use build::BuildInfo;
 pub use build::VERSION;
 pub(crate) use build::{build_hash, build_label, build_time, vcs_commit_sig};
+// night-critical-estate: the sig report's evidence line and the D5
+// policy's integrity check read the embedded evidence through these
+// re-exports (one import point per the tree's visibility discipline).
+pub(crate) use commit_evidence::{
+    commit_evidence_b3, commit_evidence_commit, commit_evidence_intact, commit_evidence_present,
+    commit_evidence_signer_keyid, commit_evidence_source_tree_b3, commit_evidence_timestamp,
+};
 // night-frontier-Z21: the sig ladder's D4 row consumes the pack
 // verdict through this one re-export (the tree's visibility
 // discipline: one import point per module family).
@@ -36,7 +56,7 @@ pub(crate) use proof_pack::proof_pack_verdict;
 // functions' own home stays info/proof_pack.rs either way.
 #[cfg(test)]
 pub(crate) use proof_pack::{candidate_pack_dirs, canonical_pack_digest, verify_pack_digest};
-pub(crate) use signature::{identity_of, manifest_fingerprint, provenance_view};
+pub(crate) use signature::{ProvenanceView, identity_of, manifest_fingerprint, provenance_view};
 // The materialized identity core feeds only the ebpf-gated engraving
 // footer (status stamp + eagle-eyes engraving) — a dormant build
 // renders no footer, so the accessor's re-export rides the same gate
@@ -159,13 +179,22 @@ pub(crate) const COPYRIGHT_YEAR: &str = "2025-2027";
 
 fn version_body() -> String {
     let provenance = provenance_view();
+    // night-critical-estate: the six-depth ladder is evaluated over
+    // the SAME single provenance pass the lines below render — one
+    // evaluation shared with `zyntralium sig`, so `depth-verdict=N/6`
+    // here and the report's verdict line can never disagree.
+    let ladder = sig_ladder::evaluate(&provenance);
     // The one body line the owner marked for color
     // (night-signature-advanced-1): the Depth-matrix status line rides
     // the estate's status green — the hacker-green tier — while every
     // sibling line stays plain per the estate-parity law. ok() wraps
     // one line (the color layer refuses multi-line wraps) and degrades
     // to plain text when the capability says so.
-    let depth_line = crate::output::ok(&provenance.depth_line);
+    let depth_line = crate::output::ok(&provenance.depth_line(&format!(
+        "{}/{}",
+        ladder.depths_passed(),
+        ladder.rows.len()
+    )));
     format!(
         "Build: {} ({})\n\
          Build-time: {}\n\
@@ -204,11 +233,11 @@ fn version_body() -> String {
 ///
 /// ```text
 /// zyntralium: v80.2.0
-/// Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and silent.
+/// Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and serious.
 /// Build: pro-linux-amd64-v3-musl (ad36a81)
 /// Build-time: 2026-09-18 01:30Z
 /// Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
-/// Depth-matrix: fp=247d2835ac8bde6a status=verified anchor=b3:acf8e138... layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zyntralium sig) commit-sig=verified
+/// Depth-matrix: fp=247d2835ac8bde6a status=verified depth-verdict=6/6 anchor=b3:acf8e138... layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4/d5 ride zyntralium sig) commit-sig=verified:9877FF11433117A3
 /// Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)
 /// License: AGPL-3.0-only OR LicenseRef-Commercial
 /// Source: https://github.com/oxyzenQ-systems/zyntralium
@@ -218,6 +247,13 @@ fn version_body() -> String {
 /// materialization of the masked layers — the artifact itself carries
 /// only opaque integers; see [`signature`]. The Depth-matrix line
 /// renders in the estate's status green on a TTY, plain when piped.)
+/// The `depth-verdict=N/6` field is the six-depth ladder's count
+/// over the same pass (`zyntralium sig` renders every row's
+/// sentence), and `commit-sig=` is the d5 verdict in its canonical
+/// token set — `verified:<keyid>`, `unsigned`, `no-vcs`, or
+/// `refused`; the sample shows a release build. A script gating on
+/// full provenance checks `depth-verdict=6/6`, never `status=`
+/// alone (docs/PROVENANCE.md).
 ///
 /// The `Build:` line carries the canonical label from [`build_label`]:
 /// `local-pro-native-musl` etc. for local alias builds (the alias
@@ -266,284 +302,10 @@ fn version_report_payload() -> (String, String) {
     )
 }
 
+// The version report's oracle suite lives beside the code it pins,
+// per the tree's split-test convention (the signature_tests
+// precedent): one cfg(test) child module, compiled only in the test
+// build.
 #[cfg(test)]
-mod tests {
-    use super::*;
-    /// night-dragon-maintenance-8 contract: the version report's body
-    /// reaches the terminal in the DEFAULT terminal color — the estate
-    /// siblings (zejtron, zylaxion, cosmostrix) print their build
-    /// facts plain, and the field report was the whole body grey
-    /// below the description (one grey() wrap spanning six lines).
-    /// The payload pins the split: the body carries no ANSI escape
-    /// bytes at all, on every color capability, and the brand header
-    /// is the only colored surface this report emits.
-    #[test]
-    fn version_report_body_color_law() {
-        // night-dragon-maintenance-8 estate parity, as amended by the
-        // owner's night-signature-advanced-1 green mark: the -V body
-        // stays in the DEFAULT terminal color EXCEPT the one body line
-        // the owner marked — the Depth-matrix status line, which rides
-        // the estate's status green on a color-capable surface. The
-        // law's mechanical shape: every line except the Depth-matrix
-        // line carries zero ANSI escapes (the color layer's
-        // single-line-wrap refusal keeps one painted line from
-        // bleeding into its siblings); the Depth-matrix line itself is
-        // the only line allowed to carry them, and whether it does is
-        // the color capability's call (plain when piped/mono).
-        let (_header, body) = version_report_payload();
-        for line in body.lines() {
-            if line.starts_with("Depth-matrix: ") {
-                continue;
-            }
-            assert!(
-                !line.contains('\x1b'),
-                "only the Depth-matrix line may carry color — this line leaked escapes: {line}"
-            );
-        }
-    }
-
-    /// NIGHT-blade-4 contract: the license line exists as ONE
-    /// contiguous literal (LICENSE_LINE) — the release pipeline's
-    /// AVX-512 legs grep exactly those bytes out of `strings` on
-    /// artifacts whose baseline the runner cannot execute. The
-    /// literal is pinned verbatim here so a drifted line fails in
-    /// the unit run, not on a release day.
-    #[test]
-    fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
-        assert_eq!(
-            LICENSE_LINE,
-            "License: AGPL-3.0-only OR LicenseRef-Commercial"
-        );
-    }
-
-    /// NIGHT-hunt-6 contract: the version report carries the Build-time
-    /// line between Build and Copyright (cosmostrix parity), and every
-    /// documented line is present exactly once.
-    #[test]
-    fn version_report_carries_build_time_line() {
-        let body = version_body();
-        for line in [
-            "Build-time: ",
-            "Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)",
-            "License: AGPL-3.0-only OR LicenseRef-Commercial",
-            "Source: https://github.com/oxyzenQ-systems/zyntralium",
-        ] {
-            let count = body.lines().filter(|l| l.contains(line)).count();
-            assert_eq!(count, 1, "line must appear exactly once: {line}");
-        }
-        // Ordering: Build-time sits directly after the Build line.
-        let lines: Vec<&str> = body.lines().collect();
-        let build_idx = lines
-            .iter()
-            .position(|l| l.starts_with("Build: "))
-            .expect("Build: line present");
-        assert!(
-            lines[build_idx + 1].starts_with("Build-time: "),
-            "Build-time must follow Build, got: {}",
-            lines[build_idx + 1]
-        );
-    }
-
-    /// NIGHT-dinner-4 contract: the Signature line appears exactly
-    /// once, directly after Build-time, and is the lane-honest one of
-    /// the two documented lines — a full-life build (source-built or
-    /// prebuilt lanes: the objects are embedded either way)
-    /// carries "Pure eBPF builtin", a dormant build carries "eBPF
-    /// dormant" and never the claim it cannot back. The lane detail
-    /// itself stays the doctor's answer (build_flavor / ebpf_lane).
-    #[test]
-    fn signature_line_is_pinned_after_build_time_and_lane_honest() {
-        let body = version_body();
-        let count = body
-            .lines()
-            .filter(|l| l.starts_with("Signature: "))
-            .count();
-        assert_eq!(count, 1, "the Signature line must appear exactly once");
-        let lines: Vec<&str> = body.lines().collect();
-        let time_idx = lines
-            .iter()
-            .position(|l| l.starts_with("Build-time: "))
-            .expect("Build-time line present");
-        // The Signature line materializes from the masked layers and
-        // must be the lane-honest one: the dormant stamp — and only
-        // it — flips the claim (night-signature-advanced-1 keeps the
-        // NIGHT-dinner-4 law; only the at-rest encoding changed).
-        let expected = signature_line();
-        assert_eq!(
-            lines[time_idx + 1],
-            expected,
-            "the Signature line must follow Build-time"
-        );
-        let lane = ebpf_lane();
-        assert!(
-            [
-                "source-built",
-                "registry-prebuilt",
-                "release-prebuilt",
-                "dormant (not compiled)"
-            ]
-            .contains(&lane),
-            "lane must be one of the documented values, got: {lane}"
-        );
-        let claim = expected
-            .strip_prefix("Signature: ")
-            .and_then(|rest| rest.split_once(" — "))
-            .map(|(head, _)| head)
-            .expect("Signature line carries the claim prefix");
-        assert_eq!(
-            claim,
-            match lane {
-                "dormant (not compiled)" => "eBPF dormant",
-                _ => "Pure eBPF builtin",
-            }
-        );
-        // The materialized manifest carries the owner identity, yearless
-        // since night-ux-orion-3 (a year belongs at the front of the
-        // Copyright line, never dangling after the identity — the
-        // runtime surface the masked layers exist to feed).
-        assert!(
-            expected.ends_with("Official Build by rezky_nightky (oxyzenQ)"),
-            "the materialized manifest must end with the owner identity: {expected}"
-        );
-    }
-
-    /// night-signature-advanced-1 contract: the Depth-matrix line sits
-    /// directly after the Signature line, exactly once, and carries the
-    /// four token groups in order (fp, status, anchor, layers). This is
-    /// the surface a script greps (`zyntralium -V | grep Depth-matrix`),
-    /// so its shape is pinned like the License line's.
-    #[test]
-    fn depth_matrix_line_is_pinned_after_signature() {
-        let body = version_body();
-        let lines: Vec<&str> = body.lines().collect();
-        let sig_idx = lines
-            .iter()
-            .position(|l| l.starts_with("Signature: "))
-            .expect("Signature line present");
-        let depth = lines.get(sig_idx + 1).copied().unwrap_or("");
-        assert!(
-            depth.contains("Depth-matrix: "),
-            "depth line follows Signature: {depth}"
-        );
-        let count = body
-            .lines()
-            .filter(|l| l.contains("Depth-matrix: "))
-            .count();
-        assert_eq!(count, 1, "the Depth-matrix line must appear exactly once");
-        // Token order: fp, then status, then anchor, then layers, then
-        // the runtime-coverage hint, then the d5 commit-signature
-        // state (night-focus-1: the field appends AFTER the pinned
-        // layers suffix, so the line's leading shape stays
-        // byte-stable for the token parsers).
-        let fp_pos = depth.find(" fp=").expect("fp token");
-        let status_pos = depth.find(" status=").expect("status token");
-        let anchor_pos = depth.find(" anchor=b3:").expect("anchor token");
-        let layers_pos = depth.find(" layers=").expect("layers token");
-        let commit_sig_pos = depth.find(" commit-sig=").expect("commit-sig token");
-        assert!(
-            fp_pos < status_pos
-                && status_pos < anchor_pos
-                && anchor_pos < layers_pos
-                && layers_pos < commit_sig_pos
-        );
-        assert!(depth.contains(
-            "layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor"
-        ));
-        // The d5 field carries ONE bare stamp word — build/gpg.rs's
-        // states, never the evidence fpr. The pin takes the FIELD
-        // SHAPE, not one environment's value: a maintainer-signed
-        // HEAD stamps commit-sig=verified, an unsigned research HEAD
-        // stamps commit-sig=unsigned — both must pass here.
-        let commit_sig = &depth[commit_sig_pos + " commit-sig=".len()..];
-        assert!(
-            !commit_sig.is_empty() && !commit_sig.contains(' ') && !commit_sig.contains(':'),
-            "the d5 field carries one bare state word: {commit_sig}"
-        );
-        assert!(
-            depth.starts_with("Depth-matrix: fp=")
-                && !depth.starts_with("Depth-matrix: commit-sig="),
-            "the leading shape stays byte-stable: {depth}"
-        );
-    }
-
-    /// night-signature-advanced-1 contract: the Copyright line carries
-    /// the materialized authors string — the same single provenance
-    /// pass the Signature line rides — exactly once, in its documented
-    /// position after the Depth-matrix line.
-    #[test]
-    fn copyright_line_is_pinned_after_depth_matrix() {
-        let body = version_body();
-        let lines: Vec<&str> = body.lines().collect();
-        let depth_idx = lines
-            .iter()
-            .position(|l| l.contains("Depth-matrix: "))
-            .expect("Depth-matrix line present");
-        assert!(
-            lines[depth_idx + 1].starts_with("Copyright (c) 2025-2027 rezky_nightky (oxyzenQ)"),
-            "Copyright must follow Depth-matrix, got: {}",
-            lines[depth_idx + 1]
-        );
-    }
-
-    /// NIGHT-dinner-4 contract: the two retired lines stay retired.
-    /// `Architecture:` moved its story into the Signature line and
-    /// docs/OQS_ZADC_ARCHITECTURE.md; `eBPF objects:` moved its
-    /// lane disclosure into `zyntralium doctor`. Either string coming
-    /// back is a silent revert of a deliberate owner call and fails
-    /// here, not in the wild.
-    #[test]
-    fn retired_architecture_and_ebpf_objects_lines_stay_retired() {
-        let body = version_body();
-        for retired in ["Architecture: ", "eBPF objects: "] {
-            assert!(
-                !body.lines().any(|l| l.starts_with(retired)),
-                "retired line must not return: {retired}"
-            );
-        }
-    }
-
-    /// NIGHT-hunt-6 contract: the stamped build time is either the
-    /// documented degraded "unknown" (host clock unreadable at build
-    /// time) or matches the ISO 8601 `YYYY-MM-DD HH:MMZ` shape
-    /// (night-pro-1, the estate-wide format) with a plausible year.
-    /// A malformed stamp (e.g. an accidental local-time format with
-    /// an offset suffix) fails here, not in the wild.
-    #[test]
-    fn build_time_stamp_shape_is_iso8601_yyyy_mm_dd_hh_mm_z() {
-        let stamp = build_time();
-        if stamp == "unknown" {
-            return; // degraded path, documented
-        }
-        assert!(
-            stamp.ends_with('Z'),
-            "stamp must carry the Z suffix: {stamp}"
-        );
-        let core = stamp.strip_suffix('Z').expect("suffix checked above");
-        // Shape: YYYY-MM-DD then space then HH:MM (2-digit, zero-padded).
-        let (date, time) = core
-            .split_once(' ')
-            .unwrap_or_else(|| panic!("date and time must be space-separated: {stamp}"));
-        let date_parts: Vec<&str> = date.split('-').collect();
-        assert_eq!(date_parts.len(), 3, "date must be YYYY-MM-DD: {stamp}");
-        let (year, month, day) = (
-            date_parts[0].parse::<u32>().unwrap_or(0),
-            date_parts[1].parse::<u32>().unwrap_or(0),
-            date_parts[2].parse::<u32>().unwrap_or(0),
-        );
-        assert_eq!(date_parts[0].len(), 4, "year must be 4 digits: {stamp}");
-        assert_eq!(date_parts[1].len(), 2, "month must be 2 digits: {stamp}");
-        assert_eq!(date_parts[2].len(), 2, "day must be 2 digits: {stamp}");
-        assert!(year >= 2026, "year implausibly old: {stamp}");
-        assert!((1..=12).contains(&month), "month out of range: {stamp}");
-        assert!((1..=31).contains(&day), "day out of range: {stamp}");
-        // Time is HH:MM — two 2-digit fields, hour and minute in range.
-        let time_parts: Vec<&str> = time.split(':').collect();
-        assert_eq!(time_parts.len(), 2, "time must be HH:MM: {stamp}");
-        assert_eq!(time_parts[0].len(), 2, "hour must be 2 digits: {stamp}");
-        assert_eq!(time_parts[1].len(), 2, "minute must be 2 digits: {stamp}");
-        let hour = time_parts[0].parse::<u32>().unwrap_or(99);
-        let minute = time_parts[1].parse::<u32>().unwrap_or(99);
-        assert!(hour <= 23, "hour out of range: {stamp}");
-        assert!(minute <= 59, "minute out of range: {stamp}");
-    }
-}
+#[path = "../../test/info/version_report_tests.rs"]
+mod version_report_tests;
