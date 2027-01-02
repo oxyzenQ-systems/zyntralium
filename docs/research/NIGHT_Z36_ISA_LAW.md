@@ -14,8 +14,9 @@ actor order is a stronger claim. A four-event cut separates them.
 
 [D18](NIGHT_Z18_ATOMICITY_CENSUS.md) counts the ELF.
 [D19](NIGHT_Z19_ORDERING_CENSUS.md) pins source intent.
-[RFC 9669, section 4.3](https://www.rfc-editor.org/rfc/rfc9669.html#section-4.3)
-describes atomic operations. The encodings used here carry no Rust
+[RFC 9669, section 5.3](https://www.rfc-editor.org/rfc/rfc9669.html#section-5.3)
+defines the atomic operations and their atomicity, and says nothing
+about ordering between them. The encodings used here carry no Rust
 success/failure ordering pair. A source change can leave the opcode
 unchanged. Neither the flag for returning the old value nor a volatile
 source access supplies a portable fence.

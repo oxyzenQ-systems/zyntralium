@@ -131,7 +131,9 @@ census counts the compiled forms of; neither instrument claims the
 other's ground. The two named floors stand unchanged: the two-word
 atomicity window (one armed take, the quantum-bounded residual)
 is a property of the protocol, not of any single instruction, and
-the memory-ordering tier remains unchecked by both. What D18 adds
+the memory-ordering tier remains unchecked by both (the sentence as
+D17 and D18 drew it: D19 pinned the tier's source half and
+[Z36](NIGHT_Z36_ISA_LAW.md) its machine-code seats). What D18 adds
 is the enforcement of the boundary: the release artifacts
 themselves are now census-bound on the atomic tier, so the claim
 "the budget core's RMW discipline rides atomic instructions" is
