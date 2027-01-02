@@ -15,7 +15,7 @@
 <h1 align="center">zyntralium</h1>
 
 <p align="center">
-  <strong>Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and silent.</strong>
+  <strong>Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and serious.</strong>
 </p>
 
 <p align="center">
@@ -238,14 +238,19 @@ the `registry-prebuilt` lane; release artifacts use `release-prebuilt`;
 the dormant lane (eBPF surfaces
 disabled) is the explicit opt-out: `--no-default-features`.
 
-One expectation to carry before checking provenance on a registry
-install: `zyntralium sig` there answers 4/6 TAMPERED by design — D5
-has no `.git` to verify inside a registry tarball, and D4 finds no
-proof pack beside the lone installed binary. The 6/6 AUTHENTIC lane
-is the release tarball plus its GPG signature; the contract is
-written once in
+Provenance on a registry install (night-critical-estate): the crate
+tarball carries the proof pack and the signed release commit's
+commit-sig evidence, so a lone binary in `~/.cargo/bin` verifies
+both — `zyntralium sig` on a published release answers 6/6
+AUTHENTIC (D4 re-verifies the pack embedded in the binary, D5 the
+embedded evidence against the pinned key, checked at build time
+without git). A tarball with no evidence reads D5 `refused — no-vcs`
+and exits 1: fail-closed, never diluted. The GitHub Release tarball
+plus its GPG signature remains the strongest lane (it also carries
+the git-verified HEAD binding); the contract is written once in
 [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) (section 4's sig
-verdict contract).
+verdict contract) and the ladder itself in
+[docs/PROVENANCE.md](docs/PROVENANCE.md).
 
 Full channel contract, provenance, and the prebuilt-lane freshness
 story: [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) (section 4,
@@ -309,7 +314,7 @@ $ ./target/x86_64-unknown-linux-musl/pro-native-musl/zyntralium -V
 Build: local-pro-native-musl (<hash>)
 Build-time: 2026-09-18 01:30Z
 Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
-Depth-matrix: fp=<fingerprint> status=verified anchor=b3:<blake3> layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor
+Depth-matrix: fp=<fingerprint> status=verified depth-verdict=6/6 anchor=b3:<blake3> layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4/d5 ride zyntralium sig) commit-sig=verified:9877FF11433117A3
 ```
 
 The Signature and Depth-matrix lines materialize at runtime from the
@@ -321,7 +326,10 @@ sibling-tools ladder, D4 object-integrity the eBPF estate's own: the
 embedded kernel programs re-hashed against their build-time digest
 stamps, night-depth-hardening-Z2, and D5 commit-signature: the
 claimed commit verified GPG-signed by the pinned maintainer key,
-night-solid-defense-2).
+night-solid-defense-2). The `depth-verdict=N/6` field on the
+Depth-matrix line is that ladder's count, and `commit-sig=` is the
+D5 verdict in its canonical token set
+([docs/PROVENANCE.md](docs/PROVENANCE.md), night-critical-estate).
 
 A native build never clobbers `target/release/zyntralium` — the separate
 profile names keep both binaries side by side. Note: a native binary
@@ -580,7 +588,7 @@ the eyes, the claws — is indexed in
 
 ## Philosophy
 
-**Boring and silent.**
+**Boring and serious.**
 
 zyntralium is a Linux utility that stays out of the user's way while
 doing serious work underneath. The interface rarely changes. Features don't
@@ -642,7 +650,7 @@ smallness that keeps the whole source auditable in one sitting.
 
 | Refusal | The fence's reason |
 |---------|--------------------|
-| No root beyond the documented enforcement surface | The privilege matrix is audited ([docs/SAFETY_ANALYSIS.md](docs/SAFETY_ANALYSIS.md)); `--check-update` refuses sudo outright. |
+| No root beyond the documented enforcement surface | The privilege matrix is audited ([docs/SAFETY_ANALYSIS.md](docs/SAFETY_ANALYSIS.md)); `--check-update` refuses root outright (euid 0). |
 | No silent state — every refusal, error, and counters row is visible in text | A quiet failure is an unverified failure; the eBPF lineage rejects, never half-applies. |
 
 When a row blocks a legitimate need, the honest answer is another

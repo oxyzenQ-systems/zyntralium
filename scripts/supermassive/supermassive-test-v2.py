@@ -1699,7 +1699,7 @@ def test_bypass_audit():
             # codespell's dictionary owns this spelling: "unparsable"
             # is the form the gatekeeper accepts (its sibling form is
             # on the never-auto-fixed list, so the word follows the
-            # gate — boring and silent).
+            # gate — boring and serious).
             record("bypass: depth JSON", "FAIL", f"unparsable: {e}")
             return None
         audit = doc.get("bypass") or {}

@@ -21,6 +21,7 @@ question well, and this page says which.
 | Decode a coined term or acronym | [GLOSSARY.md](GLOSSARY.md) |
 | Check whether my kernel works | [KERNEL_COMPATIBILITY.md](KERNEL_COMPATIBILITY.md) + `zyntralium doctor` |
 | Verify a downloaded release | [VERIFY_RELEASE.md](VERIFY_RELEASE.md) |
+| Understand what the binary can prove about itself (`sig`, `-V`) | [PROVENANCE.md](PROVENANCE.md) |
 | Know if zyntralium is safe to run | [SAFETY_ANALYSIS.md](SAFETY_ANALYSIS.md) |
 | Report a bug / contribute | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | Understand licensing (GPL vs commercial) | [LICENSING_FAQ.md](LICENSING_FAQ.md) |
@@ -102,6 +103,7 @@ scheduled for implementation.
 | Doc | Covers |
 |-----|--------|
 | [VERIFY_RELEASE.md](VERIFY_RELEASE.md) | Checksums (SHA-512 / BLAKE3 / SHAKE256), GPG verification, the crates.io lane, owner publish procedures |
+| [PROVENANCE.md](PROVENANCE.md) | The provenance chain, the six-depth `sig` ladder and its verdict classes, the `-V` Depth-matrix fields, the commit-sig evidence and `source_tree_b3`, what 6/6 means on each install lane, the proof-pack pin, the build-time versus runtime split, the out-of-band protocol (night-critical-estate) |
 | [GOLDEN_VECTORS.md](GOLDEN_VECTORS.md) | The release attestation appendix (night-frontier-Z5): the golden-vector corpus over the pure IP layer — eighteen frozen /proc/net rows with byte-exact verdicts, the state table, the ratification law (output change = corpus change = release-note event), the one-line ratification command |
 | [MAINTENANCE.md](MAINTENANCE.md) | Owner playbook: secret inventory, key rotation, release recovery, gate refresh cadence, the field-evidence harvesting ritual (§8, the standing sensor's trigger discipline), the armed workspace incident classes (the in-tree artifact staging class included) |
 
@@ -113,7 +115,8 @@ project's institutional memory. The naming convention is
 
 Audits and the CHANGELOG are frozen historical records and keep
 the language of their time; forward-facing docs follow the current
-brand voice — which is now exactly "boring and silent". The archived
+brand voice — which is now exactly "boring and serious" (the motto
+moved from "boring and silent" at night-critical-estate). The archived
 changelog eras under docs/archive/ are part of that same frozen
 history.
 

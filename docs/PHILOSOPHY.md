@@ -5,10 +5,12 @@
 
 # zyntralium Design Philosophy
 
-> zyntralium is "boring and silent" — a per-app network rate
+> zyntralium is "boring and serious" — a per-app network rate
 > limiter and traffic monitor that does its work in the kernel, prints
 > only what it verified, and never makes a claim it cannot back. The
-> terminal speaks once, the datapath never speaks at all.
+> terminal speaks once, the datapath never speaks at all, and the
+> provenance the binary claims is the provenance it can verify
+> (docs/PROVENANCE.md).
 
 This document consolidates the architectural philosophy governing
 zyntralium's design decisions. It is the canonical reference for why
@@ -99,8 +101,9 @@ terminal or JSON; what happens after that is the operator's business.
 ## 6. Boring Output, Capability-Aware
 
 The brand prints in purple, at whatever depth the terminal actually
-supports — and there is no `--no-color` escape hatch, because branding
-is not a preference (docs/BRANDING.md, NIGHT-hunt-5 owner mandate).
+supports; `--no-color` is the flag form of the NO_COLOR=1 contract
+(night-critical-estate) and degrades every surface to mono, the same
+way the environment variable does (docs/BRANDING.md).
 Everything else about the output is aggressively boring: deterministic
 layouts, terminal state restored through layered reset contracts with
 an emergency five-layer `--reset-terminal` behind them, and no

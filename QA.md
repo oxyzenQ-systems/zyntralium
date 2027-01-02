@@ -170,7 +170,7 @@ discipline that followed from it. The existing landscape asked for
 daemons, config files, service managers, and dependency stacks to
 answer one question: *what is this app doing with my network, and how
 do I cap it?* zyntralium is the answer built the other way around:
-**simple masterclass, boring and silent.**
+**simple masterclass, boring and serious.**
 
 The shape that philosophy produced, concretely:
 
@@ -184,8 +184,10 @@ The shape that philosophy produced, concretely:
   monitor is the one interactive surface, and it is designed to be
   read at a glance.
 - **Boring where it counts.** The Cargo description says it outright —
-  "Boring and silent" — boring in the operational sense:
-  predictable, stable, nothing to babysit.
+  "Boring and serious" (the motto moved from "Boring and silent" at
+  night-critical-estate: enforcement is still silent by default, and
+  the provenance under it is now serious enough to verify) — boring
+  in the operational sense: predictable, stable, nothing to babysit.
 
 The rule the frustration left behind: every piece of friction that
 survives in the tool has to justify its existence, or it gets hunted

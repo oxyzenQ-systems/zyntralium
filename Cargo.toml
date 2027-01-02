@@ -14,7 +14,7 @@ version = "80.8.1"
 # 10's toolchain contract is untouched (edition and channel are
 # different axes).
 edition = "2024"
-description = "Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and silent."
+description = "Per-app network rate limiter and traffic monitor for Linux. Pure eBPF. Boring and serious."
 authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
 repository = "https://github.com/oxyzenQ-systems/zyntralium"
