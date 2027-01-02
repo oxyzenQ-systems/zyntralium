@@ -1082,7 +1082,8 @@ def diff_rows(census: dict, ledger: dict) -> list:
 def live_publication(census: dict, binary: str) -> int:
     """The --live row: the INSTALLED binary's status document carries
     the verdict_bound block, and its figures equal the object walk —
-    the bytes the estate ships are the bytes the binary names."""
+    the bytes the estate ships are the bytes the binary names. Since
+    night-frontier-Z34 the walk includes the per-class helper bound."""
     proc = subprocess.run(
         [binary, "status", "--print-json"], capture_output=True, text=True, timeout=60
     )
@@ -1122,9 +1123,11 @@ def live_publication(census: dict, binary: str) -> int:
             fail(e)
         return 1
     info(
-        "the live binary publishes its own static mass and path bound "
-        f"(dl {block['enforce_dl']['insns']} insns, path bound {block['enforce_dl']['path_bound']}; "
-        f"ul {block['enforce_ul']['insns']} insns, path bound {block['enforce_ul']['path_bound']}) "
+        "the live binary publishes its own static mass, path bound, and helper bound "
+        f"(dl {block['enforce_dl']['insns']} insns, path bound {block['enforce_dl']['path_bound']}, "
+        f"map lookups at most {block['enforce_dl']['helper_bound']['map_lookup']}; "
+        f"ul {block['enforce_ul']['insns']} insns, path bound {block['enforce_ul']['path_bound']}, "
+        f"map lookups at most {block['enforce_ul']['helper_bound']['map_lookup']}) "
         "— equal to the object walk"
     )
     return 0
