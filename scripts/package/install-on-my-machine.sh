@@ -35,23 +35,24 @@
 #      uninstall law, install side): the destination must exist, be
 #      executable, and answer -V with "zyntralium: v*" before this
 #      script claims success — a wrong-arch or truncated binary
-#      cannot pass silently. Since night-sig-pack-1 the proof pack
-#      rides the binary (the release layout the D4 row verifies:
-#      /usr/bin/proof-pack/ beside the executable, the same five
-#      members the release tarball ships, staged from this
-#      checkout's scripts/supermassive/ — the exact tree the build
-#      sealed its digest from, build/proof_pack.rs), because a
-#      binary shipped beside no pack answers `zyntralium sig` TAMPERED
-#      by law (src/info/proof_pack.rs: fail-closed, never a pass on
-#      absence). The verify step then gates this lane's own row in
-#      the signature ladder: D4 must show the pack re-verifying
-#      (the battery's own law, verifier-proof-pack-test.py's
-#      phase_green), the full report is printed so the machine's
-#      own verdict is always seen, and a non-Authentic verdict from
-#      a depth this lane does not own (most often D5, the build
-#      commit's GPG signature — the CI lanes build from unsigned
-#      commits and their Phase 0 runs this script) is reported with
-#      the failing rows named, never silently summarized away.
+#      cannot pass silently. Since night-critical-estate the proof
+#      pack compiles INTO the binary (the five verifier ledgers ride
+#      include_bytes!, and D4 verifies the embedded bytes on every
+#      lane against the build's seal and the certified pin), so this
+#      script stages nothing beside it — the release TARBALL keeps
+#      shipping a proof-pack/ beside its binary (a different lane,
+#      and an on-disk pack found beside any binary is verified in
+#      addition), while a lone installed binary carries its own and
+#      the D4 row says so. The verify step then gates this lane's own
+#      row in the signature ladder: D4 must show the pack re-verify
+#      (the embedded lane's sentence, the battery's own law,
+#      verifier-proof-pack-test.py's phase_green), the full report is
+#      printed so the machine's own verdict is always seen, and a
+#      non-Authentic verdict from a depth this lane does not own
+#      (most often D5, the build commit's GPG signature — the CI
+#      lanes build from unsigned commits and their Phase 0 runs this
+#      script) is reported with the failing rows named, never
+#      silently summarized away.
 #   5. Kernel state is never touched: an upgrade while limits are live
 #      is safe (enforcement continues from the pinned maps; the new
 #      binary manages them, `zyntralium u --all` clears on demand); the
@@ -74,8 +75,8 @@ Usage: $0
 
   Fast setup for this machine: detect the CPU's x86-64 level (v3/v4),
   build the release-tier binary, install to /usr/bin/${PROJECT_NAME}
-  with its proof pack (/usr/bin/proof-pack/ — the D4 evidence), and
-  verify: the pack must re-verify (D4, this lane's own row); the
+  (the proof pack rides inside the binary since night-critical-estate),
+  and verify: the pack must re-verify (D4, this lane's own row); the
   full \`sig\` report is printed, its other depths reported, not
   owned (D5 is the build commit's GPG signature).
 
@@ -230,46 +231,21 @@ if [[ -e "${USER_BIN}/${PROJECT_NAME}" ]]; then
 	rm -f "${USER_BIN}/${PROJECT_NAME}"
 fi
 
-# 4. Install: /usr/bin - the one path, by default, no flag.
-echo ">> [3/4] Installing to /usr/bin/${PROJECT_NAME} + the proof pack (sudo for this step only)"
+# 4. Install: /usr/bin - the one path, by default, no flag. The
+# proof pack rides INSIDE the binary (night-critical-estate): no
+# staging beside it, no member list to keep in sync — the D4 row
+# verifies the embedded bytes wherever the binary lands.
+echo ">> [3/4] Installing to /usr/bin/${PROJECT_NAME} (sudo for this step only)"
 sudo install -Dm755 "${BINARY}" "/usr/bin/${PROJECT_NAME}"
 echo "   installed: /usr/bin/${PROJECT_NAME}"
-
-# The proof pack rides the binary (night-sig-pack-1): the release
-# layout the D4 row verifies — proof-pack/ beside the executable,
-# the same five members the release tarball ships. The explicit
-# list mirrors the two sig trees' PACK_FILES/PACK_MEMBERS (build/
-# proof_pack.rs, src/info/proof_pack.rs — the deliberate mirror
-# set; the sig gate below is this side's own guard: a drifted list
-# answers TAMPERED, never a silent pass). Staged from this
-# checkout's scripts/supermassive/, the exact tree the build
-# sealed its digest from, so D4 re-verifies by construction — and
-# without it the binary answers `zyntralium sig` TAMPERED (the
-# fail-closed absence law: the release lane ships the pack, the
-# local install lane must too).
-PACK_MEMBERS=(
-	verifier-atomic-shape.json
-	verifier-budget-ledger.json
-	verifier-ordering-shape.json
-	verifier-subprogram-shape.json
-	verifier-theorem-ledger.json
-)
-for member in "${PACK_MEMBERS[@]}"; do
-	src="${REPO_ROOT}/scripts/supermassive/${member}"
-	if [[ ! -f "${src}" ]]; then
-		echo "error: proof pack member ${member} is missing from scripts/supermassive/ — the build sealed a pack this checkout no longer carries." >&2
-		exit 1
-	fi
-	sudo install -Dm644 "${src}" "/usr/bin/proof-pack/${member}"
-done
-echo "   proof pack: /usr/bin/proof-pack/ (${#PACK_MEMBERS[@]} members — the D4 evidence, the release layout)"
 
 # 5. Verify: the -V verdict from the installed path (the uninstall
 # law, install side — a binary that will not answer is a hard stop),
 # then the signature ladder's own row for this lane (night-sig-pack-
-# 1): D4 must show the staged pack re-verifying against the build's
-# seal — the battery's own law, verifier-proof-pack-test.py's
-# phase_green ("the proof pack re-verified"), not the exit code:
+# 1, night-critical-estate): D4 must show the pack re-verifying
+# against the build's seal — the embedded lane's sentence now that
+# the pack compiles into the binary — the battery's own law,
+# verifier-proof-pack-test.py's phase_green, not the exit code:
 # `sig` exits 1 on ANY non-Authentic verdict, and D5 (the build
 # commit's GPG signature) is the commit flow's provenance law, not
 # this lane's deliverable — a CI build from an unsigned commit
@@ -283,8 +259,12 @@ if ! binary_verdict "/usr/bin/${PROJECT_NAME}"; then
 fi
 sig_report="$(/usr/bin/${PROJECT_NAME} sig 2>&1)" || true
 printf '%s\n' "${sig_report}"
-if ! printf '%s\n' "${sig_report}" | grep -q 'the proof pack re-verified'; then
-	echo "error: the installed binary's proof pack does not re-verify — the D4 row above names the reason (missing member, digest drift, or no pack found); this lane's own deliverable failed." >&2
+# The sentence differs per lane (night-critical-estate): the
+# embedded pack reads "the embedded proof pack re-verified", an
+# on-disk pack (release tarball layout, a checkout) reads "the proof
+# pack re-verified" — either means this lane's own row verified.
+if ! printf '%s\n' "${sig_report}" | grep -Eq 'the (embedded )?proof pack re-verified'; then
+	echo "error: the installed binary's proof pack does not re-verify — the D4 row above names the reason (a patched embedded pack, a drifted pack beside it, or no seal to verify against); this lane's own deliverable failed." >&2
 	exit 1
 fi
 if ! printf '%s\n' "${sig_report}" | grep -q 'verdict: SIGNATURE: AUTHENTIC'; then

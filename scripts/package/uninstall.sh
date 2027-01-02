@@ -16,10 +16,10 @@
 #
 # Auto-detects and removes from:
 #   binary:       /usr/bin/, ~/.local/bin/
-#   proof pack:   /usr/bin/proof-pack/ (night-sig-pack-1: the install
-#   lane stages the release layout beside the binary — the D4
-#   evidence `zyntralium sig` re-verifies; uninstall removes it with
-#   the binary it belongs to).
+#   proof pack:   /usr/bin/proof-pack/ (pre-estate installs staged
+#   the release layout beside the binary; night-critical-estate
+#   embeds the pack in the binary, so this path is a leftover
+#   cleanup — removed when present, no-op otherwise).
 #   legacy BPF object dirs (pre-phase-3 installs shipped loose
 #   .o files): /usr/lib/zyntralium/, ~/.local/lib/zyntralium/ — still
 #   removed so upgrades from old installs leave nothing behind.

@@ -201,14 +201,15 @@ Not sure which baseline your CPU takes? `grep -o 'avx512f'
 else takes v3.
 
 Uninstall is `rm` on the binary — the release payload is that one
-file (the one thing a local install stages beside it,
-`/usr/bin/proof-pack/` — the D4 evidence `zyntralium sig` re-verifies —
-goes with it: `scripts/package/uninstall.sh` removes both; no
-/usr/lib payload, no service, no man page). Building from source?
+file, proof pack included (night-critical-estate compiles the five
+verifier ledgers into the binary, so nothing needs staging beside it;
+`scripts/package/uninstall.sh` clears enforcement and any pre-estate
+`/usr/bin/proof-pack/` leftover; no /usr/lib payload, no service, no
+man page). Building from source?
 `scripts/package/install-on-my-machine.sh` detects the CPU's v3/v4
-level, builds the release-tier musl binary, stages its proof pack
-beside it, verifies the `sig` ladder answers Authentic, and installs
-it to `/usr/bin`; a v1/v2 core gets the honest pointer to the native
+level, builds the release-tier musl binary, verifies the `sig`
+ladder's D4 row re-verifies the embedded pack, and installs it to
+`/usr/bin`; a v1/v2 core gets the honest pointer to the native
 dev tier: bootstrap with `scripts/dev/bootstrap-ebpf.sh`.
 
 Each release tarball carries three checksums (SHA-512 + BLAKE3 +
