@@ -102,12 +102,12 @@ done
 frame_member() {
 	local name="$1" file="$2" length i value
 	length="${#name}"
-	printf "$(printf '\\%03o\\%03o' $((length % 256)) $((length / 256)))"
+	printf '%b' "$(printf '\\%03o\\%03o' $((length % 256)) $((length / 256)))"
 	printf '%s' "${name}"
 	value="$(wc -c < "${file}")"
 	i=0
 	while [ "${i}" -lt 8 ]; do
-		printf "$(printf '\\%03o' $((value % 256)))"
+		printf '%b' "$(printf '\\%03o' $((value % 256)))"
 		value=$((value / 256))
 		i=$((i + 1))
 	done

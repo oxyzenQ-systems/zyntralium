@@ -472,15 +472,12 @@ pub(crate) struct ProvenanceView {
 impl ProvenanceView {
     /// The `Depth-matrix:` line body, the one body line `-V` colors.
     /// Field order is the contract (tests pin it): `fp=`, `status=`
-    /// (the RUNTIME depths d0-d3 only), `depth-verdict=N/6` (the
-    /// six-depth ladder's count over the SAME single pass — one
-    /// evaluation shared with `zyntralium sig`, so the two surfaces
-    /// cannot disagree; night-critical-estate), `anchor=b3:`, the
-    /// storage `layers=` tokens, the constant coverage hint, and
-    /// `commit-sig=` — the d5 build-time verdict in the canonical
-    /// token set `verified:<keyid>` / `unsigned` / `no-vcs` /
-    /// `refused` (a script gating on FULL provenance checks
-    /// `depth-verdict=6/6`, never `status=` alone).
+    /// (the runtime depths d0-d3 only), `depth-verdict=N/6` (the
+    /// six-depth ladder's count over the same pass `zyntralium sig`
+    /// evaluates), `anchor=b3:`, the storage `layers=` tokens, the
+    /// constant coverage hint, and `commit-sig=` — the d5 verdict in
+    /// the canonical token set. A script gating on FULL provenance
+    /// checks `depth-verdict=6/6`, never `status=` alone.
     #[must_use]
     pub fn depth_line(&self, depth_verdict: &str) -> String {
         let status = if self.verified {

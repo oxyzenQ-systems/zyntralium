@@ -178,7 +178,7 @@ fn verified_evidence(fpr: &str, commit_sha: &str) -> (bool, String) {
                 .to_string(),
         );
     }
-    let named = crate::info::commit_evidence_commit().unwrap_or("an unparseable commit");
+    let named = crate::info::commit_evidence_commit().unwrap_or("an unparsable commit");
     if !evidence_names_this_build(named, commit_sha) {
         return (
             false,

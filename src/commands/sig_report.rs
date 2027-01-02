@@ -180,7 +180,7 @@ pub(crate) fn sig_report() -> (String, SigVerdict) {
         text.push_str(&format!(
             "evidence    b3:{} commit {} signer {} tree b3:{} signed {} ({state})\n",
             commit_evidence_b3(),
-            commit_evidence_commit().unwrap_or("unparseable"),
+            commit_evidence_commit().unwrap_or("unparsable"),
             commit_evidence_signer_keyid().unwrap_or("unknown"),
             commit_evidence_source_tree_b3().unwrap_or("unknown"),
             commit_evidence_timestamp().unwrap_or("unknown"),

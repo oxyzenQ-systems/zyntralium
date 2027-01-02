@@ -161,6 +161,6 @@ SIGNATURE_JSON="$(printf '%s\n' "$SIGNATURE" | sed ':a;N;$!ba;s/\n/\\n/g')"
   printf '  "source_tree_b3": "%s",\n' "$SOURCE_TREE_B3"
   printf '  "commit_object_b64": "%s"\n' "$COMMIT_OBJECT_B64"
   printf '}\n'
-} > "$OUT"
+} >"$OUT"
 
-echo "stamp-release: wrote ${OUT#${ROOT}/} for commit ${SHA} (signer ${SIGNER_KEYID}, tree b3:${SOURCE_TREE_B3})"
+echo "stamp-release: wrote ${OUT#"${ROOT}/"} for commit ${SHA} (signer ${SIGNER_KEYID}, tree b3:${SOURCE_TREE_B3})"
