@@ -4110,6 +4110,16 @@ def stage_server_pcpu_negative():
     lib.drain_cushion(lambda: py_download(4.0, "a", idle=0.5), lib.default_burst(500_000))
     baseline = (limit_entry(status_json(), a_id) or {}).get("bytes_allowed", 0)
     got = py_download(2.5, name="a")
+    # The ledger read rides RIGHT AFTER the window: the accounting
+    # row compares the window's own delta, and the slot dumps below
+    # take seconds during which the policed flow keeps crediting.
+    enforced = enforcement_proofs(
+        "server: the policy landing after a filled slot enforces (Z35)",
+        got,
+        "a",
+        baseline_allowed=baseline,
+        budget_rate_bps=500_000,
+    )
     stale_ok = True
     details = [f"generation {generation} -> {after}"]
     for direction, pin_path in PCPU_PIN.items():
@@ -4129,13 +4139,6 @@ def stage_server_pcpu_negative():
                 f"{direction}: A's slot stamps after the bump {stamps or '[]'} — the live one absent"
             )
     record(bump_row, "PASS" if stale_ok else "FAIL", "; ".join(details))
-    enforced = enforcement_proofs(
-        "server: the policy landing after a filled slot enforces (Z35)",
-        got,
-        "a",
-        baseline_allowed=baseline,
-        budget_rate_bps=500_000,
-    )
     run_zel(["u", str(a_id)], timeout=30)
     run_zel(["u", str(b_id)], timeout=30)
     return stale_ok and enforced is not None
