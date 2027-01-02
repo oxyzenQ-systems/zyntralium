@@ -103,12 +103,14 @@ somewhere — your business, not the tool's.
 
 ### Q: Can I turn the purple off?
 
-A: No, and that is deliberate: branding has no opt-out
-(docs/BRANDING.md, NIGHT-hunt-5 owner mandate). What IS capability-
+A: Yes: `--no-color` renders every surface in mono on any terminal —
+the flag form of the standard `NO_COLOR=1` contract
+(night-critical-estate; docs/BRANDING.md). The last of `--color-mode`
+and `--no-color` on the command line governs. What IS capability-
 aware is the depth: TrueColor, 256-color, 16-color, and mono each get
 the correct encoding for the terminal actually present, and the
-standard environment variables (`NO_COLOR`, `CLICOLOR`) remain the
-only control surface — exactly the cosmostrix output contract.
+standard environment variables (`NO_COLOR`, `CLICOLOR`) keep working
+alongside the flag.
 
 ## Verifying a release
 

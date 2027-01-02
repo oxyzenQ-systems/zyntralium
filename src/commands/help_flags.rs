@@ -68,7 +68,7 @@ pub(crate) fn print_flag_tables() {
     flag_row(
         "  ",
         "--check-update",
-        "Check the latest upstream GitHub release (refuses sudo)",
+        "Check the latest upstream GitHub release (refuses root)",
     );
     flag_row(
         "  ",
@@ -104,11 +104,16 @@ pub(crate) fn print_flag_tables() {
         "                   then a fallback to the cube, palette, or mono; force a lower"
     );
     println_safe!("                   depth for terminals whose truecolor claim lies)");
+    flag_row(
+        "  ",
+        "--no-color",
+        "Disable color output (the flag form of NO_COLOR=1; the last of",
+    );
+    println_safe!("                   --color-mode / --no-color on the line governs)");
     // night-dragon-fly-3: the NO_COLOR note rides the color section it
     // belongs to (the battery's placement find — it used to sit under
     // Rate formats, a screen away from the color controls a reader
-    // looks for). Still default prose: an environment variable, not a
-    // flag — the tier law's boundary (hunt-39).
+    // looks for).
     println_safe!("                   Color output follows the terminal — NO_COLOR=1 forces mono");
     println_safe!();
     println_safe!("{}", brand_bold("Rate formats:"));

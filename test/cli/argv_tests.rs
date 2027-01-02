@@ -302,6 +302,36 @@ fn last_occurrence_wins() {
     );
 }
 
+/// night-critical-estate: `--no-color` seeds Mono — the flag form of
+/// NO_COLOR=1 — and shares `--color-mode`'s last-occurrence-wins
+/// order: the control named last on the line governs every byte.
+#[test]
+fn no_color_seeds_mono_and_shares_the_last_wins_order() {
+    let only = argv(&["zyntralium", "--no-color", "-V"]);
+    assert_eq!(
+        forced_color_mode_from_argv(&only),
+        Some(ColorCapability::Mono)
+    );
+    let then_color = argv(&["zyntralium", "--no-color", "--color-mode", "24", "-V"]);
+    assert_eq!(
+        forced_color_mode_from_argv(&then_color),
+        Some(ColorCapability::TrueColor),
+        "a later --color-mode overrides an earlier --no-color"
+    );
+    let then_no_color = argv(&["zyntralium", "--color-mode=24", "--no-color", "-V"]);
+    assert_eq!(
+        forced_color_mode_from_argv(&then_no_color),
+        Some(ColorCapability::Mono),
+        "a later --no-color overrides an earlier --color-mode"
+    );
+    let escaped = argv(&["zyntralium", "-V", "--", "--no-color"]);
+    assert_eq!(
+        forced_color_mode_from_argv(&escaped),
+        None,
+        "an escaped flag is a value"
+    );
+}
+
 /// Nothing after `--` is an option: the scan stops there, the same
 /// world-end the parser honors.
 #[test]

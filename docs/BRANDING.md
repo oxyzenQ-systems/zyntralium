@@ -33,12 +33,14 @@ The color is rendered in whatever depth the terminal actually supports
 | TrueColor | `COLORTERM=truecolor/24bit`, `TERM` contains `-direct`/`-truecolor`, or truecolor-native terminal names (alacritty, kitty, ghostty, wezterm, foot, contour) | `ESC[38;2;168;85;247m` |
 | 256-color | `TERM` contains `256color` | `ESC[38;5;135m` (closest xterm-256 cube match) |
 | 16-color | `TERM` set but unrecognized | `ESC[35m` (magenta) |
-| Mono | `NO_COLOR`, `CLICOLOR=0`, or not a TTY (unless `CLICOLOR_FORCE=1`) | plain text |
+| Mono | `--no-color`, `NO_COLOR`, `CLICOLOR=0`, or not a TTY (unless `CLICOLOR_FORCE=1`) | plain text |
 
-There is no `--no-color` CLI option (NIGHT-hunt-5 owner mandate: purple
-is branding, branding has no opt-out) — color is always on for
-terminals, and the standard env vars above remain the only control
-surface, exactly like cosmostrix.
+`--no-color` is the flag form of the NO_COLOR=1 contract
+(night-critical-estate, superseding the NIGHT-hunt-5 removal): every
+surface renders mono on every terminal, exactly as the environment
+variable makes it. It shares `--color-mode`'s one order law —
+whichever of the two the command line names last governs — so there
+is no hidden precedence between the two color controls.
 
 Source of truth: `src/output/mod.rs` (`BRAND_PURPLE_RGB`, `brand_open()`).
 

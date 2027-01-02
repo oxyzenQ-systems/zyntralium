@@ -69,6 +69,34 @@ fn test_help_lists_every_command() {
             "--help must document the '{cmd}' command"
         );
     }
+    // night-critical-estate: the two color controls ride the table
+    // under one order law, and the update check's refusal names what
+    // the code refuses (euid 0 — root — never "sudo" as a mechanism).
+    for flag_line in [
+        "--color-mode M",
+        "--no-color",
+        "the flag form of NO_COLOR=1",
+        "NO_COLOR=1 forces mono",
+        "Check the latest upstream GitHub release (refuses root)",
+    ] {
+        assert!(
+            stdout.contains(flag_line),
+            "--help must carry `{flag_line}`"
+        );
+    }
+    assert!(
+        !stdout.contains("refuses sudo"),
+        "the update check refuses root, not a mechanism: {stdout}"
+    );
+    // The rejected surfaces stay rejected (the owner's scope call):
+    // no `--expect-b3` flag, no `sig --print-json` lane, no
+    // exit-codes section on the help surface.
+    for rejected in ["--expect-b3", "Exit codes:", "ExitCodes"] {
+        assert!(
+            !stdout.contains(rejected),
+            "the rejected surface `{rejected}` must not ride --help"
+        );
+    }
     // NIGHT-hunt-12: the removed `man` subcommand must NOT be
     // documented anymore — --help is the only reference surface.
     assert!(

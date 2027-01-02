@@ -162,4 +162,16 @@ pub struct Cli {
     /// token on both surfaces, the bracket is clap's own grammar.
     #[arg(long = "color-mode", global = true, value_name = "M")]
     pub color_mode: Option<String>,
+
+    /// Disable color output (the flag form of NO_COLOR=1)
+    ///
+    /// night-critical-estate: the no-color.org contract as a flag —
+    /// every surface renders mono, on every terminal, exactly as
+    /// NO_COLOR=1 makes it. Rides the pre-parse seed with
+    /// `--color-mode` under one order law: whichever of the two the
+    /// command line names last governs, so `--color-mode 24
+    /// --no-color` is mono and the reverse is truecolor — no hidden
+    /// precedence between the two color controls.
+    #[arg(long = "no-color", global = true)]
+    pub no_color: bool,
 }

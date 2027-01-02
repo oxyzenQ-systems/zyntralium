@@ -251,7 +251,8 @@ pub(crate) fn print_json_requested() -> bool {
 // the auto ladder renders the error, or `main`'s authoritative check
 // reports the grammar error through the labeled renderer.
 
-/// Resolve the forced capability a raw argv carries, if any.
+/// Resolve the forced capability a raw argv carries, if any
+/// (`--color-mode M` in either spelling, or `--no-color` for Mono).
 ///
 /// Pure over the argv slice so the pins can drive it without touching
 /// process state; the process-global seed is [`seed_forced_color_mode`]'s
@@ -284,6 +285,14 @@ fn forced_color_mode_from_argv(argv: &[OsString]) -> Option<crate::output::Color
         }
         if word == "--color-mode" {
             value_pending = true;
+            continue;
+        }
+        // night-critical-estate: `--no-color` is the flag form of the
+        // NO_COLOR=1 contract — it seeds Mono and rides the same
+        // last-occurrence-wins order as `--color-mode`, so whichever
+        // of the two the command line names last governs every byte.
+        if word == "--no-color" {
+            forced = Some(crate::output::ColorCapability::Mono);
         }
     }
     forced

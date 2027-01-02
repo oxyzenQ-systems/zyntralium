@@ -7,29 +7,51 @@
 
 use crate::zyntralium_cmd;
 
-/// NIGHT-hunt-5: the --no-color flag is gone — purple is branding and
-/// branding has no CLI opt-out. Color control is env-only (NO_COLOR /
-/// CLICOLOR / CLICOLOR_FORCE), exactly like cosmostrix.
+/// night-critical-estate: `--no-color` is the flag form of the
+/// NO_COLOR=1 contract (superseding the NIGHT-hunt-5 removal). It is
+/// a global flag every level accepts, and it governs every rendered
+/// byte: a forced truecolor depth named BEFORE it loses, and the
+/// Depth-matrix line — the one `-V` body line that carries color on
+/// a capable surface — renders with no escape byte at all.
 #[test]
-fn test_no_color_flag_is_rejected() {
-    let output = zyntralium_cmd()
-        .args(["--no-color", "doctor"])
+fn test_no_color_flag_forces_mono() {
+    let forced = zyntralium_cmd()
+        .args(["--color-mode", "24", "-V"])
         .output()
-        .expect("Failed to execute zyntralium --no-color");
+        .expect("Failed to execute zyntralium --color-mode 24 -V");
+    assert!(forced.status.success());
+    assert!(
+        forced.stdout.contains(&b'\x1b'),
+        "a forced truecolor depth colors the Depth-matrix line"
+    );
 
+    let mono = zyntralium_cmd()
+        .args(["--color-mode", "24", "--no-color", "-V"])
+        .output()
+        .expect("Failed to execute zyntralium --no-color -V");
     assert_eq!(
-        output.status.code(),
-        Some(2),
-        "--no-color must be a usage error (exit 2)"
-    );
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(
-        stderr.contains("unexpected argument"),
-        "must report the unknown flag, got:\n{stderr}"
+        mono.status.code(),
+        Some(0),
+        "--no-color is a global flag, not a usage error"
     );
     assert!(
-        !stderr.contains("--no-color'\n  tip"),
-        "no self-suggestion for the removed flag"
+        !mono.stdout.contains(&b'\x1b') && !mono.stderr.contains(&b'\x1b'),
+        "--no-color renders no escape byte:\n{}",
+        String::from_utf8_lossy(&mono.stdout)
+    );
+    assert!(
+        String::from_utf8_lossy(&mono.stdout).contains("Depth-matrix: "),
+        "the report still renders: {}",
+        String::from_utf8_lossy(&mono.stdout)
+    );
+
+    let reversed = zyntralium_cmd()
+        .args(["--no-color", "--color-mode", "24", "-V"])
+        .output()
+        .expect("Failed to execute zyntralium --no-color --color-mode 24 -V");
+    assert!(
+        reversed.stdout.contains(&b'\x1b'),
+        "the control named last governs: a later --color-mode wins"
     );
 }
 

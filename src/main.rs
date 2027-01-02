@@ -139,6 +139,13 @@ fn try_main() -> Result<()> {
     // errors. (The pre-parse scan in cli::argv already set the same
     // value for the error lane; the OnceLock keeps this authoritative
     // seed idempotent — NIGHT-improve-73.)
+    // night-critical-estate: `--no-color` is the flag form of
+    // NO_COLOR=1 — the authoritative post-parse seed, idempotent
+    // with the pre-parse scan (which already applied the last of the
+    // two color controls for the error lane).
+    if cli.no_color && cli.color_mode.is_none() {
+        output::set_forced_capability(output::ColorCapability::Mono);
+    }
     if let Some(mode) = &cli.color_mode {
         match output::parse_color_mode(mode) {
             Ok(cap) => output::set_forced_capability(cap),

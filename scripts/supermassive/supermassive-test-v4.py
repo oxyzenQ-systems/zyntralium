@@ -230,7 +230,7 @@ GLOBAL_FLAGS = [
     (["--version"], 0, "info"),
     (["-V"], 0, "info"),
     (["--reset-terminal"], 0, "rescue"),
-    (["--check-update"], None, "network (refuses sudo or network)"),
+    (["--check-update"], None, "network (refuses root or network)"),
     (["--verbose", "--help"], 0, "info (verbose + help)"),
     (["-v", "--help"], 0, "info (short verbose + help)"),
     (["--print-json", "--help"], 0, "info (print-json + help)"),
