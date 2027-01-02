@@ -290,7 +290,8 @@ events, the numbers the ledger owns.
 
 ## The boundaries the claim honestly carries
 
-- The memory-ordering tier is unchecked: the model sequentializes
+- [Z36](NIGHT_Z36_ISA_LAW.md) transfers P1 and P2 under named
+  ordering premises. D17 itself sequentializes
   (value semantics, no memory model), matching the kernels' own
   Relaxed/AcqRel discipline at the value level only.
 - THE LIVE/THROUGHPUT TIER IS OUTSIDE THE MODEL: the rung-4

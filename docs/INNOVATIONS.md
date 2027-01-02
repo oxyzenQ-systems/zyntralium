@@ -2088,7 +2088,7 @@ the kernel's own bytes with the residual named — the prebuilt
 lane re-pinned behind every byte change. Competitors cannot copy
 that claim without building the proof culture first. (The
 memory-ordering tier's SOURCE half is checked since night-frontier
-Z19 — see below; the composition proof itself remains open.)
+Z19. Z36 adds the live x86 census and a conditional transfer for P1 and P2.)
 
 ## night-frontier-Z18 — the atomicity-window census (D18): the RMW population of the shipped bytes, pinned
 
@@ -2184,9 +2184,9 @@ ownership, sufficiency-verified deduction, the exported
 tokens/stamp primitives, the debt charge, the ring stamp) being
 the synchronizing family whose success establishes the
 happens-before edge the protocol's correctness rides (x86-64 TSO:
-the JIT lowers every BPF_ATOMIC to a lock-prefixed instruction —
-a full fence, so the handoff is ordered as written) — and the
-volatile population per file (50 forms: the READ_ONCE/WRITE_ONCE
+the locked RMWs include memory XCHG with or without an explicit
+prefix, as checked in Z36) — and the
+volatile population per file (56 forms: the READ_ONCE/WRITE_ONCE
 discipline, the load/store half's whole footprint, definitions
 with uses). A reconciliation law then marries the two tiers: the
 source's method families must descend to D18's object pin
@@ -2210,12 +2210,9 @@ grep ground truth before the pin landed).
 trusted to the compiler everywhere else — no tool in this class
 pins the memory-ordering discipline of its datapath source
 per-site, and none binds the source tier to the object tier at a
-number. **The honest boundary**: the census pins the premise, not
-the theorem — the JIT-image tier (the disassembly walk proving
-the lock prefixes per release) is a named future rung, not built
-because the shipped envelopes are x86-64-only today; the
-machine-checked happens-before composition remains D17's model
-tier, open as it stood. The full record — the happens-before
+number. **Boundary.** Z19 pins the source. Z36 measures the x86-64 JIT
+and transfers the token and debt invariants under explicit premises.
+Full observation-preserving replay remains open. The full record — the happens-before
 argument, the pinned shape, the seven negatives — lives in
 [docs/research/NIGHT_Z19_ORDERING_CENSUS.md](research/NIGHT_Z19_ORDERING_CENSUS.md).
 
@@ -4327,6 +4324,27 @@ the Z30-Z34 sections read does not describe. The mechanism needed no
 new helper, no new verifier capability, and no new CLI surface — two
 array maps, one packed word, one comparison. The search result, not a
 proof of absence.
+
+## night-frontier-Z36 — The ISA law (D39)
+
+The x86-64 verifier guest checks each enforcement program while the
+budget battery holds its strict pins. The main function has 109
+64-bit RMWs (23 locked adds, 77 locked compares and 9 locked fetch-adds).
+The single memory exchange belongs to a callee. It counts once whether
+the lock prefix is explicit or implicit. On Linux 6.6.142 and 6.12.117
+the callee total was 23 versus 26 in the ELF. The three missing
+compares were already absent from the translated image. The full
+sequence of 132 translated RMW families matched machine code in
+both directions on each kernel.
+
+The transfer proof projects onto successful effects. Under coherence,
+ordered effect pairs, stable map lifetimes and arithmetic headroom,
+the token equation and debt cap survive arbitrary stale observations.
+The checker covers 17 effects and 13 paths. A four-event belt example
+admits an extra observation when two reads can move. Neither the
+full SC trace nor the weak-memory generation guarantee follows.
+The arm64 lowering remains a premise pending a native kernel lane.
+No eBPF bytes changed. See the [proof and measurements](research/NIGHT_Z36_ISA_LAW.md).
 
 ## The Quota Saver — the Workload-Conditional Claim
 

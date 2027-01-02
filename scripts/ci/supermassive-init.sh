@@ -537,11 +537,11 @@ esac
 # half-armed state exists).
 case "$BATTERIES" in
 verifier | all)
-	if python3 scripts/supermassive/verifier-budget-test.py \
+	if python3 scripts/supermassive/verifier-budget-test.py --jit \
 		--binary /opt/zyntralium/zyntralium; then
-		note "verifier budget ledger - census + gate (verified_insns)" PASS
+		note "verifier budget ledger + x86-64 JIT census (Z9/Z36)" PASS
 	else
-		note "verifier budget ledger - census + gate (verified_insns)" FAIL
+		note "verifier budget ledger + x86-64 JIT census (Z9/Z36)" FAIL
 	fi
 	# night-frontier-Z29: the twin-parity lane's live gate - the
 	# shipped object's group-budget verdicts proven equal to the
@@ -623,6 +623,11 @@ verifier | all)
 		note "ordering shape - source discipline pinned (night-frontier-Z19)" PASS
 	else
 		note "ordering shape - source discipline pinned (night-frontier-Z19)" FAIL
+	fi
+	if python3 scripts/supermassive/verifier-isa-transfer.py; then
+		note "ISA transfer premises and belt litmus (Z36)" PASS
+	else
+		note "ISA transfer premises and belt litmus (Z36)" FAIL
 	fi
 	# night-frontier-Z20: the tightness theorem's ledger gate - the
 	# committed scripts/supermassive/verifier-theorem-ledger.json

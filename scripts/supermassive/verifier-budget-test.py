@@ -635,6 +635,9 @@ def teardown(member, cgid: int, binary: str, monitor=None) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="the verifier budget ledger's census and gate")
+    parser.add_argument(
+        "--jit", action="store_true", help="also check both live x86-64 JITs (Capstone required)"
+    )
     parser.add_argument("--binary", default="/opt/zyntralium/zyntralium")
     parser.add_argument("--ledger", default=str(LEDGER_PATH))
     parser.add_argument(
@@ -679,6 +682,17 @@ def main() -> int:
         fail(f"'strict {cgid} {APPLY_RATE}' refused (rc {rc}): {(err or out).strip()[:300]}")
         return 1
     info(f"strict {cgid} {APPLY_RATE} applied — the limiter object is loaded")
+
+    # Z36 needs the actual strict pins. Reuse this apply before starting the monitor.
+    if args.jit:
+        rc, out, err = run_cmd(
+            [sys.executable, str(SCRIPT_DIR / "verifier-jit-census.py"), "--live"]
+        )
+        print(out, end="")
+        if rc != 0:
+            teardown(member, cgid, binary)
+            fail(f"Z36 JIT census failed (rc {rc}): {err.strip()[-600:]}")
+            return 1
 
     # 3. The observer object: a LIVE monitor session (the pty shape the
     #    survival battery proves) — the lazy camera pins nothing, so the

@@ -65,6 +65,14 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z36 — the ISA law (D39).** The Supermassive
+  verifier battery compares both x86-64 enforcement JITs with the
+  translated atomic sequence and the D18 entry counts. The
+  [transfer argument](docs/research/NIGHT_Z36_ISA_LAW.md) covers
+  token conservation and the debt cap under explicit premises.
+  A belt litmus records the limit of replay with floating reads.
+  No change to kernel objects, CLI or map layout.
+
 - **night-critical-estate: pre-release provenance maturity — the
   registry channel reads 6/6, and `-V` states the ladder's count.**
   A crates.io tarball carries no `.git`, so D5 had nothing to verify

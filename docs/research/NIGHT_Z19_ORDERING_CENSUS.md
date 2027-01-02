@@ -29,9 +29,8 @@ the strongest memory-ordering discipline each site is allowed to
 claim. A regression that quietly lowered one window-ownership CAS
 from `AcqRel/Acquire` to `Relaxed/Relaxed` (the exact spelling the
 seed clamp and the host-cas heal already use — one intent, one
-copy-paste away from landing on a stronger site) would compile to
-byte-different objects, pass the parity gates only after a refresh
-that no law interrogates, keep D18's census counting the SAME
+copy-paste away from landing on a stronger site) could preserve the
+object encoding, keep D18's census counting the SAME
 method family (a cmpxchg is a cmpxchg — the object census cannot
 see which Rust ordering produced it), and keep D17's theorem
 holding over a model whose ordering premise the source no longer
@@ -40,42 +39,34 @@ rung exists to refuse, at the tier where it lives: the source.
 
 ## The happens-before argument (what the AcqRel pairs claim)
 
-The estate's RMW discipline is two-leveled, and the census pins
-both:
+The source census distinguishes three groups.
 
 - **The AcqRel/Acquire CAS pairs** — 6 sites (math.rs:399 the
   window-ownership CAS, math.rs:539 the sufficiency-verified
   deduction, math_atomics.rs:44/68 the exported tokens/stamp
   primitives, ecn.rs:124 the debt-charge CAS, rate_ring.rs:169 the
-  ring stamp) are the sites whose SUCCESS establishes a
-  synchronizes-with edge: under the Rust memory model an
+  ring stamp). Under the Rust memory model an
   AcqRel RMW that reads-from a release write (or another AcqRel
   RMW) on the same location makes the winner's prior writes visible
-  to the next reader that acquires. In the kernel's execution of
-  these objects the edge is stronger still: the JIT lowers every
-  BPF_ATOMIC to a lock-prefixed instruction on x86-64 (TSO), and a
-  locked instruction is a full fence — sequentially consistent for
-  practical purposes. So the window-ownership handoff ("exactly one
-  CPU credits the window") is ordered as written: the loser's
-  next-packet load observes either the pre-window or post-window
-  token count, never a torn intermediate.
-- **The Relaxed counters and clamps** — the remaining 25 RMW sites
-  (fetch_add on every booking counter, the Relaxed CAS clamps and
-  state transitions) claim nothing but single-instruction
-  atomicity: their correctness is arithmetic (a lost increment is
-  impossible; a contended clamp miss retries next packet), which
-  is exactly D17's model tier, and they deliberately do NOT pay an
-  ordering they do not need — the verifier budget and the cache
-  line traffic both stay honest.
+  to the next reader that acquires. On x86-64 the RMWs are
+  locked, including memory XCHG even without an explicit prefix.
+  The ownership CAS precedes the credit. It cannot publish that
+  later update to a loser observing the stamp.
+- **Four AcqRel additions and one AcqRel exchange** cover the
+  refill, draw and rate ring. A source ordering alone cannot
+  identify the machine instruction the kernel will run.
+- **The 23 Relaxed sites** include 18 additions and five CAS
+  operations. They claim atomicity without cross-word ordering.
+  The target may provide a stronger operation.
 
 The load/store half of the tier rides the kernel's own pattern:
-the BPF ISA has RMW atomics but no atomic load/store, so aligned
+the shipped objects use ordinary aligned accesses for these words. Aligned
 64-bit LD/ST are single instructions and naturally atomic, and the
 source forbids compiler elision with volatile forms — READ_ONCE /
-WRITE_ONCE discipline, 50 forms pinned per file (math.rs 11,
+WRITE_ONCE discipline, 56 forms across the pinned files (math.rs 11,
 hist.rs 10, recwn_flow.rs 9, pace_flow.rs 6, socket_flow.rs 5,
 drr_flow.rs 3, math_atomics.rs 3, rate_ring.rs 3, enforce.rs 2,
-cake_flow.rs 2, quic_flow.rs 1, ecn.rs 1; the remaining five
+cake_flow.rs 2, quic_flow.rs 1, ecn.rs 1; the remaining two
 inventory files carry none). The census counts the definitions with
 the uses — the population is the discipline's whole footprint in
 the file, deterministic and drift-sensitive in the same direction
@@ -127,15 +118,15 @@ object half is D18's instrument; this is the source half's).
 ## The pinned shape (2026-12-13, v80.5.1-nightly.1 tree)
 
 ```
-ebpf/src/math.rs          6 sites: 3x CAS(AcqRel,Acquire) + 1x CAS(Relaxed,Relaxed)x3
-ebpf/src/math_atomics.rs 14 sites: 2x CAS(AcqRel,Acquire), 2x add(AcqRel), 10x add(Relaxed)
+ebpf/src/math.rs          6 sites: 2x CAS(AcqRel,Acquire), 3x CAS(Relaxed,Relaxed), 1x add(AcqRel)
+ebpf/src/math_atomics.rs 14 sites: 2x CAS(AcqRel,Acquire), 1x add(AcqRel), 11x add(Relaxed)
 ebpf/src/drr_flow.rs       1 site : CAS(Relaxed,Relaxed)
 ebpf/src/quic_flow.rs      1 site : CAS(Relaxed,Relaxed)
-ebpf/src/enforce_helpers  4 sites: fetch_add(Relaxed)
+ebpf/src/enforce_helpers.rs 4 sites: fetch_add(Relaxed)
 ebpf/src/ecn.rs            1 site : CAS(AcqRel,Acquire)
 ebpf/src/rate_ring.rs      4 sites: 2x add(AcqRel), CAS(AcqRel,Acquire), swap(AcqRel)
 ebpf/src/stats.rs          3 sites: fetch_add(Relaxed)
-                           — 34 RMW sites total; 50 volatile forms across 14 files
+                           — 34 RMW sites total; 56 volatile forms across 14 files
 ```
 
 The signature rows' reading, tied to the source: the six
@@ -143,7 +134,7 @@ AcqRel/Acquire CAS pairs are the synchronizing family (window
 ownership, sufficiency-verified deduction, the exported
 tokens/stamp primitives, the debt charge, the ring stamp); the
 one swap(AcqRel) is rate_ring's stamped slot swap (the D18
-`xchg=1` object site's source form); the AcqRel fetch_adds ride
+`xchg=1` object site's source form); one AcqRel fetch_add rides
 the token credit path (math.rs:414 — the window winner's credit,
 ordered against its own CAS'd stamp); every Relaxed site is a
 pure-arithmetic counter or clamp whose correctness D17's model
@@ -192,22 +183,10 @@ population that guards the load/store half — enforced against
 every future commit by a rootless gate that rides the verifier
 battery. What it does not claim:
 
-- **The JIT-image tier is argument, not census.** The claim "the
-  kernel's JIT lowers every BPF_ATOMIC to a lock-prefixed
-  instruction on x86-64" is architecture knowledge (TSO; the
-  locked RMW is a full fence), not an instrumented fact pinned
-  per release. A per-kernel JIT-image census (the disassembly
-  walk over the loaded programs) is a named future rung — the
-  reopen lever this record leaves — and it is NOT built here
-  because the shipped envelopes are x86-64-only today (the
-  release matrix's four platforms are x86-64 variants) and the
-  argument's scope is the shipped envelope's own architecture.
-- **The composition proof is still D17's model tier.** That the
-  AcqRel pairs synchronize as the protocol needs is an argument
-  from the Rust memory model plus the TSO argument above; a
-  machine-checked happens-before composition (the memory-model
-  tier of the interleaving theorem) remains open — this rung
-  makes the premise inspectable and immutable, not the theorem.
+- [Z36](NIGHT_Z36_ISA_LAW.md) now measures the translated and
+  JIT RMW sequences for both x86-64 enforcement pins. It gives a
+  conditional transfer for D17's token equation and debt cap.
+  Full happens-before composition and arm64 execution remain open.
 - **The two-word atomicity floor** (one armed take, the
   quantum-bounded residual) stands unchanged — it is a property
   of the protocol, not of any ordering argument.

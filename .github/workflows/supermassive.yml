@@ -864,14 +864,17 @@ jobs:
           # must never silently skip its proof.
           docker exec floor-rootfs sh -ec '
             apt-get -o Acquire::Retries=5 install -y --no-install-recommends python3-pip >/dev/null
+            # Z36 decodes kernel JIT bytes independently of bpftool build options.
+            echo "capstone==5.0.6 --hash=sha256:0358855773100bb91ae6681fabce7299df83156945ba943f6211061a592c54a6" \
+              | pip3 install --only-binary=:all: --no-cache-dir --require-hashes -r /dev/stdin
             pip3 install --no-cache-dir aioquic >/dev/null 2>&1 \
               || pip3 install --no-cache-dir --break-system-packages aioquic >/dev/null
-            python3 -c "import aioquic, cryptography, pylsqpack" \
-              || { echo "FAIL: the QUIC client stack did not import inside the rootfs"; exit 1; }
+            python3 -c "import aioquic, cryptography, pylsqpack, capstone" \
+              || { echo "FAIL: the QUIC or JIT stack did not import inside the rootfs"; exit 1; }
             apt-get purge -y python3-pip >/dev/null
             apt-get autoremove -y >/dev/null
-            python3 -c "import aioquic, cryptography, pylsqpack" \
-              || { echo "FAIL: the QUIC client stack did not survive the pip purge"; exit 1; }
+            python3 -c "import aioquic, cryptography, pylsqpack, capstone" \
+              || { echo "FAIL: the QUIC or JIT stack did not survive the pip purge"; exit 1; }
             echo "QUIC client staged: $(python3 -c "import aioquic; print(aioquic.__version__)")"
           '
           docker export floor-rootfs -o /tmp/stage/rootfs.tar
