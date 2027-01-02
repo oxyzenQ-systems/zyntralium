@@ -2162,17 +2162,44 @@ fails by name), and D5 commit-signature (night-solid-defense-2: the
 commit the report claims is GPG-signed by the pinned maintainer key
 `42A3798A67CAA831A6B3A9269877FF11433117A3`, verified at build time
 against the repo's tracked public key in an isolated keyring — an
-unsigned commit, a foreign signer, or a broken signature fails the
+unsigned commit, a foreign signer, or a broken signature refuses the
 row by name, closing the key → tag → commit → binary chain that a
-release-channel swap needs to break). The ownership claim is masked
-in the artifact — `strings` over the binary finds no identity — and
-materializes only on the `-V` and `sig` surfaces. Exits 1 when any
-depth fails, so a script (or the
-release verification lane) can gate on the verdict:
+release-channel swap needs to break). When the build had no VCS
+checkout — a `cargo install` from the registry, a source export — D5
+verifies the embedded commit-sig evidence instead
+(night-critical-estate: the signed release commit's object and
+signature ride `assets/gpg/commit-sig.evidence`, the build checks
+the object hashes to the commit it names and verifies the signature
+against the pinned key without git, and the binary embeds the
+verified bytes; `docs/PROVENANCE.md` states the whole ladder). The
+ownership claim is masked in the artifact — `strings` over the
+binary finds no identity — and materializes only on the `-V` and
+`sig` surfaces.
+
+Row words (night-critical-estate): `pass` when a depth verified,
+`FAIL` for the integrity depths' tamper class (a patched object, a
+drifted proof pack, a broken anchor), and `refused` for every
+non-pass state of the commit-signature depth. The D4 row verifies
+the embedded proof pack on every lane (the five verifier JSONs
+compile into the binary) and any pack found beside it in addition;
+the field block carries an `evidence` line (the embedded evidence's
+blake3, the commit, the signer, the source-tree digest and the
+signing time — or the stated absence) and an `attest-log` line
+(`N/A — stateless ledger`: no attestation ledger exists). Exits 1
+when any depth fails, so a script (or the release verification lane)
+can gate on the verdict:
 
 ```bash
 zyntralium sig && echo authentic || echo tampered
 ```
+
+The verdict word names the class: `AUTHENTIC` (6/6), `UNSIGNED`
+(the commit-signature depth is the one failure and the build's
+commit carries no signature — the bare `unsigned` stamp, or stale
+evidence beside an unsigned HEAD), `TAMPERED` (everything else that
+is not authentic — an integrity depth that failed, a foreign key, a
+forged or stale-mismatched evidence file, a build with neither VCS
+nor evidence).
 
 Provenance policy for research commits (night-focus-1): the audit
 sandbox lands `Internal research:` commits WITHOUT a GPG signature —
@@ -2191,18 +2218,23 @@ line — one line a script can grep without running the full report:
 
 ```bash
 zyntralium -V | grep Depth-matrix
-# Depth-matrix: fp=... status=verified anchor=b3:... layers=d0:masked-words,... (runtime depths; d4 rides zyntralium sig) commit-sig=verified
+# Depth-matrix: fp=... status=verified depth-verdict=6/6 anchor=b3:... layers=d0:masked-words,... (runtime depths; d4/d5 ride zyntralium sig) commit-sig=verified:9877FF11433117A3
 ```
 
-Two fields, two scopes — a script gating on FULL provenance checks
-BOTH (night-focus-1): `status=` is the RUNTIME verdict over depths
-d0-d3 (`verified`/`tampered`), while `commit-sig=` is the d5
-build-time commit-signature state (`verified`, `wrong-key`,
-`no-key`, `bad-signature`, `unsigned`, `no-vcs`, `unavailable` —
-the evidence fingerprint rides the `sig` report's D5 row). A build
-from an unsigned HEAD prints `status=verified commit-sig=unsigned`:
-the runtime depths hold, the commit binding does not, and
-`zyntralium sig` exits 1 on that same binary by design.
+Three fields, three scopes — a script gating on FULL provenance reads
+`depth-verdict=` (night-critical-estate): `status=` is the RUNTIME
+verdict over depths d0-d3 (`verified`/`tampered`), `depth-verdict=N/6`
+is the six-depth ladder's count over the same pass `zyntralium sig`
+evaluates (so the two surfaces cannot disagree), and `commit-sig=` is
+the d5 commit-signature verdict in its canonical token set —
+`verified:<keyid>` (the pinned maintainer's long key id), `unsigned`,
+`no-vcs`, or `refused` (a stale or forged evidence file, a foreign
+signer, a failed signature; the finer states ride the `sig` report's
+D5 row). A build from an unsigned HEAD prints
+`status=verified depth-verdict=5/6 commit-sig=unsigned`: the runtime
+depths hold, the commit binding does not, and `zyntralium sig` exits
+1 on that same binary by design. The coverage hint is the same bytes
+on every build state.
 
 ### help — the reference door
 
@@ -2236,6 +2268,7 @@ and `--help` keep their own doors unchanged.
 | `-v, --verbose` | stderr diagnostic trace: target resolution (pids per cgroup), every policy write (rate + burst), BPF lifecycle (pin reuse, schema, link mode), plus loader-level eBPF debug — object size, kernel release, load/attach timings, and the loaded map inventory (id, type, key/value size, max_entries, the `bpftool` facts). The query lanes (`status`, `list-apps`) carry no trace trail — under `-v` they print one stderr line (`verbose: nothing to trace on this lane ...`) instead of output identical to a non-verbose run (night-focus-1). JSON output stays clean. |
 | `--print-json` | Machine-readable output — the surface set is `status`, `list-apps`, `eagle-eyes --depth`, `doctor`: one compact JSON line each, the stable v11 scripting API (see the JSON reference below). Every other surface renders text (enforcement verbs, the live `eagle-eyes` monitor, `-h`, `-V`, `--check-update`), and the option never silently no-ops (NIGHT-boost-24, the depth report joined the set at NIGHT-master-1): on a surface that ignores it, exactly one stderr line notes `--print-json arms the error door only (JSON reports: status, list-apps, eagle-eyes --depth, doctor)` — the error door itself always speaks JSON when it fires (usage errors and runtime refusals, the fatal lane below), and stdout and exit codes are untouched, so scripts stay clean. |
 | `--color-mode M` | Force the terminal color depth: `0` mono, `16` classic palette, `8`/`256` xterm cube, `24`/`32` truecolor (NIGHT-boost-23, the cosmostrix contract). The placeholder is the flag table's token (the wording watchlist's unification law — clap's errors say `--color-mode <M>`, the reference says `--color-mode M`, one token on both surfaces). Default is AUTO: OKLab colors at the terminal's truecolor depth, then the ladder falls back per terminal — truecolor where the environment reports it, the 256 cube, the 16 palette, mono under `NO_COLOR`/pipes. The option is the escape hatch for the environment that LIES (COLORTERM inherited over SSH into a terminal that is not truecolor, tmux passthrough without Tc): forcing the depth the terminal actually honors makes every surface — errors, help, the monitor frame and its gradient rails — render correctly what truecolor escapes would garble. Invalid values exit 2 with the allowed grammar. |
+| `--no-color` | Disable color output — the flag form of the NO_COLOR=1 contract (night-critical-estate): every surface renders mono on every terminal. It shares `--color-mode`'s one order law: whichever of the two the command line names last governs, so `--color-mode 24 --no-color` is mono and the reverse is truecolor. |
 
 Privilege matrix in short: enforcement and monitoring commands
 (`strict*`, `block*`, `unstrict*`, `recover`, `status`, `eagle-eyes`)

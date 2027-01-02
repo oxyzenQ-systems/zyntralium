@@ -65,6 +65,46 @@ v80.0.0
 
 ### Added
 
+- **night-critical-estate: pre-release provenance maturity — the
+  registry channel reads 6/6, and `-V` states the ladder's count.**
+  A crates.io tarball carries no `.git`, so D5 had nothing to verify
+  there and D4 found no proof pack beside the lone installed binary
+  (4/6 TAMPERED by design). Both gaps close with evidence that rides
+  the tarball: the five verifier ledgers compile into the binary and
+  D4 verifies the embedded pack on every lane against the build's
+  seal AND a certified pin (`PROOF_PACK_B3_EXPECTED`,
+  `scripts/gates/check-proof-pack-parity.sh` holds the pin equal to
+  the live pack — gate-keepers section 30); and
+  `assets/gpg/commit-sig.evidence` carries a signed release commit's
+  object and OpenPGP signature (`scripts/dev/stamp-release.sh`
+  refuses an unsigned commit before any keyring exists), which the
+  build verifies WITHOUT git — the object must hash to the commit it
+  names and the signature must verify against the pinned public key
+  in an isolated keyring — and the binary embeds with a digest the
+  runtime re-checks. The build classifies HEAD once (`verified`,
+  `refused:stale`, `refused:contradiction`, `unsigned`,
+  `verified-evidence`, `refused:bad-evidence`, `no-vcs`, plus the
+  source-tree guard `refused:tree-modified` when the evidence names
+  HEAD and the working tree no longer hashes to the signed tree;
+  a stale evidence file is a named build warning). The six-depth
+  ladder is evaluated once and rendered twice: `zyntralium sig`
+  prints every row, and the `-V` Depth-matrix line gains
+  `depth-verdict=N/6` beside `status=`, with `commit-sig=` narrowed
+  to the canonical token set `verified:<keyid>` / `unsigned` /
+  `no-vcs` / `refused`. The D5 row word for every non-pass state is
+  `refused` (never `FAIL`); the `sig` field block gains an
+  `evidence` line (the embedded blob's blake3 and the stamped
+  commit, signer, source-tree digest and signing time) and an
+  `attest-log` line (`N/A — stateless ledger`). A global
+  `--no-color` flag (the flag form of NO_COLOR=1, last of
+  `--color-mode` / `--no-color` wins). The signed asset set grows by
+  the evidence file (the three sidecars regenerated). The reference
+  is [docs/PROVENANCE.md](docs/PROVENANCE.md): the chain, the six
+  depths, the install lanes and what 6/6 means on each, the
+  `source_tree_b3` algorithm, the build-time versus runtime
+  verification split, and the out-of-band protocol. No version bump:
+  the crate version stays where it is until the owner cuts the
+  release.
 - **night-frontier-Z35: the per-CPU negative cache (D38, schema
   v39) — the unlimited majority answers from a slot, the LRU memo
   becomes the second level.** Two additive per-CPU array maps
@@ -1706,6 +1746,14 @@ v80.0.0
   order, loud when a module refuses.
 
 ### Changed
+
+- **The motto reads "Boring and serious."** (night-critical-estate)
+  The Cargo description, the README, the `-V` sample, the QA and the
+  philosophy pages moved from "Boring and silent"; enforcement is
+  still silent by default, and the provenance under it is now
+  serious enough to verify. The `--check-update` help row reads
+  "(refuses root)" — the code refuses euid 0, and the row now names
+  that rather than a mechanism.
 
 - **Schema v38 (night-frontier-Z31, D34): the clock domain moved from
   CLOCK_MONOTONIC to CLOCK_BOOTTIME** across the object and every

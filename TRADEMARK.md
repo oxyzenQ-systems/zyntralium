@@ -14,6 +14,12 @@ This document governs the use of the **zyntralium** name, logo, and associated b
 > time of that use. Earlier, unversioned revisions are recorded in
 > git history.
 >
+> **Policy version 1.1** (2026-12-17) — the license-covering sentence
+> now names the dual license (AGPL-3.0-only OR Commercial) the source
+> code actually carries, aligning the policy with the NOTICE, the
+> README and the Cargo.toml SPDX identifiers (the estate phrasing;
+> no trademark term changed).
+>
 > **Policy version 1.2** (2026-12-17) — the rebrand revision: the
 > project's Marks are now the **zyntralium** name and branding (the
 > night-masterclass-rebrand-1 whole-tree migration; the origin record
@@ -24,11 +30,6 @@ This document governs the use of the **zyntralium** name, logo, and associated b
 > identify a derivative of either era. No other trademark term
 > changed.
 >
-> **Policy version 1.1** (2026-12-17) — the license-covering sentence
-> now names the dual license (AGPL-3.0-only OR Commercial) the source
-> code actually carries, aligning the policy with the NOTICE, the
-> README and the Cargo.toml SPDX identifiers (the estate phrasing;
-> no trademark term changed).
 
 Commercial licensing is separate from trademark licensing. A commercial
 source license (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)) does

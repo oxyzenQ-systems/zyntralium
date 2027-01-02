@@ -145,26 +145,45 @@ creates the name and cannot be automated from a cold start.
 
 ### The sig verdict contract for this channel
 
-A registry build reports what the registry can prove, and the
-honest answer is a partial one: `cargo install zyntralium` then
-`zyntralium sig` answers **4/6 depths — TAMPERED, exit 1 — by
-design**, never a defect. The two failing rows are the channel's
-own physics: D5 `no-vcs` (a crates.io source tarball carries no
-`.git` directory, so the commit-signature binding has nothing to
-verify at build time — stated as such, never guessed) and D4's
-proof-pack miss (the five verifier JSONs ride the RELEASE tarball
-beside its binary, while `cargo install` lands a lone binary in
-`~/.cargo/bin` with no pack beside it — the depth names every
-candidate directory it searched). The verdict law stays
-two-state, fail-closed: the registry build is not diluted to an
-"unverified" tier, and the report itself teaches the reader the
-exact missing evidence. Two ways close the gap: copy the release
-`proof-pack/` directory next to the installed binary (the
-resolver's candidate sweep then re-verifies the pack — 5/6, D5
-still `no-vcs`), or verify through **the 6/6 lane this document
-is about**: the GitHub Release tarball + its GPG signature
-(sections 1-2), where the pack ships beside the binary and the
-release build stamps D5 `verified`.
+A registry build reports what the registry can prove. Until
+night-critical-estate that was a partial answer — 4/6, TAMPERED,
+exit 1, by design: D5 `no-vcs` (a crates.io source tarball carries
+no `.git` directory, so the commit-signature binding had nothing to
+verify at build time) and D4's proof-pack miss (the five verifier
+JSONs rode the RELEASE tarball beside its binary, while `cargo
+install` lands a lone binary in `~/.cargo/bin` with no pack beside
+it). Both gaps are now closed by evidence that rides the crate
+tarball itself:
+
+- **D4** — the five pack members compile INTO the binary
+  (`src/info/proof_pack.rs`) and the depth verifies the embedded
+  bytes against the build's seal AND the certified pin on every
+  lane. A lone binary in `~/.cargo/bin` carries its own pack and
+  says so on the D4 row.
+- **D5** — the tarball carries `assets/gpg/commit-sig.evidence`: the
+  signed release commit's object and its OpenPGP signature, written
+  by `scripts/dev/stamp-release.sh` for a commit the pinned key
+  signed (the script refuses an unsigned commit before any keyring
+  exists). The build verifies it WITHOUT git — it rebuilds the
+  commit object from the embedded bytes, checks the object hashes to
+  the commit the evidence names (git's own object-id law), and
+  verifies the signature against the repo's pinned public key in an
+  isolated keyring — and the binary embeds the verified bytes
+  (`src/info/commit_evidence.rs`). `zyntralium sig` prints the
+  blob's blake3 and the stamped fields on its `evidence` line.
+
+So `cargo install zyntralium && zyntralium sig` on a published
+release reads **6/6 — AUTHENTIC, exit 0**, provided the evidence
+names the commit the crate was packaged from (the sha in
+`.cargo_vcs_info.json`; the D5 row refuses a binary whose evidence
+names another commit). The verdict law stays fail-closed: a tarball
+published from a tree with no evidence reads D5 `refused — no-vcs`
+(5/6, exit 1), and one whose evidence did not verify reads D5
+`refused` by name. [PROVENANCE.md](PROVENANCE.md) states the whole
+ladder, what each install lane proves, and the build-time versus
+runtime verification split; the GitHub Release tarball with its
+GPG signature (sections 1-2) remains the strongest lane, because a
+release build also carries the git-verified HEAD binding.
 
 ### What the channel installs — the full-featured lane
 
