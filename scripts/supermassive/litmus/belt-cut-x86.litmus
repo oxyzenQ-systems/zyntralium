@@ -1,0 +1,16 @@
+X86 belt-cut
+
+(*
+ * SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+ *)
+(* Result: herd7 7.58, x86tso.cat: Never 0 3. A wins stock 1-to-0 then stamps; a later
+   generation reads stamp then stock. Admitted where plain loads may float or
+   read an old write, refused by TSO. *)
+
+{ stamp=0; stock=1; }
+ P0                         | P1                  ;
+ MOV EBX,$0                 | MOV EAX,[stamp]     ;
+ XCHG [stock],EBX           | MOV EBX,[stock]     ;
+ MOV [stamp],$1             |                     ;
+exists (1:EAX=1 /\ 1:EBX=1)

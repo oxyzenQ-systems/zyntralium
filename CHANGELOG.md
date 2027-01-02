@@ -71,7 +71,11 @@ v80.0.0
   [transfer argument](docs/research/NIGHT_Z36_ISA_LAW.md) covers
   token conservation and the debt cap under explicit premises.
   A belt litmus records the limit of replay with floating reads.
-  No change to kernel objects, CLI or map layout.
+  Both belt cuts also ran under herd7's x86-TSO, ARMv8 and BPF
+  models: the empty fast path is a door only TSO keeps shut for
+  D17's P4, and a returning RMW read closes it on every seat (not
+  applied, an owner decision). No change to kernel objects, CLI or
+  map layout.
 
 - **night-critical-estate: pre-release provenance maturity — the
   registry channel reads 6/6, and `-V` states the ladder's count.**

@@ -186,7 +186,10 @@ battery. What it does not claim:
 - [Z36](NIGHT_Z36_ISA_LAW.md) now measures the translated and
   JIT RMW sequences for both x86-64 enforcement pins. It gives a
   conditional transfer for D17's token equation and debt cap.
-  Full happens-before composition and arm64 execution remain open.
+  Its herd7 pass admits the belt's floating reads on ARMv8 and in
+  the BPF model, and finds the empty fast path to be a TSO-only
+  door. Full happens-before composition and arm64 execution
+  remain open.
 - **The two-word atomicity floor** (one armed take, the
   quantum-bounded residual) stands unchanged — it is a property
   of the protocol, not of any ordering argument.

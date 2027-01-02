@@ -1,0 +1,28 @@
+AArch64 belt-fresh-fixed-nochain
+
+(*
+ * SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+ *)
+(* Result: herd7 7.58, aarch64.cat: Sometimes 1 3. Control for the fixed belt, chain
+   broken: the in-flight credit is still certifiable, so the Never above is not vacuous. *)
+
+{ stock=0; flag=0; gen=0; stamp=0;
+  0:X1=stock; 0:X2=flag;
+  1:X1=flag; 1:X2=gen;
+  2:X1=gen; 2:X2=stamp; 2:X3=stock;
+}
+ P0                  | P1                 | P2                       ;
+ MOV X0,#500         | MOV X1,#2          | LDR X4,[X1]               ;
+ LDADDAL X0,X7,[X1]  |                    | LDR X5,[X2]               ;
+ MOV X0,#1           |                    | MOV X8,#0                 ;
+ STLR X0,[X2]        | STLR X1,[X2]        | LDADDAL X8,X6,[X3]        ;
+                     | p1done:             | CMP X4,#2                 ;
+                     |                     | B.NE out                   ;
+                     |                     | CMP X5,#2                 ;
+                     |                     | B.EQ out                   ;
+                     |                     | CBNZ X6,out                ;
+                     |                     | MOV X7,#2                 ;
+                     |                     | STR X7,[X2]                ;
+                     |                     | out:                      ;
+exists ([stamp]=2 /\ [stock]=500 /\ 2:X4=2 /\ 2:X6=0)

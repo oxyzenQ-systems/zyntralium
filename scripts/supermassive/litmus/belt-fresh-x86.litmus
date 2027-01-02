@@ -1,0 +1,22 @@
+X86 belt-fresh
+
+(*
+ * SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+ *)
+(* Result: herd7 7.58, x86tso.cat: Never 0 5. A dead credit is chained before the generation
+   bump (release then acquire through flag, release store for the bump). The belt's
+   plain stock read may return the initial zero and stamp the dead stockpile current. *)
+
+{ stock=0; flag=0; gen=0; stamp=0; }
+ P0                       | P1                        | P2                                                     ;
+ MOV EAX,$500             | MOV EAX,[flag]           | MOV EAX,[gen]                                            ;
+ LOCK ADD [stock],EAX      | CMP EAX,$1               | MOV EBX,[stamp]                                          ;
+ MOV EAX,$1               | JNE p1done                | CMP EBX,$2                                               ;
+ MOV [flag],EAX           | MOV [gen],$2              | JE out                                                   ;
+                          | p1done:                   | MOV ECX,[stock]                                          ;
+                          |                           | CMP ECX,$0                                               ;
+                          |                           | JNE out                                                   ;
+                          |                           | MOV [stamp],$2                                            ;
+                          |                           | out:                                                     ;
+exists ([stamp]=2 /\ [stock]=500 /\ 2:EAX=2 /\ 2:ECX=0)

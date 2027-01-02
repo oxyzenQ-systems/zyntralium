@@ -148,12 +148,70 @@ Dropping just the read/read edge admits the order read_stock, zero,
 publish, read_stamp. Enumeration gives three SC pairs and four with
 floating loads. B's CAS against 1 then fails on zero. The extra
 observation does not mint tokens. This is a counterexample to
-observation-preserving replay **in the stated relaxation**, not a
-measurement on Arm or a proof that a particular Arm binary admits it.
-It leaves generation certification, the empty fast path's freshness,
-the P4 residual under weak memory, cross-verb happens-before, liveness
-and a native arm64 kernel lane open. No datapath change follows from
-this witness alone.
+observation-preserving replay, not a measurement on Arm hardware.
+The models below admit it on the weak seats and refuse it on x86-64.
+Generation certification closes no further here. Cross-verb
+happens-before, liveness and a native arm64 kernel lane remain open.
+No datapath change follows from this witness alone.
+
+## The three seats under herd7
+
+[herdtools7 7.58](https://github.com/herd/herdtools7) checked both
+belt cuts under three published models: `x86tso.cat`, `aarch64.cat`
+and `bpf.cat`. The third is an ordering model for the BPF ISA itself,
+based on LKMM and maintained in the herd project by kernel
+developers. It sits exactly where the encodings are silent:
+single-location coherence, no thin air, dependency order, and
+returning atomics (cmpxchg, fetch_add, xchg) as full barriers. It is
+in neither RFC 9669 nor the kernel tree, so it is cited as the herd
+project's model.
+
+The [suite](../../scripts/supermassive/litmus/README.md) is native
+assembly per seat: locked `XCHG` and `LOCK ADD` on x86-64 (herd7's X86
+implements no XADD or CMPXCHG; every locked instruction carries one
+ordering class), the v6.12 LSE forms on Arm, and the RFC encodings on
+BPF. The freshness cut adds a premise the datapath does not draw: the
+dead credit is chained before the generation bump, through a release
+store and an acquire load on a flag, and the bump actor's own store is
+a release store. Plain stores after a conditional branch float on the
+weak seats, so a branch cannot carry the chain. The real bump is a
+syscall; the release store stands for the ordering that path's own
+locking provides. That stand-in is an assumption, not a measurement.
+The belt thread reads the generation with a plain load, as the source
+does.
+
+| Cut | x86-TSO | ARMv8 | BPF |
+| --- | --- | --- | --- |
+| Four-event witness above | Never 0 3 | Sometimes | Sometimes |
+| Empty fast path, dead stockpile chained before the bump | Never 0 5 | Sometimes | Sometimes |
+| The same, chain broken (in-flight credit) | Sometimes | Sometimes | Sometimes |
+| Returning-RMW read, chained | Never 0 9 | Never 0 5 | Never 0 3 |
+| The same, chain broken | Sometimes | Sometimes | Sometimes |
+
+**Reading the table.** The four-event witness is now the models' own,
+not a stated relaxation. On x86-64 the locked RMW orders the stamp
+write after the zero and TSO keeps loads in order, so the cut is
+refused. The second row is the empty fast path's freshness, and it is
+a door only TSO keeps shut: under the ordered chain the credit is
+performed before the bump, the belt's CPU has observed the bump, and
+its plain load still returns the initial zero. D17's P4 reads "a
+currently-stamped leaf holds zero dead tokens". Here the stamp
+certifies the whole dead stockpile, the class the gated belt closed in
+value semantics. Conservation holds throughout (the tokens are real),
+and the control row shows which part is old: with the chain broken,
+the in-flight credit, D17's priced quantum residual, lands on every
+model. P4's conservative tier therefore transfers to x86-64 and fails
+at the stockpile bound on ARMv8 and in the BPF model. A returning RMW
+reads its immediate coherence predecessor and closes the door on every
+seat; its control proves the `Never` is not vacuous.
+
+**Consequence.** No bytes changed. The fix is one line, a returning
+RMW in place of the belt's plain read, and it moves every pin behind
+it: the D18 census, the JIT census, the prebuilt lane and D19's
+volatile population. It is an owner decision. Until then the arm64
+host build carries the stockpile-bounded certification as a named
+residual, and the x86-64 seat carries P4's conservative tier under
+TSO.
 
 ## Reproduction
 
@@ -170,6 +228,15 @@ For already pinned programs use `verifier-jit-census.py --live`.
 The reader closes its descriptors and changes no BPF state. Reverting
 the verification change removes the additional CI checks and guest
 dependency without a map migration.
+
+With herdtools7 7.58 installed, the seats reproduce from the
+repository root:
+
+```sh
+herd7 -model x86tso.cat scripts/supermassive/litmus/belt-fresh-x86.litmus
+herd7 -model aarch64.cat scripts/supermassive/litmus/belt-fresh-a64.litmus
+herd7 -model bpf.cat scripts/supermassive/litmus/belt-fresh-bpf.litmus
+```
 
 <!-- ZYNTRALIUM-DISCLAIMER -->
 <!--

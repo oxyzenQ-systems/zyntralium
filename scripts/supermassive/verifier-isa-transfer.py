@@ -132,6 +132,31 @@ def belt_outcomes(ordered):
     return outcomes
 
 
+def fresh_violations(latest, returning, chained):
+    """Empty fast path over the orders of credit, bump and belt read.
+
+    The belt stamps when its stock read returns zero or its zero CAS wins.
+    A dead credit landed before the read leaves stock 500. A latest-value
+    read (TSO) or a returning RMW sees 500 and zeroes it. A plain read on
+    a weak seat may return the initial zero: the dead stockpile is then
+    stamped current (stale). The bump precedes the read; with the chain
+    the dead credit precedes the bump. Without it a credit landing after
+    the read is the in-flight residual, on every model.
+    """
+    causes = set()
+    for order in permutations(("credit", "bump", "read")):
+        if order.index("bump") > order.index("read"):
+            continue
+        if chained and order.index("credit") > order.index("bump"):
+            continue
+        credited = order.index("credit") < order.index("read")
+        if not credited:
+            causes.add("inflight")
+        elif not (latest or returning):
+            causes.add("stale")
+    return causes
+
+
 def main():
     inventory()
     check_moves(EFFECTS)
@@ -141,6 +166,23 @@ def main():
     sc = belt_outcomes(True)
     weak = belt_outcomes(False)
     require(len(sc) == 3 and weak - sc == {(1, 1)}, "belt witness changed")
+    # Mirror of the herd7 table in NIGHT_Z36_ISA_LAW.md (litmus suite beside it):
+    # (chained, chain broken) per seat.
+    seats = {
+        "x86-64": (fresh_violations(True, False, True), fresh_violations(True, False, False)),
+        "arm64": (fresh_violations(False, False, True), fresh_violations(False, False, False)),
+        "returning RMW": (
+            fresh_violations(False, True, True),
+            fresh_violations(False, True, False),
+        ),
+    }
+    require(seats["x86-64"] == (set(), {"inflight"}), "TSO must shut the door")
+    require(seats["arm64"] == ({"stale"}, {"stale", "inflight"}), "arm64 admits the stale zero")
+    require(seats["returning RMW"] == (set(), {"inflight"}), "returning RMW must shut the door")
+    for name, (chained, broken) in seats.items():
+        print(
+            f"Z36 fast path {name}: chained {sorted(chained) or 'no violation'}, broken {sorted(broken)}"
+        )
     # Negative controls: the weaker D3 has no release to rescue D2,
     # and a missing inflight debit would make a credit create stock.
     for fn, arg, fault in (

@@ -1,0 +1,22 @@
+X86 belt-fresh-fixed
+
+(*
+ * SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+ *)
+(* Result: herd7 7.58, x86tso.cat: Never 0 9. The belt reads stock with a returning RMW,
+   which reads the immediate coherence predecessor: never stale on any seat. *)
+
+{ stock=0; flag=0; gen=0; stamp=0; }
+ P0                       | P1                        | P2                                                     ;
+ MOV EAX,$500             | MOV EAX,[flag]           | MOV EAX,[gen]                                            ;
+ LOCK ADD [stock],EAX      | CMP EAX,$1               | MOV EBX,[stamp]                                          ;
+ MOV EAX,$1               | JNE p1done                | CMP EBX,$2                                               ;
+ MOV [flag],EAX           | MOV [gen],$2              | JE out                                                   ;
+                          | p1done:                   | XOR ECX,ECX                                               ;
+                          |                           | XCHG [stock],ECX                                         ;
+                          |                           | CMP ECX,$0                                               ;
+                          |                           | JNE out                                                   ;
+                          |                           | MOV [stamp],$2                                            ;
+                          |                           | out:                                                     ;
+exists ([stamp]=2 /\ [stock]=500 /\ 2:EAX=2 /\ 2:ECX=0)

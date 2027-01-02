@@ -4344,7 +4344,18 @@ The checker covers 17 effects and 13 paths. A four-event belt example
 admits an extra observation when two reads can move. Neither the
 full SC trace nor the weak-memory generation guarantee follows.
 The arm64 lowering remains a premise pending a native kernel lane.
-No eBPF bytes changed. See the [proof and measurements](research/NIGHT_Z36_ISA_LAW.md).
+
+herd7 7.58 then checked both belt cuts under three published models:
+x86-TSO, ARMv8, and the herd project's LKMM-based BPF memory model.
+The four-event witness is the weak models' own. The empty fast path
+is a door only TSO keeps shut: with a dead credit chained before the
+generation bump, the belt's plain stock read still returns the
+initial zero on ARMv8 and in the BPF model, and the stamp certifies
+the dead stockpile. D17's P4 transfers to x86-64 at its conservative
+tier and fails at the stockpile bound on the weak seats. A returning
+RMW in place of the plain read closes the door on every seat; that
+one-line fix sits behind every pin and stays an owner decision. No
+eBPF bytes changed. See the [proof and measurements](research/NIGHT_Z36_ISA_LAW.md).
 
 ## The Quota Saver — the Workload-Conditional Claim
 

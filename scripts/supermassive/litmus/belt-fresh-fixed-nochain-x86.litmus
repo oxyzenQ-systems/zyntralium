@@ -1,0 +1,22 @@
+X86 belt-fresh-fixed-nochain
+
+(*
+ * SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+ *)
+(* Result: herd7 7.58, x86tso.cat: Sometimes 1 7. Control for the fixed belt, chain
+   broken: the in-flight credit is still certifiable, so the Never above is not vacuous. *)
+
+{ stock=0; flag=0; gen=0; stamp=0; }
+ P0                       | P1              | P2                                                     ;
+ MOV EAX,$500             | MOV [gen],$2    | MOV EAX,[gen]                                            ;
+ LOCK ADD [stock],EAX     |                 | MOV EBX,[stamp]                                          ;
+ MOV EAX,$1               |                 | CMP EBX,$2                                               ;
+ MOV [flag],EAX           |                 | JE out                                                   ;
+                          |                 | XOR ECX,ECX                                               ;
+                          |                 | XCHG [stock],ECX                                         ;
+                          |                 | CMP ECX,$0                                               ;
+                          |                 | JNE out                                                   ;
+                          |                 | MOV [stamp],$2                                            ;
+                          |                 | out:                                                     ;
+exists ([stamp]=2 /\ [stock]=500 /\ 2:EAX=2 /\ 2:ECX=0)
