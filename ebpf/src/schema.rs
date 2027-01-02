@@ -229,8 +229,23 @@
 ///     slept time, and the version is the one gate that refuses the
 ///     mix. The forced reload (once, re-apply after upgrade) re-pins
 ///     the v38 set and re-translates every span and the bridge.
+/// v39 (night-frontier-Z35, D38 — the per-CPU negative cache): two
+///     additive per-CPU array maps, `mmspa_pcpu_neg_dl` and
+///     `mmspa_pcpu_neg_ul` (512 single-word slots per CPU per
+///     direction, direct-mapped by the leaf's hash), probed by the
+///     verdict path BEFORE any hash lookup: a slot carries the leaf a
+///     walk resolved unlimited under a generation, packed with that
+///     generation, and answers unlimited for exactly that pair — the
+///     unlimited majority pays the generation Array read plus one
+///     array index and never reaches the policy lookup or the LRU
+///     memo. The law is the memo's own generation stamp (read before
+///     any policy read; a stale stamp is a miss), the fill is one
+///     aligned u64 store, and no existing map byte moves. The bump is
+///     REQUIRED, not polite: a pinned v38 object lacks the two maps,
+///     and the forced reload (once, re-apply after upgrade) re-pins
+///     the full v39 set.
 #[allow(dead_code)]
-pub(crate) const SCHEMA_VERSION: u32 = 38;
+pub(crate) const SCHEMA_VERSION: u32 = 39;
 
 // ---------------------------------------------------------------------------
 // Maps. The static names ARE the userspace contract (limiter/mod.rs

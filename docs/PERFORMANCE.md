@@ -300,6 +300,21 @@ plus each live leaf one re-walk. The supermassive matrix's
 test_mmspa_subtree stage and its overhead stage own the live
 measurements on every push that touches the limiter.
 
+Since night-frontier-Z35 (D38, schema v39) the unlimited majority
+answers one level earlier: a per-CPU negative slot (512 single words
+per CPU per direction, direct-mapped by the leaf's hash, each
+carrying `(generation, leaf)`) is probed BEFORE the policy lookup,
+so a packet no policy covers pays the generation Array read plus one
+per-CPU array index — two constant-time reads, no hash lookup — where
+it paid the policy hash lookup, the same Array read, and the LRU
+hash lookup. The price is named in docs/INNOVATIONS.md's Z35
+section: a packet policed at its own leaf pays those two reads
+before its unchanged policy lookup, and a slot miss pays the probe
+on top of the memo path. The per-packet gain is structural, not
+timed — no instrument times a lookup class and this row derives no
+nanosecond; the battery's `stage_server_pcpu_negative` proves the
+fill and the generation-kill live on every push.
+
 ### NIGHT-private-research-3 A/B (the depth traffic focus + report compaction, 2026-09-30)
 
 The private-research-3 pass is report-surface work: the eagle-eyes
@@ -1099,7 +1114,7 @@ never a precondition of the certificate.
 Since night-frontier-Z34 (D37) the same block carries
 `helper_bound`: per helper class, the most calls any input can
 execute through the verdict path, each class on its own longest path
-over the same CFG (enforce_dl: 73 map lookups, 33 cgroup-id helpers,
+over the same CFG (enforce_dl: 74 map lookups, 33 cgroup-id helpers,
 12 map updates, 5 clock reads). The bounds count events and derive
 no nanosecond — the measured distribution stays the mirror's — and
 they name the cold path for the first time: the 32-trip ancestor

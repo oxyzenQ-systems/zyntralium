@@ -125,6 +125,19 @@ pub const PIN_MAP_SELF_COST_SW_UL: &str = "/sys/fs/bpf/zyntralium/selfcost_sw_ul
 pub const PIN_MAP_MMSPA_CACHE_DL: &str = "/sys/fs/bpf/zyntralium/mmspa_leaf_cache_dl";
 pub const PIN_MAP_MMSPA_CACHE_UL: &str = "/sys/fs/bpf/zyntralium/mmspa_leaf_cache_ul";
 
+/// The MMSPA per-CPU negative cache (night-frontier-Z35, D38, schema
+/// v39): one pinned per-CPU array per direction — the memo's own
+/// direction law — of 512 single-word slots, each carrying the leaf
+/// a walk resolved unlimited under a generation packed with that
+/// generation. Probed by the datapath before any hash lookup; the
+/// generation stamp is the slots' only invalidation (the policy
+/// mutation's bump), and the fallback sweep (limiter/mmspa.rs) zeroes
+/// every slot whole when the bump cannot run. The static map names
+/// in ebpf/src/mmspa_resolve.rs and these pin paths are the same
+/// contract every other map here follows.
+pub const PIN_MAP_MMSPA_PCPU_DL: &str = "/sys/fs/bpf/zyntralium/mmspa_pcpu_neg_dl";
+pub const PIN_MAP_MMSPA_PCPU_UL: &str = "/sys/fs/bpf/zyntralium/mmspa_pcpu_neg_ul";
+
 /// The MMSPA memo generation counter (NIGHT-perf-0): a one-entry
 /// pinned array, read by the datapath before every resolution and
 /// bumped by userspace after every policy mutation's writes land

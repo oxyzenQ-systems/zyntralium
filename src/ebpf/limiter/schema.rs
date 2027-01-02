@@ -197,7 +197,16 @@
 ///     read in two clock domains, a silent lie of exactly the slept
 ///     time. The forced reload (once, re-apply after upgrade)
 ///     re-translates every span and the bridge.
-pub const SCHEMA_VERSION_EXPECTED: u32 = 38;
+/// v39 (night-frontier-Z35, D38 — the per-CPU negative cache): two
+///     additive per-CPU array maps, `mmspa_pcpu_neg_dl` and
+///     `mmspa_pcpu_neg_ul`, probed by the verdict path before any
+///     hash lookup (a slot = the leaf a walk resolved unlimited under
+///     a generation, packed with that generation; the memo's own
+///     staleness law). No existing map byte moves; the bump is
+///     REQUIRED: a pinned v38 object lacks the two maps, and the
+///     forced reload (once, re-apply after upgrade) re-pins the full
+///     v39 set.
+pub const SCHEMA_VERSION_EXPECTED: u32 = 39;
 
 #[cfg(test)]
 #[path = "../../../test/ebpf/limiter/schema_sync_pin_tests.rs"]

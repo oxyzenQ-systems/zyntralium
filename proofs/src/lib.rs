@@ -267,6 +267,13 @@ mod property_tests;
 #[path = "kani_cores.rs"]
 mod kani_cores;
 
+// night-frontier-Z35 (D38, the per-CPU negative cache): the second
+// memo level's laws — the pair law, the memo agreement, the slot
+// law, and the staleness law — over mmspa.rs's pure core.
+#[cfg(kani)]
+#[path = "kani_pcpu.rs"]
+mod kani_pcpu;
+
 // ── night-frontier-Z10 rung 2 (D8, the no-corruption theorem): the
 // emission law files ─────────────────────────────────────────────────
 //

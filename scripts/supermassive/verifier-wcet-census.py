@@ -43,9 +43,10 @@ and read them as bounded retry loops; the true cycle census (Tarjan
 over the real edges — JA by its 16-bit offset, both sides of every
 conditional jump, the companion slot skipped) found that only ONE
 backward jump per enforcement program closes a cycle: a counted
-for-loop (a 32-bit latch `if R != C` on a callee-saved counter, one
-increment inside, an immediate init outside, nothing between the
-init and the entry) whose trip count sits in the ELF as the latch
+for-loop (a 32-bit latch `if R != C` on a callee-saved counter —
+or its De Morgan mirror `if R == C` to the exit, the spelling the
+Z35 bytes flipped the walk loop to — one increment inside, an
+immediate init outside, nothing between the init and the entry) whose trip count sits in the ELF as the latch
 immediate — 32 — and the rest are merged-epilogue gotos closing
 nothing. The three cyclic compiler builtins (bcmp, memcmp, memmove)
 are dead emissions no program reaches. Per program the census now
@@ -557,10 +558,12 @@ def dominators(entry, edges):
 def counted_cycle(comp, succ, ins, lo, hi, edges, entry):
     """The counted for-loop's trip count, READ FROM THE BYTES. The
     cycle has exactly one entry from outside (the head); exactly one
-    conditional latch inside it jumps back to that head — the shape
-    a bounded Rust for-loop compiles to — and its other side leaves
+    conditional latch inside it returns to that head — the shape a
+    bounded Rust for-loop compiles to — and its other side leaves
     the cycle. The latch compares a callee-saved counter against an
-    immediate (continue while R != C); inside the cycle exactly one
+    immediate (continue while R != C, spelled `if R != C` taken to
+    the head or `if R == C` taken to the exit — the two spellings
+    the bytes below hold apart); inside the cycle exactly one
     instruction writes the counter — the increment by +-1, and it is
     the latch's only in-edge (every visit increments); the init is the
     one immediate move of the same register that reaches the entry
@@ -586,8 +589,24 @@ def counted_cycle(comp, succ, ins, lo, hi, edges, entry):
     test = latches[0]
     _, op, ds, off, imm = ins[test]
     width = op & 0x07
-    if (op & 0xF0) != 0x50 or (op & 0x08):
-        return None, "the latch is not `if R != C` against an immediate"
+    # night-frontier-Z35: the latch's two spellings. "Continue while
+    # R != C" is stated either as `if R != C goto head` (the taken
+    # side re-enters the cycle, the fallthrough leaves) or as its
+    # De Morgan mirror `if R == C goto exit` (the taken side leaves,
+    # the fallthrough is the head) — the compiler picks one by block
+    # layout, and the Z35 bytes flipped the walk loop to the mirror.
+    # One law, two spellings: each is held to its own opcode against
+    # an immediate and to the side that must be the head, and the
+    # trip count below reads both identically (every latch visit
+    # follows an increment; the head is entered from the init's block
+    # once and from the latch while R != C).
+    fall, taken = edges[test][0], edges[test][1]
+    if (op & 0x08) or (op & 0xF0) not in (0x50, 0x10):
+        return None, "the latch is not `if R != C` or `if R == C` against an immediate"
+    if (op & 0xF0) == 0x50 and taken != head:
+        return None, "the `if R != C` latch's taken side is not the head"
+    if (op & 0xF0) == 0x10 and fall != head:
+        return None, "the `if R == C` latch's fallthrough is not the head"
     if any(t in members for t in edges[test] if t != head):
         return None, "the latch's other side stays inside the cycle"
     reg = ds & 0x0F
@@ -1280,6 +1299,64 @@ def self_test() -> int:
     bad += expect(
         lp and lp[0] == 2 + 32 * 4 + 1 and shape[0] == 32,
         "the loop prices at 131 (two in, 32 trips of four, one out)",
+    )
+    # night-frontier-Z35: the latch's De Morgan mirror — `if R == C
+    # goto exit` with the fallthrough into the head, the increment
+    # and the latch placed before the head, the preheader entering
+    # the head directly (the first test peeled: 0 != 32 is static).
+    # The same law, so the same 32 trips and the same price law.
+    v = view(
+        (0xB4, 0x06, 0, 0),
+        JA(2),
+        (0x04, 0x06, 0, 1),
+        (0x16, 0x06, 3, 32),
+        MOV(0, 1),
+        MOV(1, 1),
+        JA(-5),
+        EXIT,
+    )
+    succ, ref = body_cfg(v, 0, 8)
+    edges = edges_only(succ)
+    comp = cyclic_sccs(list(succ), edges)
+    bad += expect(
+        not ref and len(comp) == 1 and sorted(comp[0]) == [2, 3, 4, 5, 6],
+        "the mirrored loop is one cycle",
+    )
+    shape, why = counted_cycle(comp[0], succ, v, 0, 8, edges, 0)
+    bad += expect(shape == (32, 3, 4), f"the mirrored latch reads the same 32 trips ({why})")
+    lp, shape = price_body(succ, {}, None, v, 0, 8)
+    bad += expect(
+        lp and lp[0] == 2 + 32 * 5 + 1 and shape[0] == 32,
+        "the mirrored loop prices at 163 (two in, 32 trips of five, one out)",
+    )
+    # the mirror's teeth: the two wrong spellings refuse by name —
+    # `if R != C` taken OUT (one trip, not 32) and `if R == C` taken
+    # BACK (the fallthrough leaves at once).
+    v = view(
+        (0xB4, 0x06, 0, 0), JA(2), (0x04, 0x06, 0, 1), JNE32(6, 2, 32), MOV(0, 1), JA(-4), EXIT
+    )
+    succ, _ = body_cfg(v, 0, 7)
+    edges = edges_only(succ)
+    shape, why = counted_cycle(cyclic_sccs(list(succ), edges)[0], succ, v, 0, 7, edges, 0)
+    bad += expect(
+        shape is None and "taken side is not the head" in why, f"JNE taken out refuses ({why})"
+    )
+    v = view(
+        (0xB4, 0x06, 0, 0),
+        JA(3),
+        (0x04, 0x06, 0, 1),
+        (0x16, 0x06, 1, 32),
+        EXIT,
+        MOV(0, 1),
+        MOV(1, 1),
+        JA(-6),
+        EXIT,
+    )
+    succ, _ = body_cfg(v, 0, 9)
+    edges = edges_only(succ)
+    shape, why = counted_cycle(cyclic_sccs(list(succ), edges)[0], succ, v, 0, 9, edges, 0)
+    bad += expect(
+        shape is None and "fallthrough is not the head" in why, f"JEQ taken back refuses ({why})"
     )
     # the recognizer's teeth: every broken shape refuses by name.
     broken = {

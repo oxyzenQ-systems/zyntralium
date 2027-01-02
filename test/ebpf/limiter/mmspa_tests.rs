@@ -31,8 +31,8 @@
 pub(super) mod ebpf_mmspa;
 
 use self::ebpf_mmspa::{
-    CacheVerdict, MMSPA_MAX_DEPTH, MmspaWalk, cache_verdict, memo_gen, memo_root, memo_value,
-    walk_queries,
+    CacheVerdict, MMSPA_MAX_DEPTH, MmspaWalk, PCPU_LOG, PCPU_SLOTS, cache_verdict, memo_gen,
+    memo_root, memo_value, pcpu_hit, pcpu_pack, pcpu_slot, walk_queries,
 };
 
 /// The nearest-root contract, straight case: one policy on the chain
@@ -263,4 +263,84 @@ fn walk_queries_scale_with_depth_not_the_bound() {
     assert_eq!(walk_queries(30), 32);
     assert_eq!(walk_queries(31), 32);
     assert_eq!(walk_queries(1000), 32);
+}
+
+// ── night-frontier-Z35 (D38): the per-CPU negative slot ─────────────────
+
+/// The word law: a slot packs its leaf under its generation, and the
+/// probe hits exactly that pair — another leaf, another generation,
+/// or the empty slot all miss. The biconditional is the whole law.
+#[test]
+fn pcpu_slot_hits_exactly_its_own_leaf_and_generation() {
+    let word = pcpu_pack(7, 0x1234_5678);
+    assert_eq!(word, (7u64 << 32) | 0x1234_5678);
+    assert!(pcpu_hit(word, 0x1234_5678, 7));
+    assert!(!pcpu_hit(word, 0x1234_5679, 7), "another leaf misses");
+    assert!(!pcpu_hit(word, 0x1234_5678, 8), "a later generation misses");
+    assert!(
+        !pcpu_hit(word, 0x1234_5678, 6),
+        "an earlier generation misses"
+    );
+    assert!(!pcpu_hit(0, 0x1234_5678, 7), "the empty slot misses");
+    assert!(
+        !pcpu_hit(0, 0, 0),
+        "the empty slot never answers, even for the zero pair"
+    );
+    // A filled slot never reads empty: a nonzero leaf keeps the word
+    // nonzero under every generation.
+    for generation in [0u32, 1, u32::MAX] {
+        assert_ne!(pcpu_pack(generation, 1), 0);
+        assert!(pcpu_hit(pcpu_pack(generation, 1), 1, generation));
+    }
+}
+
+/// The memo's negative and the slot's negative answer the same way:
+/// a generation-current negative memo is Allow exactly when the slot
+/// filled from it hits — the second level never answers broader than
+/// the first.
+#[test]
+fn pcpu_negative_agrees_with_the_memo_negative() {
+    for (generation, leaf) in [(0u32, 1u32), (1, 1), (5, 0xdead_beef), (u32::MAX, u32::MAX)] {
+        let memo = memo_value(generation, 0);
+        assert_eq!(
+            cache_verdict(Some(memo), generation, false),
+            CacheVerdict::Allow
+        );
+        assert!(pcpu_hit(pcpu_pack(generation, leaf), leaf, generation));
+        // A positive memo never fills: its root is nonzero, and the
+        // slot carries leaves only.
+        let positive = memo_value(generation, leaf);
+        assert_ne!(memo_root(positive), 0);
+        assert_eq!(
+            cache_verdict(Some(positive), generation, true),
+            CacheVerdict::Enforce(leaf)
+        );
+    }
+}
+
+/// The slot function stays inside the array for every leaf, and the
+/// well-known ids spread (the golden-ratio multiplier): sequential
+/// leaves land on distinct slots.
+#[test]
+fn pcpu_slot_stays_inside_the_array_and_spreads() {
+    for leaf in [0u32, 1, 2, 3, 1024, 0x9E37_79B1, u32::MAX] {
+        assert!(pcpu_slot(leaf) < PCPU_SLOTS, "leaf {leaf}");
+    }
+    let slots: Vec<usize> = (0..64u32).map(pcpu_slot).collect();
+    let distinct = slots.iter().collect::<std::collections::HashSet<_>>().len();
+    assert_eq!(
+        distinct, 64,
+        "64 sequential leaves occupy 64 distinct slots"
+    );
+    assert_eq!(PCPU_SLOTS, 1 << PCPU_LOG);
+}
+
+/// The twin sync: the userspace sweep's slot count is the kernel
+/// array's slot count (the schema-const twin shape).
+#[test]
+fn pcpu_slot_count_twins_agree() {
+    assert_eq!(
+        crate::ebpf::limiter::Limiter::PCPU_NEG_SLOTS as usize,
+        PCPU_SLOTS
+    );
 }

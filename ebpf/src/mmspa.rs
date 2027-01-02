@@ -258,3 +258,52 @@ pub const fn walk_queries(leaf_level: u32) -> u32 {
         leaf_level + 2
     }
 }
+
+// ── night-frontier-Z35 (D38): the per-CPU negative slot ─────────────────
+// The LRU memo is one hash lookup per packet forever for the unlimited
+// majority. The per-CPU negative cache is a SECOND level in front of
+// it: a direct-mapped array of single words, per CPU per direction,
+// probed BEFORE any hash lookup. A slot carries ONE u64 — the leaf a
+// walk resolved unlimited under a generation, packed with that
+// generation — so a fill is one aligned store (single-copy atomic on
+// every ISA the floor covers) and a half-written slot cannot exist.
+// The staleness law is the memo's own: the generation read BEFORE
+// any policy read, the slot's stamp compared against it, any
+// disagreement a miss that falls through to the policy lookup and
+// the memo. Nothing here decides enforcement: a hit answers UNLIMITED
+// only, and only for the exact (leaf, generation) pair a walk already
+// resolved unlimited under that generation.
+
+/// The per-CPU negative cache's shape: `2^PCPU_LOG` single-word slots
+/// per CPU per direction, direct-mapped by the leaf's multiplicative
+/// hash (kernfs ids arrive in runs; the golden-ratio multiplier
+/// spreads them across the slots).
+pub const PCPU_LOG: u32 = 9;
+pub const PCPU_SLOTS: usize = 1 << PCPU_LOG;
+const PCPU_HASH: u32 = 0x9E37_79B1;
+
+/// The slot a leaf maps to: the high bits of the hashed leaf, masked
+/// into the array — always inside `[0, PCPU_SLOTS)`.
+#[inline(always)]
+pub const fn pcpu_slot(leaf: u32) -> usize {
+    (((leaf.wrapping_mul(PCPU_HASH)) >> (32 - PCPU_LOG)) & (PCPU_SLOTS as u32 - 1)) as usize
+}
+
+/// The slot's word: `(generation << 32) | leaf` — the leaf a walk
+/// resolved UNLIMITED under that generation. Zero is the empty slot;
+/// a filled slot never reads empty, because a kernfs id never
+/// truncates to zero (the fact the walk's own early exit rides).
+#[inline(always)]
+pub const fn pcpu_pack(generation: u32, leaf: u32) -> u64 {
+    ((generation as u64) << 32) | (leaf as u64)
+}
+
+/// The probe: the slot answers unlimited for `(leaf, generation)`
+/// exactly when it carries that pair's own word. Another leaf's word,
+/// a stale generation's stamp, or the empty slot all miss — the
+/// biconditional is the whole law (a hit is never broader than the
+/// pair it was filled for).
+#[inline(always)]
+pub const fn pcpu_hit(slot: u64, leaf: u32, generation: u32) -> bool {
+    slot != 0 && slot == pcpu_pack(generation, leaf)
+}

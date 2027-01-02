@@ -15,17 +15,22 @@
 //! reclamation — stays in reclaim.rs. The same split discipline
 //! policy_lines/parse set before it.
 //!
-//! Three twins, one shape: the loaded object's map when one is live,
+//! Four twins, one shape: the loaded object's map when one is live,
 //! the opened pin otherwise, acquisition errors keeping their
 //! per-mode wording. The hash twin serves the policy, bucket, and
 //! stats maps; the LRU twin serves the direction-scoped
 //! mmspa_leaf_cache_dl/ul memo pair (v18; the pin opens as
 //! `Map::LruHashMap` so aya's map-type reporting stays
-//! honest); the Array twin serves the mmspa_generation counter
-//! (NIGHT-perf-0) the memo invalidation bumps.
+//! honest); the Array twins serve the mmspa_generation counter
+//! (NIGHT-perf-0) the memo invalidation bumps and the wall_clock_offset
+//! bridge; the per-CPU Array twin (night-frontier-Z35, schema v39)
+//! serves the mmspa_pcpu_neg_dl/ul negative pair the fallback sweep
+//! zeroes.
 
 use anyhow::{Context, Result, anyhow};
-use aya::maps::{Array as BpfArray, HashMap as BpfHashMap, MapData, MapError};
+use aya::maps::{
+    Array as BpfArray, HashMap as BpfHashMap, MapData, MapError, PerCpuArray as BpfPerCpuArray,
+};
 
 use crate::ebpf::pin;
 
@@ -174,6 +179,36 @@ impl super::Limiter {
         } else {
             let mut map_obj = pin::open_pinned_array_map(pin_path)?;
             let mut map: BpfArray<&mut MapData, u64> = BpfArray::try_from(&mut map_obj)
+                .context(format!("Failed to open pinned map {pin_path}"))?;
+            op(&mut map)
+        }
+    }
+
+    /// The per-CPU Array twin (night-frontier-Z35, schema v39): the
+    /// one acquisition path for the limiter's per-CPU u64 pinned
+    /// array maps — the mmspa_pcpu_neg_dl/ul negative pair the
+    /// fallback sweep zeroes whole. The Array twins' shape one map
+    /// type over: the loaded object's map when one is live, the
+    /// opened pin otherwise (the pin opens as `Map::PerCpuArray` so
+    /// aya's map-type reporting stays honest), the same ONE-path
+    /// contract — this file stays the limiter tree's only
+    /// `.map_mut(` site beside attach's schema_version stamp.
+    pub(super) fn with_percpu_u64_map<R>(
+        &mut self,
+        map_name: &str,
+        pin_path: &str,
+        op: impl FnOnce(&mut BpfPerCpuArray<&mut MapData, u64>) -> Result<R>,
+    ) -> Result<R> {
+        if let Some(bpf) = self.bpf.as_mut() {
+            let map_ref = bpf
+                .map_mut(map_name)
+                .context(format!("{map_name} not found"))?;
+            let mut map: BpfPerCpuArray<&mut MapData, u64> = BpfPerCpuArray::try_from(map_ref)
+                .context(format!("Failed to access {map_name}"))?;
+            op(&mut map)
+        } else {
+            let mut map_obj = pin::open_pinned_percpu_array_map(pin_path)?;
+            let mut map: BpfPerCpuArray<&mut MapData, u64> = BpfPerCpuArray::try_from(&mut map_obj)
                 .context(format!("Failed to open pinned map {pin_path}"))?;
             op(&mut map)
         }

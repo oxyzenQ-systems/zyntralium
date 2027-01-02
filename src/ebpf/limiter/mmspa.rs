@@ -40,10 +40,10 @@
 //! only authority, the live policy map.
 
 use anyhow::{Context, Result, anyhow};
-use aya::maps::{Array as BpfArray, HashMap as BpfHashMap, MapData};
+use aya::maps::{Array as BpfArray, HashMap as BpfHashMap, MapData, PerCpuValues};
 
 use super::lanes::map_error_means_absent;
-use crate::ebpf::pin::{self, PIN_MAP_MMSPA_GEN};
+use crate::ebpf::pin::{self, PIN_MAP_MMSPA_GEN, PIN_MAP_MMSPA_PCPU_DL, PIN_MAP_MMSPA_PCPU_UL};
 
 /// Advance the generation word in whatever array handle the
 /// acquisition lane hands over: read, wrap-increment, write. Pure
@@ -193,7 +193,54 @@ impl super::Limiter {
             })?;
         }
 
+        // night-frontier-Z35 (D38): the sweep's second half — every
+        // per-CPU negative slot zeroed whole, both directions. The
+        // bump is the slots' only invalidation on the common path (a
+        // stale generation stamps a slot dead); when the bump cannot
+        // run, a stale negative would otherwise outlive this sweep
+        // and answer unlimited for a leaf a just-landed policy now
+        // covers — the exact half-life the sweep exists to remove.
+        self.pcpu_negative_flush()?;
         Ok(flushed)
+    }
+
+    /// The per-CPU negative cache's userspace twin of the slot count
+    /// (ebpf/src/mmspa.rs PCPU_SLOTS, the sync pin
+    /// mmspa_tests.rs::pcpu_slot_count_twins_agree holds the two equal).
+    pub(crate) const PCPU_NEG_SLOTS: u32 = 512;
+
+    /// Zero every per-CPU negative slot of both direction maps — one
+    /// write per index (aya's PerCpuArray::set lands every CPU's copy
+    /// of the index at once). Only the fallback sweep calls this: the
+    /// common path never touches the slots from userspace.
+    fn pcpu_negative_flush(&mut self) -> Result<()> {
+        // aya's PerCpuValues hands the kernel one value per possible
+        // CPU and refuses any other length, so the zero row is built
+        // to the kernel's own CPU count (the same count its get side
+        // hands back).
+        let zeros = || -> Result<PerCpuValues<u64>> {
+            let nr_cpus = aya::util::nr_cpus().map_err(|(_, error)| {
+                anyhow!("per-CPU negative sweep: cannot read the possible CPU count: {error}")
+            })?;
+            PerCpuValues::try_from(vec![0u64; nr_cpus.get() as usize])
+                .context("per-CPU negative sweep: zero row does not match the CPU count")
+        };
+        const PCPU_MAPS: [(&str, &str); 2] = [
+            ("mmspa_pcpu_neg_dl", PIN_MAP_MMSPA_PCPU_DL),
+            ("mmspa_pcpu_neg_ul", PIN_MAP_MMSPA_PCPU_UL),
+        ];
+        // Through the per-CPU acquisition lane (lanes.rs — the
+        // architecture pin's ONE-path contract, the per-CPU Array twin).
+        for (map_name, pin_path) in PCPU_MAPS {
+            self.with_percpu_u64_map(map_name, pin_path, |map| {
+                for index in 0..Self::PCPU_NEG_SLOTS {
+                    map.set(index, zeros()?, 0)
+                        .with_context(|| format!("Failed to zero {map_name} slot {index}"))?;
+                }
+                Ok(())
+            })?;
+        }
+        Ok(())
     }
 
     /// The invalidation's never-fail wrapper (NIGHT-perf-0): bump the

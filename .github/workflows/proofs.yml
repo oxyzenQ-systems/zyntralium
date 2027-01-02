@@ -274,6 +274,19 @@ jobs:
             - bucket_ladders_are_bounded_and_exact_for_all_inputs
             - hint_learn_holds_its_state_machine_for_all_sightings
             - memo_and_cache_table_hold_for_all_inputs
+            # night-frontier-Z35 (D38, the per-CPU negative cache): the
+            # second memo level's laws over the same pure core — the
+            # pair law (a hit is exactly the pair's own nonempty
+            # word), the memo agreement (a slot fills only from an
+            # unlimited answer and hits for exactly the pair whose
+            # negative memo the first level answers Allow for), the
+            # slot law (every leaf lands inside the array), and the
+            # staleness law (a hit under one generation never hits
+            # under another — the bump retires every slot at once).
+            - the_pcpu_slot_hits_exactly_its_own_pair_for_all_words
+            - a_filled_slot_never_answers_broader_than_the_memo_negative
+            - the_pcpu_slot_function_stays_inside_the_array_for_all_leaves
+            - a_pcpu_hit_under_one_generation_never_hits_under_another
             - share_note_keeps_its_word_laws_for_all_inputs
             - window_domain_is_total_for_all_inputs
             # The night-frontier-Z12 rebirths (lemma decomposition).

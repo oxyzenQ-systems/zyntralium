@@ -238,13 +238,14 @@ const WORD_SRTT: &[SchemaWord] = &[
     },
 ];
 
-/// The stats row's version table, v1 to v38 (the whole span the
+/// The stats row's version table, v1 to v39 (the whole span the
 /// ledger documents). Six eras: the growth bumps are v26, v28, and
 /// v33; the v29 bump retired a booking without moving a byte; the
-/// v34-v38 bumps (the histogram, the Z1 pack, the mirror, the
-/// mirror's mirror, the boot-clock span) moved no stats byte —
-/// additive map families beside the row (or a clock-domain move
-/// over the same bytes), the era row carried forward unchanged.
+/// v34-v39 bumps (the histogram, the Z1 pack, the mirror, the
+/// mirror's mirror, the boot-clock span, the per-CPU negative
+/// cache) moved no stats byte — additive map families beside the
+/// row (or a clock-domain move over the same bytes), the era row
+/// carried forward unchanged.
 const STAT_ROW_TABLE: &[SchemaEra] = &[
     SchemaEra {
         from: 1,
@@ -272,7 +273,7 @@ const STAT_ROW_TABLE: &[SchemaEra] = &[
     },
     SchemaEra {
         from: 33,
-        to: 38,
+        to: 39,
         row_size: 72,
         words: WORD_SRTT,
     },

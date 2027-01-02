@@ -65,6 +65,28 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z35: the per-CPU negative cache (D38, schema
+  v39) — the unlimited majority answers from a slot, the LRU memo
+  becomes the second level.** Two additive per-CPU array maps
+  (`mmspa_pcpu_neg_dl`/`mmspa_pcpu_neg_ul`, 512 single-word slots per
+  CPU per direction, direct-mapped by the leaf's hash) are probed
+  BEFORE the policy lookup: a slot carries `(generation, leaf)` for a
+  leaf a walk resolved unlimited under that generation, a hit answers
+  unlimited with zero hash lookups, any other word falls through to
+  the unchanged memo path. The staleness law is the memo's own (the
+  generation read before any policy read; one Array store per
+  mutation retires every slot on every CPU), the fill is one aligned
+  u64 store on unlimited exits only, and the fallback sweep zeroes
+  both maps whole through a new per-CPU acquisition lane. Four kani
+  harnesses (the pair law, the memo agreement, the slot law, the
+  staleness law), the battery's live fill-and-kill witness, the
+  object-derived ledgers re-pinned under the growth law (the walk
+  loop's latch now read in its De Morgan mirror spelling too), and
+  the published census constants moved with the bytes. The price is
+  named: a packet policed at its own leaf pays two constant-time
+  reads before its unchanged lookup; the unlimited gain is
+  structural, not timed. The schema bump forces one reload
+  (re-apply after upgrade).
 - **night-frontier-Z34: the per-path helper bound (D37) — the
   expensive events of a verdict, certified by class.** The
   `verdict_bound` block's two enforcement programs carry

@@ -37,7 +37,7 @@ fn json_self_cost_block_rides_null_while_absent() {
         "the inert fixture's lane stays absent (the pin's own sanity)"
     );
     assert!(
-        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2520,\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2496,\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}}}}"),
+        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3117,\"exits\":1,\"back_edges\":57,\"atomic_dw\":109,\"helper_calls\":84,\"b2b_calls\":14,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2536,\"helper_bound\":{\"map_lookup\":74,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}},\"enforce_ul\":{\"insns\":3102,\"exits\":1,\"back_edges\":60,\"atomic_dw\":109,\"helper_calls\":84,\"b2b_calls\":14,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2519,\"helper_bound\":{\"map_lookup\":74,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}}}}"),
         "the mirror block rides before the static census, the bound last"
     );
 }
@@ -69,9 +69,13 @@ fn json_verdict_bound_block_carries_the_static_census() {
     let text = json.to_json();
     let doc = crate::json::Value::parse_str(&text).expect("the document parses");
     let block = &doc["verdict_bound"];
-    for (prog, insns, backs) in [
-        ("enforce_dl", 3094u64, 53u64),
-        ("enforce_ul", 3051u64, 48u64),
+    // night-frontier-Z35: the per-CPU negative cache's probe and
+    // fill moved both programs' mass; each program lost one b2b site
+    // to the compiler's tail merge of the ring tails (the ledger's
+    // Z35 history row names every number).
+    for (prog, insns, backs, atomics, helpers, b2b) in [
+        ("enforce_dl", 3117u64, 57u64, 109u64, 84u64, 14u64),
+        ("enforce_ul", 3102u64, 60u64, 109u64, 84u64, 14u64),
     ] {
         assert_eq!(
             block[prog]["insns"].as_u64(),
@@ -84,15 +88,19 @@ fn json_verdict_bound_block_carries_the_static_census() {
             Some(backs),
             "the loop census"
         );
-        assert_eq!(block[prog]["atomic_dw"].as_u64(), Some(109), "the Z18 tie");
+        assert_eq!(
+            block[prog]["atomic_dw"].as_u64(),
+            Some(atomics),
+            "the Z18 tie"
+        );
         assert_eq!(
             block[prog]["helper_calls"].as_u64(),
-            Some(81),
+            Some(helpers),
             "the helper census"
         );
         assert_eq!(
             block[prog]["b2b_calls"].as_u64(),
-            Some(15),
+            Some(b2b),
             "the callee census"
         );
         assert_eq!(
@@ -261,7 +269,7 @@ fn json_helper_bound_rides_the_status_surface() {
         0,
     );
     let text = json.to_json();
-    let expected_dl = "\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\
+    let expected_dl = "\"helper_bound\":{\"map_lookup\":74,\"map_update\":12,\"map_delete\":1,\
          \"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\
          \"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}";
     assert!(
@@ -270,16 +278,16 @@ fn json_helper_bound_rides_the_status_surface() {
     );
     let doc = crate::json::Value::parse_str(&text).expect("the document parses");
     let dl = &doc["verdict_bound"]["enforce_dl"]["helper_bound"];
-    assert_eq!(dl["map_lookup"].as_u64(), Some(73));
+    assert_eq!(dl["map_lookup"].as_u64(), Some(74));
     assert_eq!(dl["cgroup_id"].as_u64(), Some(33));
     assert_eq!(dl["clock"].as_u64(), Some(5));
     assert_eq!(dl["map_update"].as_u64(), Some(12));
     assert_eq!(dl["setsockopt"].as_u64(), Some(0));
     let ul = &doc["verdict_bound"]["enforce_ul"]["helper_bound"];
-    assert_eq!(ul["map_lookup"].as_u64(), Some(73));
+    assert_eq!(ul["map_lookup"].as_u64(), Some(74));
     assert_eq!(ul["clock"].as_u64(), Some(5));
     // The bound sits AFTER path_bound on the wire (the append law).
-    let tail = "\"path_bound\":2520,\"helper_bound\":{";
+    let tail = "\"path_bound\":2536,\"helper_bound\":{";
     assert!(
         text.contains(tail),
         "the helper bound is the additive tail: {text}"

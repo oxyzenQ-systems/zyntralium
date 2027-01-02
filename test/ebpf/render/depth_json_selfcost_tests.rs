@@ -31,7 +31,7 @@ fn json_self_cost_block_is_null_while_absent() {
     // the bound is a binary property, always present), and the
     // absent measured block is exactly the null form before it.
     assert!(
-        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2520,\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2496,\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}}}}"),
+        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3117,\"exits\":1,\"back_edges\":57,\"atomic_dw\":109,\"helper_calls\":84,\"b2b_calls\":14,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2536,\"helper_bound\":{\"map_lookup\":74,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}},\"enforce_ul\":{\"insns\":3102,\"exits\":1,\"back_edges\":60,\"atomic_dw\":109,\"helper_calls\":84,\"b2b_calls\":14,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2519,\"helper_bound\":{\"map_lookup\":74,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}}}}"),
         "the static census rides the depth doc's true tail"
     );
 }
@@ -48,19 +48,20 @@ fn json_verdict_bound_block_carries_the_static_census() {
     let text = doc.to_json();
     let parsed = crate::json::Value::parse_str(&text).expect("the document parses");
     let block = &parsed["verdict_bound"];
-    assert_eq!(block["enforce_dl"]["insns"].as_u64(), Some(3094));
-    assert_eq!(block["enforce_ul"]["insns"].as_u64(), Some(3051));
-    assert_eq!(block["enforce_dl"]["back_edges"].as_u64(), Some(53));
-    assert_eq!(block["enforce_ul"]["back_edges"].as_u64(), Some(48));
+    assert_eq!(block["enforce_dl"]["insns"].as_u64(), Some(3117));
+    assert_eq!(block["enforce_ul"]["insns"].as_u64(), Some(3102));
+    assert_eq!(block["enforce_dl"]["back_edges"].as_u64(), Some(57));
+    assert_eq!(block["enforce_ul"]["back_edges"].as_u64(), Some(60));
     assert_eq!(block["enforce_dl"]["atomic_dw"].as_u64(), Some(109));
-    assert_eq!(block["enforce_ul"]["b2b_calls"].as_u64(), Some(15));
+    assert_eq!(block["enforce_ul"]["atomic_dw"].as_u64(), Some(109));
+    assert_eq!(block["enforce_ul"]["b2b_calls"].as_u64(), Some(14));
     // The path certificate's three fields ride the same block.
     assert_eq!(block["enforce_dl"]["cfg_cycles"].as_u64(), Some(1));
     assert_eq!(block["enforce_ul"]["cfg_cycles"].as_u64(), Some(1));
     assert_eq!(block["enforce_dl"]["loop_bound"].as_u64(), Some(32));
     assert_eq!(block["enforce_ul"]["loop_bound"].as_u64(), Some(32));
-    assert_eq!(block["enforce_dl"]["path_bound"].as_u64(), Some(2520));
-    assert_eq!(block["enforce_ul"]["path_bound"].as_u64(), Some(2496));
+    assert_eq!(block["enforce_dl"]["path_bound"].as_u64(), Some(2536));
+    assert_eq!(block["enforce_ul"]["path_bound"].as_u64(), Some(2519));
 }
 
 /// The sampled block's wire shape, byte-pinned through the parse
@@ -275,7 +276,7 @@ fn json_helper_bound_rides_the_depth_doc() {
     let text = doc.to_json();
     assert!(
         text.contains(
-            "\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\
+            "\"helper_bound\":{\"map_lookup\":74,\"map_update\":12,\"map_delete\":1,\
              \"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\
              \"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}"
                 .replace(' ', "")

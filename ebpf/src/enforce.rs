@@ -24,19 +24,19 @@ use aya_ebpf::{
     EbpfContext as _,
     bindings::{__sk_buff, bpf_sock},
     helpers::{bpf_get_socket_cookie, bpf_ktime_get_boot_ns, bpf_skb_cgroup_id},
-    maps::{HashMap, LruHashMap},
+    maps::{HashMap, LruHashMap, PerCpuArray},
     programs::SkBuffContext,
 };
 
 use crate::drr_flow::drr_flow;
 use crate::ecn;
 use crate::enforce_helpers::{
-    debt_key_for, ecn_rescue, get_bucket_ptr, get_debt_ptr, get_stats_ptr, hist_record,
-    hist_sample_due, ring_verdict, window_gate,
+    debt_key_for, ecn_rescue, get_bucket_ptr, get_debt_ptr, get_stats_ptr, ring_verdict,
+    window_gate,
 };
 use crate::hist;
 use crate::math::{Bucket, MAX_ENFORCABLE_BURST, POLICY_FLAG_PER_SOCKET, Policy, book, enforce};
-use crate::mmspa_resolve::mmspa_resolve_root;
+use crate::mmspa_resolve::{mmspa_resolve_root, unlimited_head};
 use crate::pace_flow;
 use crate::quic_flow;
 use crate::rate_ring::RateRing;
@@ -50,6 +50,7 @@ pub(crate) fn try_enforce(
     is_ingress: bool,
     policy_map: &HashMap<u32, Policy>,
     memo_map: &LruHashMap<u32, u64>,
+    pcpu_cache: &PerCpuArray<u64>,
     bucket_map: &HashMap<u32, Bucket>,
     group_bucket_map: &HashMap<u32, Bucket>,
     leaf_bucket_map: &LruHashMap<u32, Bucket>,
@@ -63,30 +64,12 @@ pub(crate) fn try_enforce(
     flow_ledger_map: &LruHashMap<u64, u64>,
     depth_hist_map: &LruHashMap<u32, hist::HistRow>,
 ) -> i32 {
-    // The unlimited fast path FIRST (NIGHT-lts-2): cgroup identity +
-    // the direction's policy are the only two lookups a packet with
-    // no policy ever needs — and on any real host that is the
-    // overwhelming majority of packets, because both hooks are
-    // attached at the cgroup root and see EVERY packet the machine
-    // moves, while the policy maps hold only the handful of cgroups
-    // zyntralium was asked to police. The C twin's order (ported
-    // verbatim through the Rust port) read the watchdog array and
-    // took a bpf_ktime_get_ns timestamp before ever consulting the
-    // policy — two operations per packet whose results could not
-    // change the verdict: no policy means allow under every possible
-    // watchdog state (deadline unset, active, or expired), so the
-    // unlimited packet paid for a dormancy check it could never
-    // fail. The reorder keeps every policed-packet semantics
-    // bit-identical: when a policy exists, the watchdog read and the
-    // timestamp run exactly as before, just after the policy lookup.
-    //
-    // MMSPA (NIGHT-private-research-2) adds exactly ONE lookup to
-    // this fast path's miss branch: the LRU leaf cache, answered
-    // with a resolved 0 for every socket no root covers — the
-    // unlimited majority stays one-lookup-plus-memo, never a walk.
-    // A socket whose OWN cgroup carries the policy (every
-    // pre-MMSPA scenario) still takes the single direct lookup
-    // below — its cgroup IS the root, no resolution runs.
+    // The head: cgroup identity, then the verdict's unlimited
+    // short-circuit (mmspa_resolve::unlimited_head — the NIGHT-lts-2
+    // reorder's record and the Z35 per-CPU probe's law live on that
+    // helper's doc; the 600-line cap's pure move). A slot hit
+    // answers the unlimited majority at once; a miss hands the
+    // generation it read to the memo path below.
     // SAFETY: the helper call hands the program's own skb context
     // pointer to the kernel (the helper contract every bpf_* call
     // in this file rides); the return value is a plain u64, no
@@ -94,14 +77,9 @@ pub(crate) fn try_enforce(
     let leaf = unsafe { bpf_skb_cgroup_id(ctx.as_ptr().cast()) } as u32;
     let pkt_len = ctx.len();
 
-    // The depth histogram sampler (night-frontier-2B, schema v34):
-    // the per-CPU tick and the 1-in-1024 row write — the mechanics,
-    // the NIGHT-lts-2 amendment story, and the wire-shape contract
-    // live on hist_sample_due/hist_record in enforce_helpers (the
-    // 600-line law's split; the call site keeps the shape).
-    if hist_sample_due() {
-        hist_record(depth_hist_map, leaf, u64::from(pkt_len), &ctx);
-    }
+    let Some(generation) = unlimited_head(depth_hist_map, leaf, pkt_len, &ctx, pcpu_cache) else {
+        return 1;
+    };
 
     // Look up the direction's policy at the socket's own cgroup
     // first — the nearest possible root. No policy means the leaf
@@ -115,7 +93,7 @@ pub(crate) fn try_enforce(
         // the program is the map's only reader-writer lane.
         Some(ptr) => (leaf, unsafe { &*ptr }),
         None => {
-            let root = mmspa_resolve_root(&ctx, leaf, policy_map, memo_map);
+            let root = mmspa_resolve_root(&ctx, leaf, policy_map, memo_map, pcpu_cache, generation);
             if root == 0 {
                 return 1;
             }

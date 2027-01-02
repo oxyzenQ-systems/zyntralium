@@ -4092,6 +4092,10 @@ The recwn and pace programs bound at one map lookup, one setsockopt,
 one sock_ops flags set, and one sk_storage read each; the observers
 at four lookups, two updates, one cookie, one cgroup id.
 
+The table is the Z34 landing's own record; since night-frontier-Z35
+(D38) `map_lookup` is 74 (the per-CPU probe before the policy
+lookup) and the ledger's history row carries the re-pin.
+
 **Each class on its own longest path — the honesty the measure
 owes.** The instruction bound's path and a class bound's path are not
 the same path: a branch with more map lookups can be the shorter one
@@ -4150,6 +4154,167 @@ mechanism: the CFG, the inliner, and the loop count were already
 proven; one measure over the same walk answers a question the
 instruction bound could not. The search result, not a proof of
 absence.
+
+## night-frontier-Z35 — the per-CPU negative cache (D38): the unlimited majority answers from a slot, the LRU memo becomes the second level
+
+Both hooks sit at the cgroup root and see EVERY packet the machine
+moves, while the policy maps hold the handful of cgroups zyntralium
+was asked to police — so the unlimited majority is the datapath's
+real workload, and it had paid one HASH lookup per packet forever:
+the policy miss, plus (since MMSPA) the LRU memo hit that answers
+"no root covers this leaf". NIGHT-perf-0 made the memo's invalidation
+O(1) (the generation stamp) and Z6 proved the memo table for all
+inputs; the remaining question was why a packet whose answer was
+already resolved unlimited should pay any hash lookup at all.
+
+**The design (schema v39).** A second memo level IN FRONT of the LRU:
+two per-CPU array maps, `mmspa_pcpu_neg_dl` and `mmspa_pcpu_neg_ul`
+(the memo's own direction law — a leaf may be unlimited in one
+direction and policed in the other, so a negative belongs to the
+direction whose walk produced it), each 512 single-word slots per
+CPU, direct-mapped by the leaf's multiplicative hash (the
+golden-ratio constant `0x9E3779B1`, the high nine bits of the u32
+product — kernfs ids arrive in runs, the multiplier spreads them).
+A slot carries ONE u64: `(generation << 32) | leaf`, the leaf a walk
+(or a generation-current negative memo) resolved UNLIMITED under
+that generation. The probe runs BEFORE the policy lookup: the
+generation is read (the one Array read the resolver always took on
+the memo path, moved ahead of the hash lookup and reused below), the
+slot's word is compared against the pair's own packed word, and a
+hit returns the unlimited verdict with ZERO hash lookups. Any other
+word — another leaf's, a stale generation's stamp, the empty slot —
+is a miss that falls through to the policy lookup and the memo
+exactly as before. Nothing in the cache decides enforcement: it
+short-circuits only a verdict the first level would have answered
+the same way, and it fills only on an unlimited exit (the walk's own
+negative, or the memo's Allow) — one aligned u64 store, never on a
+policed answer.
+
+**The laws** (ebpf/src/mmspa.rs, the pure core the kernel object
+builds; `proofs/src/kani_pcpu.rs` at the for-all tier, four
+harnesses on the proofs lane; the rootless twins in
+`test/ebpf/limiter/mmspa_tests.rs`):
+
+- THE PAIR LAW. For every slot word, leaf, and generation, the probe
+  hits exactly when the slot is that pair's own nonempty word — a
+  hit is never broader than the pair it was filled for.
+- THE MEMO AGREEMENT. A slot fills from a walk's answer only when
+  that answer is unlimited (root zero); filled, it hits for exactly
+  the pair whose generation-current negative memo the first level
+  answers Allow for, and for no other pair — the second level never
+  answers where the first would not.
+- THE SLOT LAW. Every leaf maps inside the array.
+- THE STALENESS LAW. A word that hits under one generation never hits
+  under another — the bump retires every slot on every CPU at once.
+
+**Why it is sound — the memo's proof, inherited rather than
+reinvented.** The ordering half is unchanged: the generation is read
+BEFORE any policy read, and userspace bumps it AFTER every write of a
+mutation lands, inside the mutation's flock. A slot stamped under G
+is consulted only under G; the moment a policy lands the stamp is
+G+1 and every slot on every CPU is dead by comparison — no sweep, no
+cross-CPU atomic, no interrupt. The fallback sweep (the belt for a
+failed bump) now zeroes every slot of both maps whole as well, so a
+stale negative cannot outlive the memo sweep it is the twin of (the
+sweep rides the per-CPU acquisition lane, the architecture pin's
+ONE-path contract extended to the new map family). The single-word
+slot IS the concurrency story: one aligned u64 store is single-copy
+atomic on every ISA the floor covers (x86-64 and arm64 alike), so a
+half-written slot cannot exist and the probe needs no ordering
+primitive; per-CPU isolation makes the running CPU the slot's only
+writer, and a direct-mapped collision costs a miss (the memo path),
+never a wrong answer. The one window the memo always had is the one
+the slot keeps: a program that read the old generation may answer
+from a slot the concurrent mutation is about to kill — the single
+in-flight packet of the write, bounded by preemption being disabled
+across the program.
+
+**The cost, stated plainly.** The unlimited packet on a hit pays the
+cgroup-id helper (as always), the generation Array read, and one
+per-CPU array index — two constant-time map reads, neither a hash
+lookup, where it paid the policy hash lookup, the same Array read,
+and the LRU hash lookup. The trade has a price and the price is
+named: a packet policed AT ITS OWN LEAF (its cgroup carries the
+policy) used to pay one lookup and now pays the Array read and the
+probe before that same lookup — two constant-time reads added to the
+minority path, the one under enforcement, where the flows are by
+construction slow. A miss (a leaf's first packet on a CPU, a
+collision, the first packet after any mutation) pays the probe on
+top of the unchanged memo path. The per-packet gain on the unlimited
+path is NOT measured: no instrument in the estate times a lookup
+class, the battery's non-binding overhead row is noisy by its own
+record, and no nanosecond is derived here — the claim is structural
+(two constant-time reads instead of two hash lookups), the measured
+envelope stays the mirror's.
+
+**What the shipped bytes state** (the three-way lock holding object,
+ledger, and the binary's own constants per push; the growth law's
+history row names every number and its reason): the limiter object
+grew 934,496 -> 949,248 bytes; enforce_dl 3094 -> 3117 static insns
+and enforce_ul 3051 -> 3102; `path_bound` 2520 -> 2536 (dl) and
+2496 -> 2519 (ul) — the probe sits on the worst path, the fill on
+the unlimited exit; `helper_bound.map_lookup` 73 -> 74 on both
+programs (the probe; every other class unchanged); `loop_bound` 32
+and `cfg_cycles` 1 unchanged. Two layout facts the re-pin recorded
+rather than papered over: the walk loop's latch is now emitted in its
+De Morgan mirror spelling (`if R == 32` taken to the exit, the
+fallthrough into the head) and the path certificate's recognizer
+LEARNED the mirror — each spelling held to its own opcode and to the
+side that must be the head, the self-test proving the same 32 trips
+and refusing the two wrong spellings by name; and the compiler
+tail-merged two of the three `ring_verdict` tail calls into one
+shared site on each program (b2b sites 15 -> 14, the atomic
+population unchanged at 109) — verified a layout fact, not a
+semantic one: every lane still reaches a ring call, the exit paths
+that bypass the ring keep their exact map/helper/atomic signature,
+and the Z19 source RMW sites did not move. The layout is sensitive
+to the source shape (an intermediate build of this same rung merged
+a cmpxchg copy as well; the move that kept enforce.rs under the
+600-line cap re-laid the bodies out again) — which is why every
+figure here is read from the final bytes, never predicted.
+
+**The lockstep.** The schema bump to v39 is REQUIRED (a pinned v38
+object lacks the two maps; the forced reload re-pins the set, once,
+re-apply after upgrade). The ledger (`verifier-wcet-ledger.json`)
+carries the re-pin as a growth-law history row; the atomic and
+subprogram shape pins moved with the dl layout; the published
+constants (`ENFORCE_*` in `src/ebpf/render/verdict_bound.rs`) moved
+under the census's publication check; the exact-wire pins on both
+machine-scope documents moved with them. The proof tier gained four
+harnesses on the proofs lane. The supermassive battery gained the
+live witness a negative cache owes — a cache that never fills would
+pass every enforcement row — `stage_server_pcpu_negative`: with no
+policy anywhere, real unpoliced traffic from cgroup A fills A's slot
+in BOTH direction maps exactly at A's own hash index (recomputed by
+the battery from the cgroup id, the law's third twin) and in no
+other slot, stamped with the live generation read from the pinned
+Array; then a policy lands on A, the generation moves, A's download
+is enforced by the kernel-side proof rows, and after policed traffic
+in both directions no CPU's slot carries A under the live generation
+— the stale word dead by law, the verdict from the lookup the cache
+handed it to.
+
+**Honest limits.** The unlimited path's gain is structural, not
+timed (above). The slot count (512 per CPU per direction) is a fixed
+shape: a host with more than a few hundred simultaneously active
+unlimited leaves hashing across the slots sees collisions degrade to
+the memo path — a miss, never an error; the count is not tuned to a
+host because no host has shown a need. The fallback sweep's
+post-sweep refill window (a program that read a pre-sweep memo and
+fills after the zeroing) is the memo's own, inherited, and exists
+only on the failed-bump path. The per-CPU map's memory is
+`512 x 8 x possible_cpus` bytes per direction. The feasibility
+refinement of the bounds stays the Z34 section's named, unbuilt half.
+
+**Why never-done**: per-CPU caches in datapaths are usually counters
+or bulk-state replicas invalidated by a broadcast; a NEGATIVE cache
+whose every entry is killed by one 32-bit store, with no per-entry
+invalidation state and no cross-CPU protocol, placed in front of an
+LRU whose own proof it inherits whole, is a shape the eBPF literature
+the Z30-Z34 sections read does not describe. The mechanism needed no
+new helper, no new verifier capability, and no new CLI surface — two
+array maps, one packed word, one comparison. The search result, not a
+proof of absence.
 
 ## The Quota Saver — the Workload-Conditional Claim
 

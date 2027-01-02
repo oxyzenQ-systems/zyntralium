@@ -1,307 +1,324 @@
 {
- "armed": true,
- "census": {
-  "zyntralium-limiter.o": {
-   "callees": {
-    "bcmp": {
-     "insns": 16
+  "armed": true,
+  "census": {
+    "zyntralium-limiter.o": {
+      "callees": {
+        "bcmp": {
+          "insns": 16
+        },
+        "ecn_rescue": {
+          "insns": 84
+        },
+        "hist_record": {
+          "insns": 292
+        },
+        "memcmp": {
+          "insns": 16
+        },
+        "memcpy": {
+          "insns": 11
+        },
+        "memmove": {
+          "insns": 25
+        },
+        "memset": {
+          "insns": 8
+        },
+        "quic_flow_key": {
+          "insns": 717
+        },
+        "ring_verdict": {
+          "insns": 54
+        },
+        "selfcost_tail": {
+          "insns": 151
+        }
+      },
+      "path_refusals": [],
+      "programs": {
+        "enforce_dl": {
+          "atomic_dw": 109,
+          "b2b": {
+            "ecn_rescue": 3,
+            "hist_record": 1,
+            "memset": 5,
+            "quic_flow_key": 2,
+            "ring_verdict": 2,
+            "selfcost_tail": 1
+          },
+          "back_edges": 57,
+          "cfg_cycles": 1,
+          "cjmp": 422,
+          "exits": 1,
+          "helper_bound": {
+            "cgroup_id": 33,
+            "clock": 5,
+            "ecn_set_ce": 1,
+            "map_delete": 1,
+            "map_lookup": 74,
+            "map_update": 12,
+            "packet_read": 2,
+            "setsockopt": 0,
+            "sk_storage": 2,
+            "sock_ops_flags": 0,
+            "socket_cookie": 2
+          },
+          "helpers": {
+            "1": 59,
+            "107": 1,
+            "125": 2,
+            "2": 17,
+            "3": 1,
+            "46": 1,
+            "79": 1,
+            "83": 1,
+            "97": 1
+          },
+          "insns": 3117,
+          "ja": 88,
+          "ldimm64": 120,
+          "loop_bound": 32,
+          "path_bound": 2536
+        },
+        "enforce_ul": {
+          "atomic_dw": 109,
+          "b2b": {
+            "ecn_rescue": 3,
+            "hist_record": 1,
+            "memset": 5,
+            "quic_flow_key": 2,
+            "ring_verdict": 2,
+            "selfcost_tail": 1
+          },
+          "back_edges": 60,
+          "cfg_cycles": 1,
+          "cjmp": 419,
+          "exits": 1,
+          "helper_bound": {
+            "cgroup_id": 33,
+            "clock": 5,
+            "ecn_set_ce": 1,
+            "map_delete": 1,
+            "map_lookup": 74,
+            "map_update": 12,
+            "packet_read": 2,
+            "setsockopt": 0,
+            "sk_storage": 2,
+            "sock_ops_flags": 0,
+            "socket_cookie": 2
+          },
+          "helpers": {
+            "1": 59,
+            "107": 1,
+            "125": 2,
+            "2": 17,
+            "3": 1,
+            "46": 1,
+            "79": 1,
+            "83": 1,
+            "97": 1
+          },
+          "insns": 3102,
+          "ja": 85,
+          "ldimm64": 121,
+          "loop_bound": 32,
+          "path_bound": 2519
+        },
+        "zyntralium_pace": {
+          "atomic_dw": 0,
+          "b2b": {},
+          "back_edges": 0,
+          "cfg_cycles": 0,
+          "cjmp": 11,
+          "exits": 1,
+          "helper_bound": {
+            "cgroup_id": 0,
+            "clock": 0,
+            "ecn_set_ce": 0,
+            "map_delete": 0,
+            "map_lookup": 1,
+            "map_update": 0,
+            "packet_read": 0,
+            "setsockopt": 1,
+            "sk_storage": 1,
+            "sock_ops_flags": 1,
+            "socket_cookie": 0
+          },
+          "helpers": {
+            "1": 1,
+            "107": 1,
+            "49": 1,
+            "59": 1
+          },
+          "insns": 52,
+          "ja": 1,
+          "ldimm64": 4,
+          "loop_bound": 0,
+          "path_bound": 51
+        },
+        "zyntralium_recwn": {
+          "atomic_dw": 0,
+          "b2b": {},
+          "back_edges": 0,
+          "cfg_cycles": 0,
+          "cjmp": 13,
+          "exits": 1,
+          "helper_bound": {
+            "cgroup_id": 0,
+            "clock": 0,
+            "ecn_set_ce": 0,
+            "map_delete": 0,
+            "map_lookup": 1,
+            "map_update": 0,
+            "packet_read": 0,
+            "setsockopt": 1,
+            "sk_storage": 1,
+            "sock_ops_flags": 1,
+            "socket_cookie": 0
+          },
+          "helpers": {
+            "1": 1,
+            "107": 1,
+            "49": 1,
+            "59": 1
+          },
+          "insns": 74,
+          "ja": 2,
+          "ldimm64": 7,
+          "loop_bound": 0,
+          "path_bound": 65
+        }
+      },
+      "unreached_cyclic": [
+        "bcmp",
+        "memcmp",
+        "memmove"
+      ]
     },
-    "ecn_rescue": {
-     "insns": 84
-    },
-    "hist_record": {
-     "insns": 292
-    },
-    "memcmp": {
-     "insns": 16
-    },
-    "memcpy": {
-     "insns": 11
-    },
-    "memmove": {
-     "insns": 25
-    },
-    "memset": {
-     "insns": 8
-    },
-    "quic_flow_key": {
-     "insns": 717
-    },
-    "ring_verdict": {
-     "insns": 54
-    },
-    "selfcost_tail": {
-     "insns": 151
+    "zyntralium-observer.o": {
+      "callees": {
+        "bcmp": {
+          "insns": 16
+        },
+        "memcmp": {
+          "insns": 16
+        },
+        "memcpy": {
+          "insns": 11
+        },
+        "memmove": {
+          "insns": 25
+        },
+        "memset": {
+          "insns": 8
+        }
+      },
+      "path_refusals": [],
+      "programs": {
+        "observe_egress": {
+          "atomic_dw": 3,
+          "b2b": {},
+          "back_edges": 4,
+          "cfg_cycles": 0,
+          "cjmp": 7,
+          "exits": 1,
+          "helper_bound": {
+            "cgroup_id": 1,
+            "clock": 0,
+            "ecn_set_ce": 0,
+            "map_delete": 0,
+            "map_lookup": 4,
+            "map_update": 2,
+            "packet_read": 0,
+            "setsockopt": 0,
+            "sk_storage": 0,
+            "sock_ops_flags": 0,
+            "socket_cookie": 1
+          },
+          "helpers": {
+            "1": 4,
+            "2": 2,
+            "46": 1,
+            "79": 1
+          },
+          "insns": 58,
+          "ja": 2,
+          "ldimm64": 6,
+          "loop_bound": 0,
+          "path_bound": 57
+        },
+        "observe_ingress": {
+          "atomic_dw": 3,
+          "b2b": {},
+          "back_edges": 4,
+          "cfg_cycles": 0,
+          "cjmp": 7,
+          "exits": 1,
+          "helper_bound": {
+            "cgroup_id": 1,
+            "clock": 0,
+            "ecn_set_ce": 0,
+            "map_delete": 0,
+            "map_lookup": 4,
+            "map_update": 2,
+            "packet_read": 0,
+            "setsockopt": 0,
+            "sk_storage": 0,
+            "sock_ops_flags": 0,
+            "socket_cookie": 1
+          },
+          "helpers": {
+            "1": 4,
+            "2": 2,
+            "46": 1,
+            "79": 1
+          },
+          "insns": 58,
+          "ja": 2,
+          "ldimm64": 6,
+          "loop_bound": 0,
+          "path_bound": 57
+        }
+      },
+      "unreached_cyclic": [
+        "bcmp",
+        "memcmp",
+        "memmove"
+      ]
     }
-   },
-   "programs": {
-    "enforce_dl": {
-     "atomic_dw": 109,
-     "b2b": {
-      "ecn_rescue": 3,
-      "hist_record": 1,
-      "memset": 5,
-      "quic_flow_key": 2,
-      "ring_verdict": 3,
-      "selfcost_tail": 1
-     },
-     "back_edges": 53,
-     "cjmp": 419,
-     "exits": 1,
-     "helpers": {
-      "1": 56,
-      "107": 1,
-      "125": 2,
-      "2": 17,
-      "3": 1,
-      "46": 1,
-      "79": 1,
-      "83": 1,
-      "97": 1
-     },
-     "insns": 3094,
-     "ja": 88,
-     "ldimm64": 118,
-     "cfg_cycles": 1,
-     "loop_bound": 32,
-     "path_bound": 2520,
-     "helper_bound": {
-      "map_lookup": 73,
-      "map_update": 12,
-      "map_delete": 1,
-      "packet_read": 2,
-      "socket_cookie": 2,
-      "setsockopt": 0,
-      "sock_ops_flags": 0,
-      "cgroup_id": 33,
-      "ecn_set_ce": 1,
-      "sk_storage": 2,
-      "clock": 5
-     }
+  },
+  "history": [
+    {
+      "kind": "pin",
+      "reason": "the D31 landing pin - the static half of the verdict-path cost story, published by the binary, gated by the battery, refused where the bytes refuse it",
+      "source": "the landing commit's own walk (night-frontier-Z30): the census derives deterministically from the committed objects - the same walk on any seat with the pins answers the same numbers, the dual-builder witness's own law"
     },
-    "enforce_ul": {
-     "atomic_dw": 109,
-     "b2b": {
-      "ecn_rescue": 3,
-      "hist_record": 1,
-      "memset": 5,
-      "quic_flow_key": 2,
-      "ring_verdict": 3,
-      "selfcost_tail": 1
-     },
-     "back_edges": 48,
-     "cjmp": 412,
-     "exits": 1,
-     "helpers": {
-      "1": 56,
-      "107": 1,
-      "125": 2,
-      "2": 17,
-      "3": 1,
-      "46": 1,
-      "79": 1,
-      "83": 1,
-      "97": 1
-     },
-     "insns": 3051,
-     "ja": 87,
-     "ldimm64": 118,
-     "cfg_cycles": 1,
-     "loop_bound": 32,
-     "path_bound": 2496,
-     "helper_bound": {
-      "map_lookup": 73,
-      "map_update": 12,
-      "map_delete": 1,
-      "packet_read": 2,
-      "socket_cookie": 2,
-      "setsockopt": 0,
-      "sock_ops_flags": 0,
-      "cgroup_id": 33,
-      "ecn_set_ce": 1,
-      "sk_storage": 2,
-      "clock": 5
-     }
+    {
+      "kind": "re-pin",
+      "reason": "night-frontier-Z31 (D34, schema v38): the object's one clock moved from bpf_ktime_get_ns (id 5) to bpf_ktime_get_boot_ns (id 125) - two call sites per enforcement program (the verdict path's now and the inlined mirror gate), the same count, the same static mass; every other field of the census answered the walk unchanged",
+      "source": "the Z31 landing commit's own walk (scripts/supermassive/verifier-wcet-census.py over the refreshed ebpf-prebuilt/zyntralium-limiter.o, built through build.rs's validated pipeline on the pinned nightly-2026-09-18 and bpf-linker 0.11.1)"
     },
-    "zyntralium_pace": {
-     "atomic_dw": 0,
-     "b2b": {},
-     "back_edges": 0,
-     "cjmp": 11,
-     "exits": 1,
-     "helpers": {
-      "1": 1,
-      "107": 1,
-      "49": 1,
-      "59": 1
-     },
-     "insns": 52,
-     "ja": 1,
-     "ldimm64": 4,
-     "cfg_cycles": 0,
-     "loop_bound": 0,
-     "path_bound": 51,
-     "helper_bound": {
-      "map_lookup": 1,
-      "map_update": 0,
-      "map_delete": 0,
-      "packet_read": 0,
-      "socket_cookie": 0,
-      "setsockopt": 1,
-      "sock_ops_flags": 1,
-      "cgroup_id": 0,
-      "ecn_set_ce": 0,
-      "sk_storage": 1,
-      "clock": 0
-     }
+    {
+      "kind": "certificate",
+      "source": "night-frontier-Z32 (2027-01-02): the D31 WCET refusal reopened and closed on the bytes as they ship — zero object bytes changed",
+      "reason": "enforce_dl path_bound 2520 / enforce_ul 2496 / recwn 65 / pace 51 / observers 57, each with cfg_cycles and the counted loop's proven trip count 32; static masses, helper and b2b censuses, exits and the backward-jump counts unchanged — no growth, a new field on every program row"
     },
-    "zyntralium_recwn": {
-     "atomic_dw": 0,
-     "b2b": {},
-     "back_edges": 0,
-     "cjmp": 13,
-     "exits": 1,
-     "helpers": {
-      "1": 1,
-      "107": 1,
-      "49": 1,
-      "59": 1
-     },
-     "insns": 74,
-     "ja": 2,
-     "ldimm64": 7,
-     "cfg_cycles": 0,
-     "loop_bound": 0,
-     "path_bound": 65,
-     "helper_bound": {
-      "map_lookup": 1,
-      "map_update": 0,
-      "map_delete": 0,
-      "packet_read": 0,
-      "socket_cookie": 0,
-      "setsockopt": 1,
-      "sock_ops_flags": 1,
-      "cgroup_id": 0,
-      "ecn_set_ce": 0,
-      "sk_storage": 1,
-      "clock": 0
-     }
+    {
+      "kind": "helper_bound",
+      "source": "night-frontier-Z34 (D37, 2027-01-02): the per-path helper bound — every plain-helper class priced over the same CFG, the same inlined callees, the same proven trips — zero object bytes changed",
+      "reason": "enforce_dl and enforce_ul: map_lookup 73, map_update 12, map_delete 1, packet_read 2, socket_cookie 2, setsockopt 0, sock_ops_flags 0, cgroup_id 33, ecn_set_ce 1, sk_storage 2, clock 5; recwn and pace: map_lookup 1, setsockopt 1, sock_ops_flags 1, sk_storage 1, every other class 0; the observers: map_lookup 4, map_update 2, socket_cookie 1, cgroup_id 1, every other class 0 — no existing field moved, a new field on every program row (the cold path named: the 32-trip ancestor walk's lookups and the five clock reads are the certificate's own numbers, not a regression)"
+    },
+    {
+      "kind": "re-pin",
+      "source": "night-frontier-Z35 (D38, schema v39, 2027-01-02): the per-CPU negative cache - the probe (one map address load, one bpf_map_lookup_elem, the null check, the u64 load, the packed compare; mmspa_resolve::unlimited_head) before the policy lookup and the fill (a second lookup site at each unlimited exit) in both enforcement programs; the walk loop's latch flipped to its De Morgan mirror spelling by the new block layout (`if R == 32` taken to the exit, the fallthrough into the head) - the recognizer learned the mirror (self-tested: the same 32 trips, the two wrong spellings refused by name); the compiler re-laid both bodies out around the new early return (two of the three ring_verdict tail calls merged into one shared site every lane still reaches, on each program; the atomic population unchanged) - layout facts, not semantic ones: the ring-bypass exit paths keep their exact map/helper/atomic signature, the Z19 source RMW sites did not move, every .text callee kept its mass",
+      "reason": "enforce_dl: insns 3094 -> 3117; ldimm64 118 -> 120; cjmp 419 -> 422; back_edges 53 -> 57; helpers id 1 56 -> 59; b2b ring_verdict 3 -> 2; path_bound 2520 -> 2536; helper_bound map_lookup 73 -> 74; helper_bound map_update, map_delete, packet_read, socket_cookie, setsockopt, sock_ops_flags, cgroup_id, ecn_set_ce, sk_storage, clock unchanged; loop_bound 32 and cfg_cycles 1 unchanged; enforce_ul: insns 3051 -> 3102; ldimm64 118 -> 121; cjmp 412 -> 419; ja 87 -> 85; back_edges 48 -> 60; helpers id 1 56 -> 59; b2b ring_verdict 3 -> 2; path_bound 2496 -> 2519; helper_bound map_lookup 73 -> 74; helper_bound map_update, map_delete, packet_read, socket_cookie, setsockopt, sock_ops_flags, cgroup_id, ecn_set_ce, sk_storage, clock unchanged; loop_bound 32 and cfg_cycles 1 unchanged; recwn, pace, and the observers unchanged"
     }
-   }
+  ],
+  "law": {
+    "growth_law": "Any drift between the object walk and this ledger is a red row (the Z9 growth law verbatim): a change to the verdict path changes the static mass, and the raise names its number and reason in the row's history - the mass is a review event, never a silent pass. A new program or callee without a ledger row fails the completeness direction; a ledger row naming nothing fails the other.",
+    "what": "The verdict path's static instruction census, pinned from the shipped bytes (night-frontier-Z30, D31): the exact per-program static mass, exit and loop shapes, the helper census by id, the b2b call census by resolved callee, and the per-callee masses of the .text family — the numbers the verifier-wcet-census.py walk derives from the two prebuilt objects (the byte-identical-by-construction lane the dual-builder witness ties to the manifest pins). The companion publication (src/ebpf/render/verdict_bound.rs -> the verdict_bound JSON block on both machine-scope surfaces) carries the two enforcement programs' figures, and the three-way lock holds: object <-> this ledger <-> the binary's own constants, asserted per push by the verifier battery's census row.",
+    "z18_reconciliation": "This census's per-section atomic-DW counts equal the committed verifier-atomic-shape.json populations, object for object, section for section (the two instruments meet at a number; neither can drift while the other holds).",
+    "path_certificate": "The per-path instruction certificate (night-frontier-Z32, the D31 reopen closed): on any input a verdict program executes at most `path_bound` BPF instructions — its own bytes, every callee it calls inlined at the site (a b2b call is one instruction plus the callee's longest run), every helper call counted as one instruction, ldimm64 as one. The proof rides three laws the census refuses by name: the call graph is acyclic, every reached body is a DAG or carries the one counted for-loop whose trip count the bytes state (a 32-bit latch `if R != C` on a callee-saved counter - or its De Morgan mirror `if R == C` taken to the exit, the spelling the Z35 block layout emitted for the walk loop; night-frontier-Z35 taught the recognizer the mirror and holds each spelling to its own opcode and to the side that must be the head - with exactly one writer inside the cycle — the increment by +-1 — and an immediate init outside it with no writer between it and the cycle's unique entry), and every helper is plain. `cfg_cycles` is the TRUE cycle census (Tarjan over the real edges); `loop_bound` is the proven trip count of the counted loop, 0 where there is none. The first refusal (D31) read the 53/48 backward jumps as bounded retry loops whose bounds lived in the verifier's proof: the SCC census found that only ONE backward jump per enforcement program closes a cycle (the MMSPA ancestor walk: MMSPA_MAX_DEPTH = 32 levels, one skb_ancestor_cgroup_id call and one policy-map lookup per level, the helper's 0 as the early exit), its bound sits in the ELF as the latch immediate, and the rest are merged-epilogue gotos that close nothing; the three cyclic compiler builtins (bcmp, memcmp, memmove) are dead emissions no program reaches. Branch feasibility is not modeled — the bound is the CFG's longest path, sound on every input and possibly loose (a branch the bytes cannot take may still be counted). The reshape lever (one attempt plus fail-open) stays an owner act for tightness, not a precondition of the certificate."
   },
-  "zyntralium-observer.o": {
-   "callees": {
-    "bcmp": {
-     "insns": 16
-    },
-    "memcmp": {
-     "insns": 16
-    },
-    "memcpy": {
-     "insns": 11
-    },
-    "memmove": {
-     "insns": 25
-    },
-    "memset": {
-     "insns": 8
-    }
-   },
-   "programs": {
-    "observe_egress": {
-     "atomic_dw": 3,
-     "b2b": {},
-     "back_edges": 4,
-     "cjmp": 7,
-     "exits": 1,
-     "helpers": {
-      "1": 4,
-      "2": 2,
-      "46": 1,
-      "79": 1
-     },
-     "insns": 58,
-     "ja": 2,
-     "ldimm64": 6,
-     "cfg_cycles": 0,
-     "loop_bound": 0,
-     "path_bound": 57,
-     "helper_bound": {
-      "map_lookup": 4,
-      "map_update": 2,
-      "map_delete": 0,
-      "packet_read": 0,
-      "socket_cookie": 1,
-      "setsockopt": 0,
-      "sock_ops_flags": 0,
-      "cgroup_id": 1,
-      "ecn_set_ce": 0,
-      "sk_storage": 0,
-      "clock": 0
-     }
-    },
-    "observe_ingress": {
-     "atomic_dw": 3,
-     "b2b": {},
-     "back_edges": 4,
-     "cjmp": 7,
-     "exits": 1,
-     "helpers": {
-      "1": 4,
-      "2": 2,
-      "46": 1,
-      "79": 1
-     },
-     "insns": 58,
-     "ja": 2,
-     "ldimm64": 6,
-     "cfg_cycles": 0,
-     "loop_bound": 0,
-     "path_bound": 57,
-     "helper_bound": {
-      "map_lookup": 4,
-      "map_update": 2,
-      "map_delete": 0,
-      "packet_read": 0,
-      "socket_cookie": 1,
-      "setsockopt": 0,
-      "sock_ops_flags": 0,
-      "cgroup_id": 1,
-      "ecn_set_ce": 0,
-      "sk_storage": 0,
-      "clock": 0
-     }
-    }
-   }
-  }
- },
- "history": [
-  {
-   "kind": "pin",
-   "reason": "the D31 landing pin - the static half of the verdict-path cost story, published by the binary, gated by the battery, refused where the bytes refuse it",
-   "source": "the landing commit's own walk (night-frontier-Z30): the census derives deterministically from the committed objects - the same walk on any seat with the pins answers the same numbers, the dual-builder witness's own law"
-  },
-  {
-   "kind": "re-pin",
-   "reason": "night-frontier-Z31 (D34, schema v38): the object's one clock moved from bpf_ktime_get_ns (id 5) to bpf_ktime_get_boot_ns (id 125) - two call sites per enforcement program (the verdict path's now and the inlined mirror gate), the same count, the same static mass; every other field of the census answered the walk unchanged",
-   "source": "the Z31 landing commit's own walk (scripts/supermassive/verifier-wcet-census.py over the refreshed ebpf-prebuilt/zyntralium-limiter.o, built through build.rs's validated pipeline on the pinned nightly-2026-09-18 and bpf-linker 0.11.1)"
-  },
-  {
-   "kind": "certificate",
-   "source": "night-frontier-Z32 (2027-01-02): the D31 WCET refusal reopened and closed on the bytes as they ship — zero object bytes changed",
-   "reason": "enforce_dl path_bound 2520 / enforce_ul 2496 / recwn 65 / pace 51 / observers 57, each with cfg_cycles and the counted loop's proven trip count 32; static masses, helper and b2b censuses, exits and the backward-jump counts unchanged — no growth, a new field on every program row"
-  },
-  {
-   "kind": "helper_bound",
-   "source": "night-frontier-Z34 (D37, 2027-01-02): the per-path helper bound — every plain-helper class priced over the same CFG, the same inlined callees, the same proven trips — zero object bytes changed",
-   "reason": "enforce_dl and enforce_ul: map_lookup 73, map_update 12, map_delete 1, packet_read 2, socket_cookie 2, setsockopt 0, sock_ops_flags 0, cgroup_id 33, ecn_set_ce 1, sk_storage 2, clock 5; recwn and pace: map_lookup 1, setsockopt 1, sock_ops_flags 1, sk_storage 1, every other class 0; the observers: map_lookup 4, map_update 2, socket_cookie 1, cgroup_id 1, every other class 0 — no existing field moved, a new field on every program row (the cold path named: the 32-trip ancestor walk's lookups and the five clock reads are the certificate's own numbers, not a regression)"
-  }
- ],
- "law": {
-  "growth_law": "Any drift between the object walk and this ledger is a red row (the Z9 growth law verbatim): a change to the verdict path changes the static mass, and the raise names its number and reason in the row's history - the mass is a review event, never a silent pass. A new program or callee without a ledger row fails the completeness direction; a ledger row naming nothing fails the other.",
-  "what": "The verdict path's static instruction census, pinned from the shipped bytes (night-frontier-Z30, D31): the exact per-program static mass, exit and loop shapes, the helper census by id, the b2b call census by resolved callee, and the per-callee masses of the .text family — the numbers the verifier-wcet-census.py walk derives from the two prebuilt objects (the byte-identical-by-construction lane the dual-builder witness ties to the manifest pins). The companion publication (src/ebpf/render/verdict_bound.rs -> the verdict_bound JSON block on both machine-scope surfaces) carries the two enforcement programs' figures, and the three-way lock holds: object <-> this ledger <-> the binary's own constants, asserted per push by the verifier battery's census row.",
-  "z18_reconciliation": "This census's per-section atomic-DW counts equal the committed verifier-atomic-shape.json populations, object for object, section for section (the two instruments meet at a number; neither can drift while the other holds).",
-  "path_certificate": "The per-path instruction certificate (night-frontier-Z32, the D31 reopen closed): on any input a verdict program executes at most `path_bound` BPF instructions — its own bytes, every callee it calls inlined at the site (a b2b call is one instruction plus the callee's longest run), every helper call counted as one instruction, ldimm64 as one. The proof rides three laws the census refuses by name: the call graph is acyclic, every reached body is a DAG or carries the one counted for-loop whose trip count the bytes state (a 32-bit latch `if R != C` on a callee-saved counter with exactly one writer inside the cycle — the increment by +-1 — and an immediate init outside it with no writer between it and the cycle's unique entry), and every helper is plain. `cfg_cycles` is the TRUE cycle census (Tarjan over the real edges); `loop_bound` is the proven trip count of the counted loop, 0 where there is none. The first refusal (D31) read the 53/48 backward jumps as bounded retry loops whose bounds lived in the verifier's proof: the SCC census found that only ONE backward jump per enforcement program closes a cycle (the MMSPA ancestor walk: MMSPA_MAX_DEPTH = 32 levels, one skb_ancestor_cgroup_id call and one policy-map lookup per level, the helper's 0 as the early exit), its bound sits in the ELF as the latch immediate, and the rest are merged-epilogue gotos that close nothing; the three cyclic compiler builtins (bcmp, memcmp, memmove) are dead emissions no program reaches. Branch feasibility is not modeled — the bound is the CFG's longest path, sound on every input and possibly loose (a branch the bytes cannot take may still be counted). The reshape lever (one attempt plus fail-open) stays an owner act for tightness, not a precondition of the certificate."
- },
- "schema": 1
+  "schema": 1
 }

@@ -27,7 +27,7 @@ use aya_ebpf::{
     EbpfContext as _,
     helpers::bpf_skb_ancestor_cgroup_id,
     macros::map,
-    maps::{Array, HashMap, LruHashMap},
+    maps::{Array, HashMap, LruHashMap, PerCpuArray},
     programs::SkBuffContext,
 };
 
@@ -35,9 +35,12 @@ use aya_ebpf::{
 // test tree compiles) and the policy struct it queries against.
 // Reused from the root's own inclusion — ONE copy per crate, the
 // math.rs duplicate-mod discipline (clippy rightly rejects two).
+use super::enforce_helpers::{hist_record, hist_sample_due};
+use super::hist;
 use super::math::Policy;
 use super::mmspa::{
-    CacheVerdict, MMSPA_MAX_DEPTH, MmspaWalk, cache_verdict, memo_gen, memo_root, memo_value,
+    CacheVerdict, MMSPA_MAX_DEPTH, MmspaWalk, PCPU_SLOTS, cache_verdict, memo_gen, memo_root,
+    memo_value, pcpu_hit, pcpu_pack, pcpu_slot,
 };
 
 /// MMSPA leaf cache, DOWNLOAD lane: leaf cgroup id -> the packed
@@ -101,6 +104,110 @@ pub(super) static mmspa_leaf_cache_ul: LruHashMap<u32, u64> = LruHashMap::pinned
 #[map]
 static mmspa_generation: Array<u32> = Array::pinned(1, 0);
 
+// night-frontier-Z35 (D38): the per-CPU negative cache, one map per
+// direction (the memo's own direction law — a leaf may be unlimited
+// in one direction and policed in the other, so a negative is the
+// property of the direction whose walk produced it). A direct-mapped
+// array of single words per CPU: the slot carries the leaf a walk
+// resolved unlimited under a generation, packed with that generation
+// (the packing and the probe law are the pure core's, mmspa.rs).
+// Probed BEFORE any hash lookup; the unlimited majority pays the
+// generation Array read (which it always paid) plus one array index
+// and never reaches the memo. Never flushed by userspace: the
+// generation stamp is the slot's only invalidation, the same law the
+// memo's stamps ride (the fallback sweep zeroes every slot whole).
+#[allow(non_upper_case_globals)]
+#[map]
+pub(super) static mmspa_pcpu_neg_dl: PerCpuArray<u64> = PerCpuArray::pinned(PCPU_SLOTS as u32, 0);
+#[allow(non_upper_case_globals)]
+#[map]
+pub(super) static mmspa_pcpu_neg_ul: PerCpuArray<u64> = PerCpuArray::pinned(PCPU_SLOTS as u32, 0);
+
+/// The per-CPU negative probe (night-frontier-Z35): the slot's word
+/// against the pair (leaf, generation) — a hit answers unlimited for
+/// exactly that pair. A missing slot (an array entry is pre-created,
+/// so unreachable in practice) misses.
+#[inline(always)]
+pub(super) fn pcpu_unlimited(cache: &PerCpuArray<u64>, leaf: u32, generation: u32) -> bool {
+    match cache.get_ptr_mut(pcpu_slot(leaf) as u32) {
+        // SAFETY: the per-CPU array's own slot — per-CPU isolation
+        // makes this CPU the slot's only writer (the hist tick's own
+        // posture); one aligned u64 read.
+        Some(slot) => unsafe { pcpu_hit(*slot, leaf, generation) },
+        None => false,
+    }
+}
+
+/// The per-CPU negative fill (night-frontier-Z35): one aligned store
+/// of the pair's own word, called only after the memo or the walk
+/// answered unlimited under this generation. Best-effort by shape —
+/// a missed fill costs the next packet the memo path, never a wrong
+/// verdict.
+#[inline(always)]
+pub(super) fn pcpu_fill(cache: &PerCpuArray<u64>, leaf: u32, generation: u32) {
+    if let Some(slot) = cache.get_ptr_mut(pcpu_slot(leaf) as u32) {
+        // SAFETY: the per-CPU array's own slot, this CPU its only
+        // writer; one aligned u64 store.
+        unsafe { *slot = pcpu_pack(generation, leaf) };
+    }
+}
+
+/// The verdict head's unlimited short-circuit (night-frontier-Z35,
+/// D38): the histogram sampler's tick first (the depth histogram
+/// records BEFORE any verdict — the per-CPU tick and the 1-in-1024
+/// row write, hist_record's own mechanics), then the per-CPU
+/// negative probe BEFORE any hash lookup.
+///
+/// The reorder's record (NIGHT-lts-2, moved here with its code):
+/// the unlimited fast path comes FIRST — cgroup identity plus the
+/// direction's policy were the only two lookups a packet with no
+/// policy ever needed, and on any real host that is the
+/// overwhelming majority of packets, because both hooks are attached
+/// at the cgroup root and see EVERY packet the machine moves, while
+/// the policy maps hold only the handful of cgroups zyntralium was
+/// asked to police. The C twin's order (ported verbatim through the
+/// Rust port) read the watchdog array and took a bpf_ktime_get_ns
+/// timestamp before ever consulting the policy — two operations per
+/// packet whose results could not change the verdict: no policy
+/// means allow under every possible watchdog state (deadline unset,
+/// active, or expired), so the unlimited packet paid for a dormancy
+/// check it could never fail. The reorder keeps every policed-packet
+/// semantics bit-identical: when a policy exists, the watchdog read
+/// and the timestamp run exactly as before, just after the policy
+/// lookup. MMSPA (NIGHT-private-research-2) added exactly ONE lookup
+/// to this fast path's miss branch — the LRU leaf cache, answered
+/// with a resolved 0 for every socket no root covers — so the
+/// unlimited majority stayed one-lookup-plus-memo, never a walk; a
+/// socket whose OWN cgroup carries the policy (every pre-MMSPA
+/// scenario) still takes the single direct lookup below — its
+/// cgroup IS the root, no resolution runs. Z35 then put the per-CPU
+/// slot in front of both. The generation is read
+/// here — the one Array read the resolver always took on the memo
+/// path, moved ahead of the policy lookup — and handed back for the
+/// caller's memo path to reuse. `None` when the slot answered
+/// unlimited (the caller returns at once: zero hash lookups); the
+/// law is the memo's own — a hit is exactly the pair (leaf,
+/// generation) a walk already resolved unlimited, any other word a
+/// miss that falls through to the policy lookup and the memo, and
+/// nothing here decides enforcement.
+#[inline(always)]
+pub(super) fn unlimited_head(
+    depth_hist_map: &LruHashMap<u32, hist::HistRow>,
+    leaf: u32,
+    pkt_len: u32,
+    ctx: &SkBuffContext,
+    pcpu_cache: &PerCpuArray<u64>,
+) -> Option<u32> {
+    if hist_sample_due() {
+        hist_record(depth_hist_map, leaf, u64::from(pkt_len), ctx);
+    }
+    let generation = current_generation();
+    if pcpu_unlimited(pcpu_cache, leaf, generation) {
+        return None;
+    }
+    Some(generation)
+}
+
 /// Read the current memo generation. The Array's single entry is
 /// pre-created by the kernel, so a None is unreachable in practice;
 /// the 0 fallback still keeps the datapath correct when one happens
@@ -152,13 +259,14 @@ pub(super) fn mmspa_resolve_root(
     leaf: u32,
     policy_map: &HashMap<u32, Policy>,
     memo_map: &LruHashMap<u32, u64>,
+    pcpu_cache: &PerCpuArray<u64>,
+    generation: u32,
 ) -> u32 {
-    // The generation is read BEFORE any policy read — the ordering
-    // half of the staleness proof (module header of mmspa.rs): a
-    // walk that carries this stamp either saw every policy write
-    // that preceded its bump, or its stamp is already stale by the
-    // time it is compared.
-    let generation = current_generation();
+    // The generation is the caller's read, taken BEFORE any policy
+    // read — the ordering half of the staleness proof (module header
+    // of mmspa.rs): a walk that carries this stamp either saw every
+    // policy write that preceded its bump, or its stamp is already
+    // stale by the time it is compared.
 
     // get_ptr is the repo's map-lookup idiom (safe, raw-pointer); the
     // one unsafe read is the map-value deref every get_ptr caller in
@@ -178,7 +286,13 @@ pub(super) fn mmspa_resolve_root(
         _ => false,
     };
     match cache_verdict(cached, generation, root_policy_alive) {
-        CacheVerdict::Allow => return 0,
+        // night-frontier-Z35: a generation-current negative memo fills
+        // the per-CPU slot on the way out, so the next packet from this
+        // leaf on this CPU never reaches the memo.
+        CacheVerdict::Allow => {
+            pcpu_fill(pcpu_cache, leaf, generation);
+            return 0;
+        }
         CacheVerdict::Enforce(root) => return root,
         CacheVerdict::Walk => {
             // Stale memo (stamp mismatch, or a root whose policy is
@@ -213,5 +327,11 @@ pub(super) fn mmspa_resolve_root(
     // memo_value names the stored shape: the packed stamp-and-root
     // word, root 0 when nothing matched.
     let _ = memo_map.insert(&leaf, &memo_value(generation, root), 0);
+    // night-frontier-Z35: the walk's own negative fills the per-CPU
+    // slot under the generation it read (a positive answer never
+    // does — a policed leaf keeps the memo's alive-check path).
+    if root == 0 {
+        pcpu_fill(pcpu_cache, leaf, generation);
+    }
     root
 }

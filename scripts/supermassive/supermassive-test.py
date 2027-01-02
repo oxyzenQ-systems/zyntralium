@@ -3883,6 +3883,228 @@ def stage_server_clamp_conservation():
     return ok_window and ok_scoped and ok_bound
 
 
+# ── night-frontier-Z35: the per-CPU negative slot's live witness ────────────
+
+# The slot law's battery twin (ebpf/src/mmspa.rs PCPU_LOG/PCPU_HASH,
+# held equal to the kernel's copy by test/ebpf/limiter/
+# mmspa_tests.rs): the direct-mapped index is the high bits of the
+# leaf's golden-ratio product, masked into 2^PCPU_LOG slots, and the
+# word is the generation over the leaf. The battery recomputes both
+# from the cgroup id it already resolves — a drift in the kernel's
+# constants fails this stage's index row, never a silent pass.
+PCPU_LOG = 9
+PCPU_HASH = 0x9E3779B1
+PCPU_PIN = {
+    "download": "/sys/fs/bpf/zyntralium/mmspa_pcpu_neg_dl",
+    "upload": "/sys/fs/bpf/zyntralium/mmspa_pcpu_neg_ul",
+}
+MMSPA_GENERATION_PIN = "/sys/fs/bpf/zyntralium/mmspa_generation"
+
+
+def pcpu_slot(leaf):
+    """The battery twin of ebpf/src/mmspa.rs pcpu_slot: the u32
+    wrapping product's high PCPU_LOG bits, masked into the array."""
+    product = (leaf * PCPU_HASH) & 0xFFFFFFFF
+    return (product >> (32 - PCPU_LOG)) & ((1 << PCPU_LOG) - 1)
+
+
+def _bpftool_json_objects(text):
+    """bpftool prints one JSON object per entry, comma-separated, and
+    a trailing `Found N elements` prose line — decode the objects in
+    sequence and ignore the prose tail."""
+    decoder = json.JSONDecoder()
+    objects, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i] in " \t\r\n,":
+            i += 1
+        if i >= n or text[i] != "{":
+            break
+        obj, i = decoder.raw_decode(text, i)
+        objects.append(obj)
+    return objects
+
+
+def _bpftool_word(field, size):
+    """bpftool's hex-data array (["0x39", "0x30", ...]) as the
+    little-endian integer the map holds; None on any other shape."""
+    if not isinstance(field, list) or len(field) != size:
+        return None
+    try:
+        return int.from_bytes(bytes(int(b, 16) for b in field), "little")
+    except ValueError:
+        return None
+
+
+def _bpftool_run(bpftool, argv):
+    try:
+        p = subprocess.run([bpftool, *argv], capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        return None, "bpftool timed out"
+    if p.returncode != 0:
+        return None, f"exit {p.returncode}: {(p.stderr or '').strip()[:160]}"
+    return _bpftool_json_objects(p.stdout), None
+
+
+def _generation_word(bpftool):
+    """The live memo generation (mmspa_generation[0], a u32 Array)."""
+    objects, err = _bpftool_run(
+        bpftool,
+        ["map", "lookup", "pinned", MMSPA_GENERATION_PIN, "key", "hex", "00", "00", "00", "00"],
+    )
+    if objects is None:
+        return None, err
+    if not objects:
+        return None, "no JSON object in the generation lookup output"
+    word = _bpftool_word(objects[0].get("value"), 4)
+    if word is None:
+        return None, f"unexpected generation shape: {json.dumps(objects[0])[:160]}"
+    return word, None
+
+
+def _pcpu_leaf_census(bpftool, pin_path, leaf):
+    """Every slot index where some CPU's word carries `leaf` (any
+    generation), with the generations seen there — the direct-mapped
+    law reads as exactly one index, the leaf's own."""
+    objects, err = _bpftool_run(bpftool, ["map", "dump", "pinned", pin_path])
+    if objects is None:
+        return None, err
+    if not objects:
+        return None, f"no JSON objects in the dump of {pin_path}"
+    found = {}
+    for obj in objects:
+        index = _bpftool_word(obj.get("key"), 4)
+        values = obj.get("values")
+        if index is None or not isinstance(values, list):
+            return None, f"unexpected slot shape: {json.dumps(obj)[:160]}"
+        for row in values:
+            word = _bpftool_word(row.get("value"), 8)
+            if word is None:
+                return None, f"unexpected per-CPU value shape: {json.dumps(row)[:160]}"
+            if (word & 0xFFFFFFFF) == leaf and word >> 32 != 0:
+                found.setdefault(index, set()).add(word >> 32)
+    return found, None
+
+
+def stage_server_pcpu_negative():
+    """night-frontier-Z35 (D38, the per-CPU negative cache): the live
+    witness of a cache whose whole job is to answer "unlimited"
+    without a hash lookup — the anti-gimmick shape, because a cache
+    that never fills would still pass every enforcement row:
+
+      1. no policy anywhere (the programs stay attached at the root):
+         unpoliced download and upload traffic from cgroup A fills
+         A's slot in BOTH direction maps, exactly at A's own
+         direct-mapped index and in no other slot, stamped with the
+         live generation — the fill is real, placed by the law's own
+         hash, and current.
+      2. a policy lands on A: the generation moves; A's download is
+         enforced (the kernel-side proof rows), and after policed
+         traffic in both directions A's slot carries the live
+         generation NOWHERE — a policed leaf never fills, so the
+         stale word is dead by law and the verdict came from the
+         policy lookup the cache handed it to.
+
+    The slots are read with bpftool (the orphan-census stage's own
+    instrument, installed in the supermassive VM); a host without it
+    SKIPs, as does the session-cgroup fallback (no dedicated fleet)."""
+    out()
+    out("━━━ server depth: per-CPU negative slot live proof (Z35) ━━━")
+    fill_row = "server: per-CPU negative slot fills on unpoliced traffic (Z35)"
+    if not CG.dedicated:
+        record(fill_row, "SKIP", "session-cgroup fallback — dedicated cgroups not creatable")
+        return False
+    bpftool = shutil.which("bpftool")
+    if not bpftool:
+        record(fill_row, "SKIP", "bpftool not on PATH — the slot maps are unreadable")
+        return False
+    a_id = CG.ids["a"]
+    index = pcpu_slot(a_id)
+
+    # Step 1: the clean slate — no policy anywhere, the programs still
+    # attached — and unpoliced traffic from A in both directions.
+    if not clear_all():
+        record(fill_row, "FAIL", "u --all failed — no clean slate to fill the slots from")
+        return False
+    generation, err = _generation_word(bpftool)
+    if generation is None:
+        record(fill_row, "FAIL", f"the generation word is unreadable: {err}")
+        return False
+    py_download(1.5, name="a")
+    py_upload(1.5, name="a")
+    placed = {}
+    for direction, pin_path in PCPU_PIN.items():
+        census, err = _pcpu_leaf_census(bpftool, pin_path, a_id)
+        if census is None:
+            record(fill_row, "FAIL", f"{direction}: the slot map is unreadable: {err}")
+            return False
+        placed[direction] = census
+    details = []
+    ok = True
+    for direction, census in placed.items():
+        indices = sorted(census)
+        if indices != [index]:
+            ok = False
+            details.append(f"{direction}: leaf seen at slots {indices or '[]'}, expected [{index}]")
+            continue
+        if generation not in census[index]:
+            ok = False
+            details.append(
+                f"{direction}: slot {index} stamped {sorted(census[index])}, expected the live generation {generation}"
+            )
+            continue
+        details.append(f"{direction}: slot {index} carries (gen {generation}, leaf {a_id})")
+    record(fill_row, "PASS" if ok else "FAIL", "; ".join(details) or "no direction map read")
+    if not ok:
+        return False
+
+    # Step 2: the policy lands on A — the generation moves, the
+    # download is enforced, and no CPU's slot carries A under the new
+    # generation after policed traffic in both directions.
+    bump_row = "server: per-CPU negative slot dies on the policy bump (Z35)"
+    applied, payload = apply_single("a", "500kb", 500_000, 500_000)
+    if not applied:
+        record(bump_row, "FAIL", f"strict on A failed: {payload}")
+        return False
+    after, err = _generation_word(bpftool)
+    if after is None:
+        record(bump_row, "FAIL", f"the generation word is unreadable after the apply: {err}")
+        run_zel(["u", str(a_id)], timeout=30)
+        return False
+    if after == generation:
+        record(bump_row, "FAIL", f"the policy landing did not move the generation ({generation})")
+        run_zel(["u", str(a_id)], timeout=30)
+        return False
+    got = py_download(2.5, name="a")
+    py_upload(1.5, name="a")
+    stale_ok = True
+    details = [f"generation {generation} -> {after}"]
+    for direction, pin_path in PCPU_PIN.items():
+        census, err = _pcpu_leaf_census(bpftool, pin_path, a_id)
+        if census is None:
+            stale_ok = False
+            details.append(f"{direction}: the slot map is unreadable: {err}")
+            continue
+        stamps = sorted({g for gens in census.values() for g in gens})
+        if after in stamps:
+            stale_ok = False
+            details.append(
+                f"{direction}: a policed leaf filled a slot under the live generation {after}"
+            )
+        else:
+            details.append(
+                f"{direction}: A's slot stamps after the bump {stamps or '[]'} — the live one absent"
+            )
+    record(bump_row, "PASS" if stale_ok else "FAIL", "; ".join(details))
+    enforced = enforcement_proofs(
+        "server: the policy landing after a filled slot enforces (Z35)",
+        got,
+        "a",
+        budget_rate_bps=500_000,
+    )
+    run_zel(["u", str(a_id)], timeout=30)
+    return stale_ok and enforced is not None
+
+
 def run_server_phase():
     """NIGHT-blade-4: the server depth phase — headless env, dense
     population, daemonized traffic, concurrent readers, orderly
@@ -3948,6 +4170,11 @@ def run_server_phase():
     # clamped socket's establishment is the row's own subject, so
     # no predecessor leg may have primed its hint row).
     stage_server_clamp_conservation()
+    # night-frontier-Z35: the per-CPU negative slot's live witness —
+    # the fill needs the clean slate (no policy anywhere, the programs
+    # still attached) the clamp stage's teardown leaves, and its own
+    # apply/teardown closes the server phase's traffic.
+    stage_server_pcpu_negative()
     failed = [r for r in RESULTS if r["test"].startswith("server:") and r["verdict"] == "FAIL"]
     if failed:
         out()

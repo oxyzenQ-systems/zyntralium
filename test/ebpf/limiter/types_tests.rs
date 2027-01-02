@@ -311,7 +311,13 @@ fn test_schema_version_constant() {
     // byte-identical to v37, the span words re-read in the new
     // domain; the bump is the belt against a v37 object under a
     // v38 binary. The forced reload re-pins the v38 set.
-    assert_eq!(SCHEMA_VERSION_EXPECTED, 38);
+    // v39 (night-frontier-Z35, D38): two ADDITIVE per-CPU array maps
+    // (mmspa_pcpu_neg_dl/ul, 512 single-word slots each — the
+    // negative cache probed before any hash lookup), every existing
+    // row byte-identical to v38; the bump is the belt against a v38
+    // object (which lacks the maps) under a v39 binary. The forced
+    // reload re-pins the v39 set.
+    assert_eq!(SCHEMA_VERSION_EXPECTED, 39);
 }
 
 // ── night-spark-4, schema v26: the CE ledger's layout pins ─────────

@@ -32,8 +32,10 @@
 //! name: the call graph is acyclic, every reached body is a DAG or
 //! carries the one counted for-loop whose trip count the bytes
 //! state (`loop_bound`: a 32-bit latch `if R != C` on a
-//! callee-saved counter with exactly one writer inside the cycle and
-//! an immediate init outside it with no writer between it and the
+//! callee-saved counter — or its De Morgan mirror `if R == C` taken
+//! to the exit, the spelling the Z35 block layout emitted for the
+//! walk loop — with exactly one writer inside the cycle and an
+//! immediate init outside it with no writer between it and the
 //! cycle's unique entry), and every helper is plain. `cfg_cycles`
 //! is the TRUE cycle census (Tarjan over the real edges). The first
 //! refusal (D31) read the 53/48 backward jumps as bounded retry
@@ -79,18 +81,18 @@ use crate::json::write::write_number;
 // numbers for every ISA seat the witness covers). Every constant is
 // asserted against the census walk per push — the three-way lock
 // above; none is a hope.
-pub const ENFORCE_DL_INSNS: u64 = 3094;
+pub const ENFORCE_DL_INSNS: u64 = 3117;
 pub const ENFORCE_DL_EXITS: u64 = 1;
-pub const ENFORCE_DL_BACK_EDGES: u64 = 53;
+pub const ENFORCE_DL_BACK_EDGES: u64 = 57;
 pub const ENFORCE_DL_ATOMIC_DW: u64 = 109;
-pub const ENFORCE_DL_HELPER_CALLS: u64 = 81;
-pub const ENFORCE_DL_B2B_CALLS: u64 = 15;
+pub const ENFORCE_DL_HELPER_CALLS: u64 = 84;
+pub const ENFORCE_DL_B2B_CALLS: u64 = 14;
 pub const ENFORCE_DL_CFG_CYCLES: u64 = 1;
 pub const ENFORCE_DL_LOOP_BOUND: u64 = 32;
-pub const ENFORCE_DL_PATH_BOUND: u64 = 2520;
+pub const ENFORCE_DL_PATH_BOUND: u64 = 2536;
 // night-frontier-Z34 (D37): the per-class helper bound, the same
 // three-way lock (the census prices each class over the same CFG).
-pub const ENFORCE_DL_BOUND_MAP_LOOKUP: u64 = 73;
+pub const ENFORCE_DL_BOUND_MAP_LOOKUP: u64 = 74;
 pub const ENFORCE_DL_BOUND_MAP_UPDATE: u64 = 12;
 pub const ENFORCE_DL_BOUND_MAP_DELETE: u64 = 1;
 pub const ENFORCE_DL_BOUND_PACKET_READ: u64 = 2;
@@ -102,16 +104,16 @@ pub const ENFORCE_DL_BOUND_ECN_SET_CE: u64 = 1;
 pub const ENFORCE_DL_BOUND_SK_STORAGE: u64 = 2;
 pub const ENFORCE_DL_BOUND_CLOCK: u64 = 5;
 
-pub const ENFORCE_UL_INSNS: u64 = 3051;
+pub const ENFORCE_UL_INSNS: u64 = 3102;
 pub const ENFORCE_UL_EXITS: u64 = 1;
-pub const ENFORCE_UL_BACK_EDGES: u64 = 48;
+pub const ENFORCE_UL_BACK_EDGES: u64 = 60;
 pub const ENFORCE_UL_ATOMIC_DW: u64 = 109;
-pub const ENFORCE_UL_HELPER_CALLS: u64 = 81;
-pub const ENFORCE_UL_B2B_CALLS: u64 = 15;
+pub const ENFORCE_UL_HELPER_CALLS: u64 = 84;
+pub const ENFORCE_UL_B2B_CALLS: u64 = 14;
 pub const ENFORCE_UL_CFG_CYCLES: u64 = 1;
 pub const ENFORCE_UL_LOOP_BOUND: u64 = 32;
-pub const ENFORCE_UL_PATH_BOUND: u64 = 2496;
-pub const ENFORCE_UL_BOUND_MAP_LOOKUP: u64 = 73;
+pub const ENFORCE_UL_PATH_BOUND: u64 = 2519;
+pub const ENFORCE_UL_BOUND_MAP_LOOKUP: u64 = 74;
 pub const ENFORCE_UL_BOUND_MAP_UPDATE: u64 = 12;
 pub const ENFORCE_UL_BOUND_MAP_DELETE: u64 = 1;
 pub const ENFORCE_UL_BOUND_PACKET_READ: u64 = 2;

@@ -3023,10 +3023,10 @@ mirror's story: the verdict path's own instruction census, derived
 from the shipped eBPF bytes themselves and published by the binary
 ALWAYS (a property of the binary, never of a session — the key rides
 the document tail on every status and depth read):
-`{"enforce_dl":{"insns":3094,"exits":1,"back_edges":53,"atomic_dw":109,"helper_calls":81,"b2b_calls":15,"cfg_cycles":1,"loop_bound":32,"path_bound":2520,"helper_bound":{"map_lookup":73,"map_update":12,"map_delete":1,"packet_read":2,"socket_cookie":2,"setsockopt":0,"sock_ops_flags":0,"cgroup_id":33,"ecn_set_ce":1,"sk_storage":2,"clock":5}},"enforce_ul":{...}}`
+`{"enforce_dl":{"insns":3117,"exits":1,"back_edges":57,"atomic_dw":109,"helper_calls":84,"b2b_calls":14,"cfg_cycles":1,"loop_bound":32,"path_bound":2536,"helper_bound":{"map_lookup":74,"map_update":12,"map_delete":1,"packet_read":2,"socket_cookie":2,"setsockopt":0,"sock_ops_flags":0,"cgroup_id":33,"ecn_set_ce":1,"sk_storage":2,"clock":5}},"enforce_ul":{...}}`
 — `insns` the exact static mass (an LD_IMM64 pair counts as one
 instruction), `exits` the merged single exit the bytes carry,
-`back_edges` the backward-jump count (syntax: 53 / 48 — of which
+`back_edges` the backward-jump count (syntax: 57 / 60 — of which
 exactly ONE closes a cycle), `atomic_dw` the RMW population
 (reconciled with the Z18 census), `helper_calls`/`b2b_calls` the call
 censuses, and the path certificate's three: `cfg_cycles` the TRUE
@@ -3054,7 +3054,7 @@ also carries `helper_bound`: per helper class, the most calls of that
 class any input can execute through the verdict path (every callee
 inlined, the counted loop at its proven trips), each class on its own
 longest path — the expensive events of a verdict stated as counts
-(map lookups 73, cgroup-id helpers 33, clock reads 5, map updates 12
+(map lookups 74, cgroup-id helpers 33, clock reads 5, map updates 12
 on the enforcement programs). A class bound is sound on every input by
 itself and is not a joint maximum with another class's; no nanosecond
 is derived from it (the runtime envelope stays the `self_cost`
