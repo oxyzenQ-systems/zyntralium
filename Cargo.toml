@@ -107,6 +107,12 @@ include = [
     # carrying verifier material the tarball cannot use would be
     # theater, not security.
     "assets/gpg/pinned-maintainer-fpr.txt",
+    # night-critical-estate: the commit-sig evidence lane on a
+    # registry build (no .git) verifies assets/gpg/commit-sig.evidence
+    # against the pinned PUBLIC key — both files must ride the
+    # tarball or the evidence lane refuses with "bad evidence".
+    "assets/gpg/commit-sig.evidence",
+    "assets/gpg/maintainer-9877FF11433117A3.asc",
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",

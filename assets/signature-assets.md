@@ -22,7 +22,12 @@ triple-checksum proof (SHA-512 + BLAKE3 + SHAKE256,
 [VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)) — one evidence
 standard across the project.
 
-The image digests were computed with `b3sum` 1.8.7 (the BLAKE3 reference
+The commit-sig evidence row (`assets/gpg/commit-sig.evidence`) joined on
+2027-01-02 for night-critical-estate — the signed-commit evidence a
+registry build's D5 depth verifies (docs/PROVENANCE.md); it is the one
+row that moves by design, re-stamped per signed release commit, and
+its re-stamp regenerates all three sidecars in the same commit. The
+image digests were computed with `b3sum` 1.8.7 (the BLAKE3 reference
 tool — the same digest family gate 18's prebuilt-parity check pins)
 over the tracked bytes at night-dragon-maintenance-X1 time, 2026-11-02;
 the two `assets/gpg/` anchors joined the signed set on 2026-11-23 as
@@ -79,18 +84,27 @@ format so the checks below are the whole protocol.
 | assets/eagle-eyes.png | 124,010 | `9c745065daec6166f0d7a12e2669c56e0f16aea7ef9abfeeaa21b272332b7150` |
 | assets/gpg/maintainer-9877FF11433117A3.asc | 2,528 | `a7920f4822537ea11e83c034e52c48b7f176f34533df988911f4de7f26575e09` |
 | assets/gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
+| assets/gpg/commit-sig.evidence | 1,568 | `1cf6bfa31762b2f0ddd153184e0abd41d63665184b9177bcb0712c80f1c0e573` |
 | assets/zyntralium-original-logo-2027.png | 1,281,722 | `8eefe7f1fb89ce09110cf8d9e9759c0eff1c5de5fa6fac14a74196146b218f19` |
 
 `assets/tools.md` and this file are documentation, not artifacts, so
 they stay outside the signed set — and the sidecar can never cover
-itself. The two `assets/gpg/` files are the deliberate exception:
-not images, but trust anchors (`build/gpg.rs` imports the key and
+itself. The three `assets/gpg/` files are the deliberate exception:
+not images, but trust anchors (`build/gpg.rs` imports the key,
 `sig_commit_sig.rs` reads the pinned fingerprint through
-`include_str!`), so their bytes belong in the record. One caveat
+`include_str!`, and `build/evidence.rs` verifies the commit-sig
+evidence a registry build carries — night-critical-estate,
+docs/PROVENANCE.md), so their bytes belong in the record. One caveat
 travels with the key: re-exporting the maintainer key with a new UID
 or a pushed-out expiry changes the armored bytes and moves the
 `.asc` digest — a legitimate change, but the commit message must say
-so, same as a re-encoded logo.
+so, same as a re-encoded logo. A second travels with the evidence
+file: `scripts/dev/stamp-release.sh` re-stamps it for every signed
+release commit, so every re-stamp regenerates all three sidecars in
+the same commit (the extend commands below) — a sidecar that lags
+the evidence is the drift this gate exists to catch, and the
+embedded-blob digest the `sig` report prints must equal the b3sum
+row here.
 
 ## the logo's detached signature (assets/zyntralium-original-logo-2027.png.asc)
 

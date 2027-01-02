@@ -441,6 +441,8 @@ fn delete_damaged_artifact(release_dir: &std::path::Path, name: &str) {
 // new dependencies.
 #[path = "build/blake3.rs"]
 mod blake3;
+#[path = "build/evidence.rs"]
+mod evidence;
 #[path = "build/flags.rs"]
 mod flags;
 #[path = "build/gpg.rs"]
@@ -456,8 +458,12 @@ mod preflight;
 // the same law the object digests carry (build/blake3.rs, std-only).
 #[path = "build/proof_pack.rs"]
 mod proof_pack;
+#[path = "build/sha1.rs"]
+mod sha1;
 #[path = "build/stamp.rs"]
 mod stamp;
+#[path = "build/tree_hash.rs"]
+mod tree_hash;
 #[path = "build/validate.rs"]
 mod validate;
 #[path = "build/vcs.rs"]

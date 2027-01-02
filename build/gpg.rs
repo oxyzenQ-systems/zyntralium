@@ -74,23 +74,126 @@ pub(crate) fn stamp_commit_signature() {
     );
     let state = classify_head_signature(&manifest_dir);
     println!("cargo:rustc-env=ZYNTRALIUM_VCS_COMMIT_SIG={state}");
+    stage_evidence_for_runtime(&manifest_dir);
+}
+
+/// night-critical-estate: the evidence bytes the binary embeds (an
+/// OUT_DIR copy the runtime `include_str!`s; an EMPTY copy when the
+/// file is absent — the old-source case embeds the absence, never a
+/// stale copy from an earlier build) plus the blake3 the runtime
+/// recomputes over what it embedded, so a patched blob refuses by
+/// name (the DEPTH_ANCHOR law, one tier up). The scalar fields ride
+/// as their own env stamps — compile-time truth the runtime reads
+/// without a JSON parser (the tree's no-serde law), each one bound
+/// to the blob by the digest: a stamp that disagrees with the bytes
+/// it names is a patched binary, and the runtime says so.
+fn stage_evidence_for_runtime(manifest_dir: &std::path::Path) {
+    println!(
+        "cargo:rerun-if-changed={}",
+        manifest_dir.join(crate::evidence::EVIDENCE_FILE).display()
+    );
+    let Ok(out_dir) = std::env::var("OUT_DIR") else {
+        return;
+    };
+    let out_dir = std::path::Path::new(&out_dir);
+    let staged = crate::evidence::stage_for_runtime(manifest_dir, out_dir);
+    let Ok(bytes) = std::fs::read(manifest_dir.join(crate::evidence::EVIDENCE_FILE)) else {
+        if staged.is_none() {
+            // Absent evidence embeds as an EMPTY blob — never a stale
+            // copy from an earlier build's OUT_DIR.
+            let _ = std::fs::write(out_dir.join("commit_evidence.json"), b"");
+        }
+        return;
+    };
+    println!(
+        "cargo:rustc-env=ZYNTRALIUM_COMMIT_EVIDENCE_B3={}",
+        crate::blake3::blake3_hex(&bytes)
+    );
+    // The file exists but did not parse: the blob still embeds (the
+    // runtime refuses it by name through the verdict stamp), and no
+    // scalar is stamped from bytes the build could not vouch for.
+    let Some(Ok(ev)) = crate::evidence::read(manifest_dir) else {
+        return;
+    };
+    println!(
+        "cargo:rustc-env=ZYNTRALIUM_COMMIT_EVIDENCE_COMMIT={}",
+        ev.commit
+    );
+    println!(
+        "cargo:rustc-env=ZYNTRALIUM_COMMIT_EVIDENCE_KEYID={}",
+        ev.signer_keyid
+    );
+    println!(
+        "cargo:rustc-env=ZYNTRALIUM_COMMIT_EVIDENCE_FPR={}",
+        ev.signer_fpr
+    );
+    println!(
+        "cargo:rustc-env=ZYNTRALIUM_COMMIT_EVIDENCE_SUBKEY={}",
+        ev.signing_subkey
+    );
+    println!(
+        "cargo:rustc-env=ZYNTRALIUM_COMMIT_EVIDENCE_TIMESTAMP={}",
+        ev.timestamp
+    );
+    println!(
+        "cargo:rustc-env=ZYNTRALIUM_COMMIT_EVIDENCE_TREE_B3={}",
+        ev.source_tree_b3
+    );
 }
 
 /// The full classification, one pass, pure over the shell facts (the
 /// probe-verified status shapes live in the classifier's comments).
+///
+/// night-critical-estate widened the order to the evidence file
+/// (`assets/gpg/commit-sig.evidence`, verified by build/evidence.rs):
+///
+///   1. `.git` present, HEAD signed and verified        -> `verified:<fpr>` (git)
+///   2. `.git` present, HEAD unsigned, evidence present -> `refused:stale:<commit>`
+///      (the evidence names another commit — a dev tree past the signed
+///      release; a build warning names it) or `refused:contradiction`
+///      (the evidence claims HEAD's sha while HEAD's object carries no
+///      signature — a forged evidence, the tamper class)
+///   3. `.git` present, HEAD unsigned, no evidence      -> `unsigned`
+///   4. no `.git`, evidence present and verifying       -> `verified-evidence:<fpr>`
+///   5. no `.git`, evidence present but failing         -> `refused:bad-evidence`
+///   6. no `.git`, no evidence                         -> `no-vcs`
+///
+/// The source-tree guard rides lane 1 when the evidence names HEAD:
+/// the working tree's tracked files must still hash to the tree the
+/// owner signed (`refused:tree-modified:<digest>` otherwise) — the
+/// binary would not be the signed source.
 fn classify_head_signature(manifest_dir: &std::path::Path) -> String {
+    let evidence = crate::evidence::read(manifest_dir);
     // The commit object itself answers the unsigned question — no
     // keyring, no gpg, one git probe (the empirical shape: a signed
     // commit carries a `gpgsig ` header line, continuations indented).
     let commit_object = match git_stdout(manifest_dir, &["cat-file", "commit", "HEAD"]) {
         Some(text) => text,
-        None => return "no-vcs".to_string(),
+        None => return classify_without_vcs(manifest_dir, evidence.as_ref()),
+    };
+    let head_sha = git_stdout(manifest_dir, &["rev-parse", "HEAD"])
+        .map(|s| s.trim().to_ascii_lowercase())
+        .unwrap_or_default();
+    let evidence_commit = match &evidence {
+        Some(Ok(ev)) => Some(ev.commit.clone()),
+        _ => None,
     };
     if !commit_object
         .lines()
         .any(|line| line.starts_with("gpgsig "))
     {
-        return "unsigned".to_string();
+        return match evidence_commit {
+            Some(claimed) if claimed == head_sha => "refused:contradiction".to_string(),
+            Some(claimed) => {
+                println!(
+                    "cargo:warning=zyntralium: STALE_EVIDENCE — the commit-sig evidence names \
+                     {claimed} but HEAD is {head_sha} (unsigned); D5 refuses until the release \
+                     commit is signed and stamped (scripts/dev/stamp-release.sh)"
+                );
+                format!("refused:stale:{claimed}")
+            }
+            None => "unsigned".to_string(),
+        };
     }
 
     // A signature exists: verify it against a keyring that contains
@@ -108,7 +211,57 @@ fn classify_head_signature(manifest_dir: &std::path::Path) -> String {
     };
     let verdict = verify_in_keyring(manifest_dir, &home);
     let _ = std::fs::remove_dir_all(&home);
+    if !verdict.starts_with("verified:") {
+        return verdict;
+    }
+    // The source-tree guard: only when the evidence names THIS commit
+    // (otherwise there is no signed tree to compare against, and
+    // HEAD's own verified signature is the whole binding).
+    if evidence_commit.as_deref() == Some(head_sha.as_str())
+        && let Some(Ok(ev)) = &evidence
+    {
+        return match crate::tree_hash::working_tree_hash(manifest_dir) {
+            Some(digest) if digest == ev.source_tree_b3 => verdict,
+            Some(digest) => format!("refused:tree-modified:{digest}"),
+            None => "refused:tree-unreadable".to_string(),
+        };
+    }
     verdict
+}
+
+/// Lanes 4-6: no git checkout answered (a registry tarball build, a
+/// source export). The evidence file is the only provenance there is.
+fn classify_without_vcs(
+    manifest_dir: &std::path::Path,
+    evidence: Option<&Result<crate::evidence::CommitEvidence, String>>,
+) -> String {
+    let ev = match evidence {
+        None => return "no-vcs".to_string(),
+        Some(Err(reason)) => {
+            println!("cargo:warning=zyntralium: the commit-sig evidence is malformed — {reason}");
+            return "refused:bad-evidence".to_string();
+        }
+        Some(Ok(ev)) => ev,
+    };
+    let pinned_keyid = &PINNED_FPR[PINNED_FPR.len() - 16..];
+    if ev.signer_keyid != pinned_keyid {
+        println!(
+            "cargo:warning=zyntralium: the commit-sig evidence names signer {} — not the pinned key {pinned_keyid}",
+            ev.signer_keyid
+        );
+        return "refused:bad-evidence".to_string();
+    }
+    let key_bytes = match std::fs::read(manifest_dir.join(PINNED_KEY)) {
+        Ok(bytes) => bytes,
+        Err(_) => return "refused:bad-evidence".to_string(),
+    };
+    match crate::evidence::verify(ev, PINNED_FPR, &key_bytes) {
+        Ok(()) => format!("verified-evidence:{PINNED_FPR}"),
+        Err(reason) => {
+            println!("cargo:warning=zyntralium: the commit-sig evidence did not verify — {reason}");
+            "refused:bad-evidence".to_string()
+        }
+    }
 }
 
 /// Run one git command in the manifest dir, `None` when git is
@@ -129,7 +282,7 @@ fn git_stdout(dir: &std::path::Path, args: &[&str]) -> Option<String> {
 /// Create a 0700 temporary GNUPGHOME holding exactly the pinned
 /// public key. `None` when gpg is absent or refuses the import —
 /// the verifier's own honest "cannot verify" states.
-fn make_temp_keyring(key_bytes: &[u8]) -> Option<PathBuf> {
+pub(crate) fn make_temp_keyring(key_bytes: &[u8]) -> Option<PathBuf> {
     let home = std::env::temp_dir().join(format!("zyntralium-sig-verify-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&home);
     std::fs::create_dir_all(&home).ok()?;
