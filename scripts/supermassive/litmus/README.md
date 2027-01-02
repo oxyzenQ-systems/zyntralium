@@ -38,7 +38,9 @@ verdicts were recorded with herdtools7 7.58 (Debian package
 | `belt-fresh-fixed`: the belt reads stock with a returning RMW | Never 0 9 | Never 0 5 | Never 0 3 |
 | `belt-fresh-fixed-nochain`: the same, chain broken | Sometimes 1 7 | Sometimes 1 3 | Sometimes 1 2 |
 
-Every `Never` row has a `Sometimes` control beside it.
+Each freshness `Never` row has a `Sometimes` control beside it. The
+four-event cut has no control row: its condition is shown satisfiable
+by the weak seats in the same row.
 
 ## The chain premise
 
