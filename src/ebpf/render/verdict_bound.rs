@@ -51,6 +51,21 @@
 //! counted). The reshape lever (one attempt plus fail-open) stays an
 //! owner act for tightness, never a precondition of the certificate.
 //!
+//! THE HELPER BOUND (night-frontier-Z34, D37): the same longest-path
+//! pricer under a second measure — a helper call of the priced class
+//! weighs one, every other instruction zero — answers, per class,
+//! the most helpers of that class any input can execute through the
+//! verdict path (every callee inlined at its site, the counted loop
+//! at its proven trips). A helper call is one instruction to the
+//! path certificate while its kernel-internal work is a function of
+//! its own; the helper bound is the structural ceiling on those
+//! expensive events, each class on its own longest path (a path with
+//! more map lookups can be the shorter one in instructions, so the
+//! class bounds are each sound on every input and none is a joint
+//! maximum with another). The classes cover the whole plain-helper
+//! allowlist. The unit stays the event by design: no nanosecond
+//! figure is derived here, the runtime envelope stays the mirror's.
+//!
 //! Schema: NO BUMP. The block is display-only (no map byte moves,
 //! no kernel-state meaning changes — the additive JSON contract the
 //! endpoint-rate and self_cost additions rode: a display-side
@@ -73,6 +88,19 @@ pub const ENFORCE_DL_B2B_CALLS: u64 = 15;
 pub const ENFORCE_DL_CFG_CYCLES: u64 = 1;
 pub const ENFORCE_DL_LOOP_BOUND: u64 = 32;
 pub const ENFORCE_DL_PATH_BOUND: u64 = 2520;
+// night-frontier-Z34 (D37): the per-class helper bound, the same
+// three-way lock (the census prices each class over the same CFG).
+pub const ENFORCE_DL_BOUND_MAP_LOOKUP: u64 = 73;
+pub const ENFORCE_DL_BOUND_MAP_UPDATE: u64 = 12;
+pub const ENFORCE_DL_BOUND_MAP_DELETE: u64 = 1;
+pub const ENFORCE_DL_BOUND_PACKET_READ: u64 = 2;
+pub const ENFORCE_DL_BOUND_SOCKET_COOKIE: u64 = 2;
+pub const ENFORCE_DL_BOUND_SETSOCKOPT: u64 = 0;
+pub const ENFORCE_DL_BOUND_SOCK_OPS_FLAGS: u64 = 0;
+pub const ENFORCE_DL_BOUND_CGROUP_ID: u64 = 33;
+pub const ENFORCE_DL_BOUND_ECN_SET_CE: u64 = 1;
+pub const ENFORCE_DL_BOUND_SK_STORAGE: u64 = 2;
+pub const ENFORCE_DL_BOUND_CLOCK: u64 = 5;
 
 pub const ENFORCE_UL_INSNS: u64 = 3051;
 pub const ENFORCE_UL_EXITS: u64 = 1;
@@ -83,6 +111,17 @@ pub const ENFORCE_UL_B2B_CALLS: u64 = 15;
 pub const ENFORCE_UL_CFG_CYCLES: u64 = 1;
 pub const ENFORCE_UL_LOOP_BOUND: u64 = 32;
 pub const ENFORCE_UL_PATH_BOUND: u64 = 2496;
+pub const ENFORCE_UL_BOUND_MAP_LOOKUP: u64 = 73;
+pub const ENFORCE_UL_BOUND_MAP_UPDATE: u64 = 12;
+pub const ENFORCE_UL_BOUND_MAP_DELETE: u64 = 1;
+pub const ENFORCE_UL_BOUND_PACKET_READ: u64 = 2;
+pub const ENFORCE_UL_BOUND_SOCKET_COOKIE: u64 = 2;
+pub const ENFORCE_UL_BOUND_SETSOCKOPT: u64 = 0;
+pub const ENFORCE_UL_BOUND_SOCK_OPS_FLAGS: u64 = 0;
+pub const ENFORCE_UL_BOUND_CGROUP_ID: u64 = 33;
+pub const ENFORCE_UL_BOUND_ECN_SET_CE: u64 = 1;
+pub const ENFORCE_UL_BOUND_SK_STORAGE: u64 = 2;
+pub const ENFORCE_UL_BOUND_CLOCK: u64 = 5;
 
 /// The wire contract (the S1 law: field order = declaration order,
 /// one compact line, numeric-only): one row per enforcement
@@ -117,6 +156,23 @@ pub(crate) fn write_verdict_bound_json(out: &mut String) {
     write_number(out, ENFORCE_DL_LOOP_BOUND);
     out.push_str(",\"path_bound\":");
     write_number(out, ENFORCE_DL_PATH_BOUND);
+    out.push_str(",\"helper_bound\":{");
+    write_helper_bound(
+        out,
+        &[
+            ("map_lookup", ENFORCE_DL_BOUND_MAP_LOOKUP),
+            ("map_update", ENFORCE_DL_BOUND_MAP_UPDATE),
+            ("map_delete", ENFORCE_DL_BOUND_MAP_DELETE),
+            ("packet_read", ENFORCE_DL_BOUND_PACKET_READ),
+            ("socket_cookie", ENFORCE_DL_BOUND_SOCKET_COOKIE),
+            ("setsockopt", ENFORCE_DL_BOUND_SETSOCKOPT),
+            ("sock_ops_flags", ENFORCE_DL_BOUND_SOCK_OPS_FLAGS),
+            ("cgroup_id", ENFORCE_DL_BOUND_CGROUP_ID),
+            ("ecn_set_ce", ENFORCE_DL_BOUND_ECN_SET_CE),
+            ("sk_storage", ENFORCE_DL_BOUND_SK_STORAGE),
+            ("clock", ENFORCE_DL_BOUND_CLOCK),
+        ],
+    );
     out.push_str("},\"enforce_ul\":{\"insns\":");
     write_number(out, ENFORCE_UL_INSNS);
     out.push_str(",\"exits\":");
@@ -135,5 +191,38 @@ pub(crate) fn write_verdict_bound_json(out: &mut String) {
     write_number(out, ENFORCE_UL_LOOP_BOUND);
     out.push_str(",\"path_bound\":");
     write_number(out, ENFORCE_UL_PATH_BOUND);
+    out.push_str(",\"helper_bound\":{");
+    write_helper_bound(
+        out,
+        &[
+            ("map_lookup", ENFORCE_UL_BOUND_MAP_LOOKUP),
+            ("map_update", ENFORCE_UL_BOUND_MAP_UPDATE),
+            ("map_delete", ENFORCE_UL_BOUND_MAP_DELETE),
+            ("packet_read", ENFORCE_UL_BOUND_PACKET_READ),
+            ("socket_cookie", ENFORCE_UL_BOUND_SOCKET_COOKIE),
+            ("setsockopt", ENFORCE_UL_BOUND_SETSOCKOPT),
+            ("sock_ops_flags", ENFORCE_UL_BOUND_SOCK_OPS_FLAGS),
+            ("cgroup_id", ENFORCE_UL_BOUND_CGROUP_ID),
+            ("ecn_set_ce", ENFORCE_UL_BOUND_ECN_SET_CE),
+            ("sk_storage", ENFORCE_UL_BOUND_SK_STORAGE),
+            ("clock", ENFORCE_UL_BOUND_CLOCK),
+        ],
+    );
     out.push_str("}}");
+}
+
+/// One program's per-class helper bound (night-frontier-Z34): the
+/// class names in the census's order, each with its published
+/// constant — the wire order is the ledger's order, pinned exactly.
+fn write_helper_bound(out: &mut String, rows: &[(&str, u64)]) {
+    for (index, (class, bound)) in rows.iter().enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        out.push('"');
+        out.push_str(class);
+        out.push_str("\":");
+        write_number(out, *bound);
+    }
+    out.push('}');
 }

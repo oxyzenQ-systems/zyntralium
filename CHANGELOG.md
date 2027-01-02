@@ -65,6 +65,22 @@ v80.0.0
 
 ### Added
 
+- **night-frontier-Z34: the per-path helper bound (D37) — the
+  expensive events of a verdict, certified by class.** The
+  `verdict_bound` block's two enforcement programs carry
+  `helper_bound`: per helper class, the most calls of that class any
+  input can execute through the verdict path (every callee inlined,
+  the counted loop at its proven trips), each class on its own
+  longest path — map lookups 73, cgroup-id helpers 33, map updates 12,
+  clock reads 5, map deletes 1, packet reads 2, socket cookies 2,
+  sk_storage reads 2, CE marks 1, setsockopt 0 on the enforcement
+  programs; the sock_ops programs and the observers carry their own
+  rows. The same pricer under a second measure over the same CFG; no
+  datapath byte moved, no schema bump, still no nanosecond derived.
+  The lockstep grew: the ledger's `helper_bound` rows, twenty-two
+  published constants under the census's publication check, the live
+  publication row, the self-test's helper-measure red team, and the
+  exact-wire pins on both documents.
 - **night-frontier-Z33: the certified-confidence mirror (D36) — the
   statistical tier of the sampler theorem, distribution-free.** The
   self_cost block's each half carries `tolerance`: the population

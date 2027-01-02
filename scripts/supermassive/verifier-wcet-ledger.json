@@ -64,7 +64,20 @@
      "ldimm64": 118,
      "cfg_cycles": 1,
      "loop_bound": 32,
-     "path_bound": 2520
+     "path_bound": 2520,
+     "helper_bound": {
+      "map_lookup": 73,
+      "map_update": 12,
+      "map_delete": 1,
+      "packet_read": 2,
+      "socket_cookie": 2,
+      "setsockopt": 0,
+      "sock_ops_flags": 0,
+      "cgroup_id": 33,
+      "ecn_set_ce": 1,
+      "sk_storage": 2,
+      "clock": 5
+     }
     },
     "enforce_ul": {
      "atomic_dw": 109,
@@ -95,7 +108,20 @@
      "ldimm64": 118,
      "cfg_cycles": 1,
      "loop_bound": 32,
-     "path_bound": 2496
+     "path_bound": 2496,
+     "helper_bound": {
+      "map_lookup": 73,
+      "map_update": 12,
+      "map_delete": 1,
+      "packet_read": 2,
+      "socket_cookie": 2,
+      "setsockopt": 0,
+      "sock_ops_flags": 0,
+      "cgroup_id": 33,
+      "ecn_set_ce": 1,
+      "sk_storage": 2,
+      "clock": 5
+     }
     },
     "zyntralium_pace": {
      "atomic_dw": 0,
@@ -114,7 +140,20 @@
      "ldimm64": 4,
      "cfg_cycles": 0,
      "loop_bound": 0,
-     "path_bound": 51
+     "path_bound": 51,
+     "helper_bound": {
+      "map_lookup": 1,
+      "map_update": 0,
+      "map_delete": 0,
+      "packet_read": 0,
+      "socket_cookie": 0,
+      "setsockopt": 1,
+      "sock_ops_flags": 1,
+      "cgroup_id": 0,
+      "ecn_set_ce": 0,
+      "sk_storage": 1,
+      "clock": 0
+     }
     },
     "zyntralium_recwn": {
      "atomic_dw": 0,
@@ -133,7 +172,20 @@
      "ldimm64": 7,
      "cfg_cycles": 0,
      "loop_bound": 0,
-     "path_bound": 65
+     "path_bound": 65,
+     "helper_bound": {
+      "map_lookup": 1,
+      "map_update": 0,
+      "map_delete": 0,
+      "packet_read": 0,
+      "socket_cookie": 0,
+      "setsockopt": 1,
+      "sock_ops_flags": 1,
+      "cgroup_id": 0,
+      "ecn_set_ce": 0,
+      "sk_storage": 1,
+      "clock": 0
+     }
     }
    }
   },
@@ -173,7 +225,20 @@
      "ldimm64": 6,
      "cfg_cycles": 0,
      "loop_bound": 0,
-     "path_bound": 57
+     "path_bound": 57,
+     "helper_bound": {
+      "map_lookup": 4,
+      "map_update": 2,
+      "map_delete": 0,
+      "packet_read": 0,
+      "socket_cookie": 1,
+      "setsockopt": 0,
+      "sock_ops_flags": 0,
+      "cgroup_id": 1,
+      "ecn_set_ce": 0,
+      "sk_storage": 0,
+      "clock": 0
+     }
     },
     "observe_ingress": {
      "atomic_dw": 3,
@@ -192,7 +257,20 @@
      "ldimm64": 6,
      "cfg_cycles": 0,
      "loop_bound": 0,
-     "path_bound": 57
+     "path_bound": 57,
+     "helper_bound": {
+      "map_lookup": 4,
+      "map_update": 2,
+      "map_delete": 0,
+      "packet_read": 0,
+      "socket_cookie": 1,
+      "setsockopt": 0,
+      "sock_ops_flags": 0,
+      "cgroup_id": 1,
+      "ecn_set_ce": 0,
+      "sk_storage": 0,
+      "clock": 0
+     }
     }
    }
   }
@@ -212,6 +290,11 @@
    "kind": "certificate",
    "source": "night-frontier-Z32 (2027-01-02): the D31 WCET refusal reopened and closed on the bytes as they ship — zero object bytes changed",
    "reason": "enforce_dl path_bound 2520 / enforce_ul 2496 / recwn 65 / pace 51 / observers 57, each with cfg_cycles and the counted loop's proven trip count 32; static masses, helper and b2b censuses, exits and the backward-jump counts unchanged — no growth, a new field on every program row"
+  },
+  {
+   "kind": "helper_bound",
+   "source": "night-frontier-Z34 (D37, 2027-01-02): the per-path helper bound — every plain-helper class priced over the same CFG, the same inlined callees, the same proven trips — zero object bytes changed",
+   "reason": "enforce_dl and enforce_ul: map_lookup 73, map_update 12, map_delete 1, packet_read 2, socket_cookie 2, setsockopt 0, sock_ops_flags 0, cgroup_id 33, ecn_set_ce 1, sk_storage 2, clock 5; recwn and pace: map_lookup 1, setsockopt 1, sock_ops_flags 1, sk_storage 1, every other class 0; the observers: map_lookup 4, map_update 2, socket_cookie 1, cgroup_id 1, every other class 0 — no existing field moved, a new field on every program row (the cold path named: the 32-trip ancestor walk's lookups and the five clock reads are the certificate's own numbers, not a regression)"
   }
  ],
  "law": {

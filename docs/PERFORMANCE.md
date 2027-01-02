@@ -1096,6 +1096,15 @@ still be counted). A reshape to one lookup plus fail-open would cut
 at most the 465; it changes the bytes, so it stays an owner act,
 never a precondition of the certificate.
 
+Since night-frontier-Z34 (D37) the same block carries
+`helper_bound`: per helper class, the most calls any input can
+execute through the verdict path, each class on its own longest path
+over the same CFG (enforce_dl: 73 map lookups, 33 cgroup-id helpers,
+12 map updates, 5 clock reads). The bounds count events and derive
+no nanosecond — the measured distribution stays the mirror's — and
+they name the cold path for the first time: the 32-trip ancestor
+walk's lookups are the memo miss's one-time price.
+
 ## BPF Instruction Budget
 
 ```bash

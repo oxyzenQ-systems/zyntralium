@@ -3834,7 +3834,9 @@ bytes as they ship".
 the CFG's longest path, SOUND on every input and possibly loose (a
 branch the bytes cannot take may still be counted; 81% is not a
 tightness claim). The unit is the instruction by design — a helper
-call is one instruction, its kernel-internal work unpriced, so NO
+call is one instruction, its kernel-internal work unpriced (its COUNT
+by class is priced since night-frontier-Z34, D37, on each class's own
+longest path), so NO
 nanosecond figure is derived from the bound; the runtime envelope
 stays the mirror's measured distribution, and the verifier's walk
 count (46x the static mass, 57x the bound) stays a
@@ -4049,6 +4051,105 @@ seeded fault proves the pin has teeth. The search result, not a
 proof of absence: a distribution-free tolerance bound on a
 systematic self-sampler with its alias law named and its
 de-alias lever priced is a shape this tree found nowhere else.
+
+## night-frontier-Z34 — the per-path helper bound (D37): the expensive events of a verdict, certified by class
+
+The D35 certificate bounds a verdict in INSTRUCTIONS and counts every
+helper call as one of them — while a helper call is the one
+instruction whose cost is a kernel function of its own (a map
+lookup hashes and walks, a clock read samples the timekeeper, a
+cgroup-id helper walks the socket's cgroup state). The certificate
+named that limit honestly and derived no nanosecond from it. This
+rung deepens the same certificate on the same bytes with zero object
+bytes changed: the same longest-path pricer runs under a second
+measure — a helper call of the priced class weighs one, every other
+instruction weighs zero — and answers, per class, the MOST helpers of
+that class any input can execute through the verdict path, every
+callee inlined at its site, the counted loop at its proven trips.
+The classes cover the whole plain-helper allowlist (a helper the
+bytes newly invoke lands in a class or refuses the certificate), and
+the unit stays the event: still no nanosecond is derived — the
+runtime envelope stays the mirror's measured distribution.
+
+**The numbers the shipped bytes state** (enforce_dl and enforce_ul
+alike, the three-way lock holding object, ledger, and the binary's
+own constants per push):
+
+| class | at most, per verdict | what the number names |
+|---|---:|---|
+| `map_lookup` | 73 | the cold path: the 32-trip ancestor walk spends one policy lookup per level, the fresh-row lanes the rest |
+| `map_update` | 12 | the get-or-create inits a first packet pays (NOEXIST inserts on the miss arms) |
+| `map_delete` | 1 | the stale memo's drop |
+| `packet_read` | 2 | the QUIC header reads |
+| `socket_cookie` | 2 | the one fetch the lanes share, plus the tail's |
+| `setsockopt` / `sock_ops_flags` | 0 | the enforcement hooks never set a socket option (the sock_ops programs do) |
+| `cgroup_id` | 33 | the leaf's own id plus one ancestor helper per walk level |
+| `ecn_set_ce` | 1 | the CE mark |
+| `sk_storage` | 2 | the RECWN and pacing hints' prime reads |
+| `clock` | 5 | ONE verdict clock (`now`), plus the observability arms' reads the sampled packet pays: the histogram tail's stamp, the mirror's t0, its nested probe's sw0, and its exit clock t1 — "the object's one clock" names the SOURCE, the bound counts the reads |
+
+The recwn and pace programs bound at one map lookup, one setsockopt,
+one sock_ops flags set, and one sk_storage read each; the observers
+at four lookups, two updates, one cookie, one cgroup id.
+
+**Each class on its own longest path — the honesty the measure
+owes.** The instruction bound's path and a class bound's path are not
+the same path: a branch with more map lookups can be the shorter one
+in instructions. So the pricer is run once per class over the same
+CFG, and every class bound is SOUND on every input on its own; none
+of them is a joint maximum with another (no single input is claimed
+to attain all of them at once). The self-test pins exactly that with
+a diamond whose helper arm is the shorter arm: the instruction bound
+takes the other arm, the helper bound takes the helper's arm, a
+class the body never calls prices at zero, a helper inside the
+counted loop rides the proven trips (32 lookups for 32 trips), a
+callee's helper counts at every inlined site, and the class census is
+asserted to cover the whole allowlist (a helper outside every class
+would price at zero on every path — a silent lie the assertion
+refuses).
+
+**What the numbers teach.** The certificate now states the cold path
+in events: a memo miss on a deep socket costs up to 33 cgroup-id
+helpers and 73 map lookups in ONE verdict — the price of the subtree
+walk the memo exists to pay once — while the unlimited fast path
+(a policy miss and a memo hit) is two lookups. The five clock reads
+name the sampled arms' own tax: the unsampled packet pays one read,
+the sampled packet five. None of this moved a byte; all of it was
+always true of the shipped object, and nothing had ever stated it.
+
+**The lockstep.** The ledger (`verifier-wcet-ledger.json`) pins the
+`helper_bound` row on every program; the binary publishes the two
+enforcement programs' figures as twenty-two constants beside the
+path certificate's nine (`ENFORCE_DL_BOUND_MAP_LOOKUP` …
+`ENFORCE_UL_BOUND_CLOCK`), and the census's publication check holds
+the constants to the object walk; the live publication row compares
+the installed binary's `verdict_bound.helper_bound` with the walk on
+the real kernel; the `verdict_bound` block carries the new object at
+each program's additive tail (existing keys never move) on both
+machine-scope surfaces; the exact-wire pins hold the bytes on both
+documents. No schema bump: display-only.
+
+**Honest limits.** The bounds are the CFG's longest paths under each
+measure — sound on every input and possibly loose where a branch the
+bytes cannot take is still counted (the certificate's standing limit,
+inherited). A class bound counts the helper CALLS, never their
+kernel-internal cost, which varies with the map's occupancy and the
+cache's state — the one figure no static walk can state, and the
+reason the runtime envelope stays the mirror's. The feasibility
+refinement (a symbolic walk pruning the branches the helper return
+contracts make unreachable) is the deeper half, named and not built:
+it changes the tightness of every bound here and needs its own
+calibration before any number it produces is believed.
+
+**Why never-done**: the eBPF WCET stories the Z32 section read stop
+at instruction counts or runtime estimates; none states, per helper
+class, the most expensive events a verified program can execute —
+the figure a reader of a per-packet tax actually needs, since the
+helpers are where the time goes. The certificate needed no new
+mechanism: the CFG, the inliner, and the loop count were already
+proven; one measure over the same walk answers a question the
+instruction bound could not. The search result, not a proof of
+absence.
 
 ## The Quota Saver — the Workload-Conditional Claim
 

@@ -31,7 +31,7 @@ fn json_self_cost_block_is_null_while_absent() {
     // the bound is a binary property, always present), and the
     // absent measured block is exactly the null form before it.
     assert!(
-        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2520},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2496}}}"),
+        text.ends_with(",\"self_cost\":null,\"verdict_bound\":{\"enforce_dl\":{\"insns\":3094,\"exits\":1,\"back_edges\":53,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2520,\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}},\"enforce_ul\":{\"insns\":3051,\"exits\":1,\"back_edges\":48,\"atomic_dw\":109,\"helper_calls\":81,\"b2b_calls\":15,\"cfg_cycles\":1,\"loop_bound\":32,\"path_bound\":2496,\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}}}}"),
         "the static census rides the depth doc's true tail"
     );
 }
@@ -263,5 +263,33 @@ fn json_tolerance_certificate_rides_the_depth_doc() {
     assert!(
         clamped_doc.contains("\"corrected_mean_ns\":null,\"tolerance\":null"),
         "the clamped bucket refuses a bound: {clamped_doc}"
+    );
+}
+
+/// night-frontier-Z34 (D37): the SAME writer, the SAME bytes on the
+/// depth document — the helper bound rides the enforcement program
+/// objects' tails exactly as the status document carries them.
+#[test]
+fn json_helper_bound_rides_the_depth_doc() {
+    let doc = depth_doc_json(&[report_fixture(Enforcement::Unlimited)], &[], None, None);
+    let text = doc.to_json();
+    assert!(
+        text.contains(
+            "\"helper_bound\":{\"map_lookup\":73,\"map_update\":12,\"map_delete\":1,\
+             \"packet_read\":2,\"socket_cookie\":2,\"setsockopt\":0,\"sock_ops_flags\":0,\
+             \"cgroup_id\":33,\"ecn_set_ce\":1,\"sk_storage\":2,\"clock\":5}"
+                .replace(' ', "")
+                .as_str(),
+        ),
+        "the depth doc carries the enforce programs' helper bound: {text}"
+    );
+    let parsed = crate::json::Value::parse_str(&text).expect("the document parses");
+    assert_eq!(
+        parsed["verdict_bound"]["enforce_ul"]["helper_bound"]["cgroup_id"].as_u64(),
+        Some(33)
+    );
+    assert_eq!(
+        parsed["verdict_bound"]["enforce_ul"]["helper_bound"]["clock"].as_u64(),
+        Some(5)
     );
 }

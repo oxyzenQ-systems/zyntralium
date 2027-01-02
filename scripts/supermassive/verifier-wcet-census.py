@@ -334,6 +334,23 @@ def walk_object(path: Path) -> dict:
             census["programs"][prog_name]["loop_bound"] = row["loop_bound"]
             census["programs"][prog_name]["path_bound"] = row["path_bound"]
         census["path_refusals"] = cert["refusals"]
+        # night-frontier-Z34 (D37): the per-path helper bound — every
+        # class priced over the same CFG, the same callees, the same
+        # proven trips. A class pass that refuses where the instruction
+        # pass did not is a structural refusal the measure cannot
+        # cause: it is recorded, never swallowed.
+        for cls in HELPER_CLASSES:
+            ccert = path_certificate(
+                elf, funcs, reloc_by_sec, sym_by_idx, shndx_of, path.name, helper_class=cls
+            )
+            for refusal in ccert["refusals"]:
+                if refusal not in census["path_refusals"]:
+                    census["path_refusals"].append(refusal)
+            for prog_name, row in ccert["programs"].items():
+                if prog_name in census["programs"]:
+                    census["programs"][prog_name].setdefault("helper_bound", {})[cls] = row[
+                        "path_bound"
+                    ]
         census["unreached_cyclic"] = cert["unreached_cyclic"]
         return census
 
@@ -360,6 +377,31 @@ PATH_PLAIN_HELPERS = {
     107: "sk_storage_get",
     125: "ktime_get_boot_ns",
 }
+
+# night-frontier-Z34 (D37): the helper CLASSES the per-path helper
+# bound prices — the expensive discrete events of a verdict, each a
+# kernel function whose internal work the instruction certificate
+# prices as ONE instruction. Every class is a tuple of helper ids
+# from the plain allowlist above; the census prices each class's
+# longest path on its own (a path with more map lookups may be
+# shorter in instructions than the instruction bound's path), so
+# every class bound is SOUND on every input and none is a joint
+# maximum with another. The classes cover the whole allowlist: a
+# helper the bytes newly invoke lands in a class or refuses here.
+HELPER_CLASSES = {
+    "map_lookup": (1,),
+    "map_update": (2,),
+    "map_delete": (3,),
+    "packet_read": (26,),
+    "socket_cookie": (46,),
+    "setsockopt": (49,),
+    "sock_ops_flags": (59,),
+    "cgroup_id": (79, 83),
+    "ecn_set_ce": (97,),
+    "sk_storage": (107,),
+    "clock": (125,),
+}
+assert {h for ids in HELPER_CLASSES.values() for h in ids} == set(PATH_PLAIN_HELPERS)
 
 
 def body_cfg(ins, lo, hi):
@@ -629,7 +671,7 @@ def counted_cycle(comp, succ, ins, lo, hi, edges, entry):
     return (trips, test, head), None
 
 
-def price_body(succ, calls, callee_cost, ins, lo, hi):
+def price_body(succ, calls, callee_cost, ins, lo, hi, weight=None):
     """The longest path, in instructions, from every node to the body's
     exit — exact over a DAG the caller proved acyclic: a b2b call is
     one instruction plus the callee's own longest run (every exit of a
@@ -641,7 +683,18 @@ def price_body(succ, calls, callee_cost, ins, lo, hi):
     reverse topological order (Kahn), never by recursion — a DAG may
     legally point backward thousands of insns. None when a callee is
     unpriced or a cycle the bytes do not count — a bound over what the
-    bytes do not state is invented."""
+    bytes do not state is invented.
+
+    night-frontier-Z34: `weight` re-prices the same CFG under another
+    measure — a function of the instruction slot answering the slot's
+    own base cost (one for every instruction by default). The helper
+    bound passes a weight that answers one for a helper call of the
+    priced class and zero otherwise, so the longest path under that
+    measure is the most helpers of the class any input can execute;
+    the callee's cost is the callee's own measure, the loop's trips
+    ride the same proven count, and the latch's own weight enters the
+    per-iteration run exactly where the instruction measure's one
+    does."""
     edges = edges_only(succ)
     comp = cyclic_sccs(list(succ), edges)
     if len(comp) > 1:
@@ -669,6 +722,8 @@ def price_body(succ, calls, callee_cost, ins, lo, hi):
     if len(order) != len(cut):
         return None, "a cycle the recognizer did not lift"
 
+    w = weight if weight is not None else (lambda _i: 1)
+
     def price(extra):
         out = {}
         for i in reversed(order):
@@ -678,10 +733,13 @@ def price_body(succ, calls, callee_cost, ins, lo, hi):
                 if cost is None:
                     return None
             if not succ[i]:
-                out[i] = 1 + cost
+                out[i] = w(i) + cost
             else:
                 out[i] = (
-                    1 + cost + max(out[t] for t in cut[i]) + (extra if back and i == back[0] else 0)
+                    w(i)
+                    + cost
+                    + max(out[t] for t in cut[i])
+                    + (extra if back and i == back[0] else 0)
                 )
         return out
 
@@ -691,12 +749,12 @@ def price_body(succ, calls, callee_cost, ins, lo, hi):
     if not shape:
         return once, (0, None, None)
     trips, test, head = shape
-    per_iter = once[head] - once[test] + 1
+    per_iter = once[head] - once[test] + w(test)
     final = price((trips - 1) * per_iter)
     return final, (trips, test, head)
 
 
-def path_certificate(elf, funcs, reloc_by_sec, sym_by_idx, shndx_of, obj_name):
+def path_certificate(elf, funcs, reloc_by_sec, sym_by_idx, shndx_of, obj_name, helper_class=None):
     """The D31 prize, closed on the bytes as they ship: per program the
     TRUE cycle census of every function its calls reach and the
     longest path from the entry to the exit over the walks the proven
@@ -735,6 +793,30 @@ def path_certificate(elf, funcs, reloc_by_sec, sym_by_idx, shndx_of, obj_name):
             return canon_callee(sym.name)
         target_off = (decoded[sec_idx][i][4] + 1) * 8  # the addend rule lands in .text
         return next((name for name, val, size in text_rows if val == target_off), None)
+
+    # night-frontier-Z34: the measure. None prices instructions (the
+    # D35 certificate verbatim); a class name prices the helpers of
+    # that class — the slot's base cost is one for a helper call of
+    # the class and zero for everything else.
+    class_ids = HELPER_CLASSES[helper_class] if helper_class else None
+
+    def measure(sec_idx):
+        if class_ids is None:
+            return None
+        rows = decoded[sec_idx]
+
+        def w(i):
+            rec = rows[i]
+            if (
+                rec is not None
+                and rec[1] == OP_CALL
+                and (rec[2] >> 4) & 0xF == CALL_SRC_HELPER
+                and rec[4] in class_ids
+            ):
+                return 1
+            return 0
+
+        return w
 
     info_cache = {}
 
@@ -796,7 +878,9 @@ def path_certificate(elf, funcs, reloc_by_sec, sym_by_idx, shndx_of, obj_name):
                 return priced_callee[0]
 
             sec_idx, lo, hi = bodies[name]
-            lp, verdict = price_body(succ, calls, callee_cost, decoded[sec_idx], lo, hi)
+            lp, verdict = price_body(
+                succ, calls, callee_cost, decoded[sec_idx], lo, hi, measure(sec_idx)
+            )
             if lp is None:
                 refusals.append(f"{name}: {verdict}")
             priced[name] = None if lp is None else (lp[lo], verdict[0])
@@ -898,6 +982,21 @@ def consts_publication(census: dict) -> list:
             if int(m.group(1)) != got[field]:
                 errors.append(
                     f"{prog_upper}_{suffix} publishes {m.group(1)}, the object carries {got[field]}"
+                )
+        # night-frontier-Z34: the per-class helper bounds, the same
+        # lock (a drifted class bound is a lie about the expensive
+        # events exactly as a drifted path bound is about the mass).
+        for cls in HELPER_CLASSES:
+            m = re.search(rf"{prog_upper}_BOUND_{cls.upper()}: u64 = (\d+);", text)
+            if not m:
+                errors.append(
+                    f"verdict_bound.rs: {prog_upper}_BOUND_{cls.upper()} constant missing"
+                )
+                continue
+            if int(m.group(1)) != row["helper_bound"][cls]:
+                errors.append(
+                    f"{prog_upper}_BOUND_{cls.upper()} publishes {m.group(1)}, "
+                    f"the object carries {row['helper_bound'][cls]}"
                 )
     return errors
 
@@ -1012,7 +1111,7 @@ def live_publication(census: dict, binary: str) -> int:
         if not isinstance(row, dict):
             errors.append(f"verdict_bound.{prog} is missing")
             continue
-        for field in ("insns", "cfg_cycles", "loop_bound", "path_bound"):
+        for field in ("insns", "cfg_cycles", "loop_bound", "path_bound", "helper_bound"):
             if row.get(field) != want.get(field):
                 errors.append(
                     f"verdict_bound.{prog}.{field} publishes {row.get(field)}, "
@@ -1294,12 +1393,81 @@ def self_test() -> int:
         if lp[0] != best:
             bad += expect(False, f"trial {trial}: the pricer answers {lp[0]}, brute force {best}")
             break
+
+    # night-frontier-Z34 (D37): the helper measure's red team. A
+    # helper call is (OP_CALL, src = helper, imm = id); the class
+    # weight answers one for a helper of the priced class, zero else.
+    def CALL(imm):
+        return (OP_CALL, 0, 0, imm)
+
+    def class_weight(rows, ids):
+        def w(i):
+            rec = rows[i]
+            return 1 if rec is not None and rec[1] == OP_CALL and rec[4] in ids else 0
+
+        return w
+
+    # The class bound is its OWN longest path: the arm with the helper
+    # is the shorter arm in instructions, so the instruction bound
+    # takes the other arm while the helper bound takes the helper's
+    # arm — the two measures never substitute for each other.
+    v = view(JEQ(0, 2), CALL(1), EXIT, MOV(1, 1), MOV(2, 1), MOV(3, 1), EXIT)
+    succ, ref = body_cfg(v, 0, 7)
+    lp, _ = price_body(succ, {}, None, v, 0, 7)
+    bad += expect(not ref and lp[0] == 5, "the instruction bound takes the longer arm")
+    lp_c, _ = price_body(succ, {}, None, v, 0, 7, class_weight(v, (1,)))
+    bad += expect(lp_c[0] == 1, "the helper bound takes the helper's arm (one lookup)")
+    lp_z, _ = price_body(succ, {}, None, v, 0, 7, class_weight(v, (125,)))
+    bad += expect(lp_z[0] == 0, "a class the body never calls prices at zero")
+    # Two classes on the two arms: each class bound names its own arm.
+    v = view(JEQ(0, 3), CALL(1), CALL(1), EXIT, CALL(125), EXIT)
+    succ, ref = body_cfg(v, 0, 6)
+    bad += expect(not ref and succ[0] == [1, 4], "the two-class diamond reads")
+    bad += expect(
+        price_body(succ, {}, None, v, 0, 6, class_weight(v, (1,)))[0][0] == 2,
+        "the lookup class takes its own arm (two)",
+    )
+    bad += expect(
+        price_body(succ, {}, None, v, 0, 6, class_weight(v, (125,)))[0][0] == 1,
+        "the clock class takes its own arm (one)",
+    )
+    # The counted loop: a helper in the body rides the proven trips —
+    # the measure is one lookup per trip, thirty-two trips.
+    v = view(
+        (0xB4, 0x06, 0, 0),
+        JA(0),
+        CALL(1),
+        MOV(1, 1),
+        (0x04, 0x06, 0, 1),
+        JNE32(6, -4, 32),
+        EXIT,
+    )
+    succ, ref = body_cfg(v, 0, 7)
+    lp_c, shape = price_body(succ, {}, None, v, 0, 7, class_weight(v, (1,)))
+    bad += expect(not ref and lp_c[0] == 32 and shape[0] == 32, "one lookup per trip, 32 trips")
+    # A callee's helpers count at every site it is inlined: one helper
+    # in the callee, two call sites — the measure prices the callee
+    # twice, exactly as the instruction measure prices its mass twice.
+    v = view(MOV(0, 1), MOV(1, 1), EXIT)
+    succ = {0: [1], 1: [2], 2: []}
+    lp_c, _ = price_body(
+        succ, {0: "callee", 1: "callee"}, lambda c: 1, v, 0, 3, class_weight(v, (1,))
+    )
+    bad += expect(lp_c[0] == 2, "a callee's helper counts at every inlined site")
+    # The class census covers the whole plain allowlist (a helper
+    # outside every class would price at zero on every path — a
+    # silent lie the assertion refuses).
+    bad += expect(
+        {h for ids in HELPER_CLASSES.values() for h in ids} == set(PATH_PLAIN_HELPERS),
+        "every plain helper sits in exactly one priced class",
+    )
     if bad:
         return 1
     print(
-        "Z30/Z32: self-test PASS (decoder vectors, addend rule, comparator red team, "
+        "Z30/Z32/Z34: self-test PASS (decoder vectors, addend rule, comparator red team, "
         "the path certificate's red team — sound shapes, broken loops refused by name, "
-        "the pricer against brute force)"
+        "the pricer against brute force; the helper measure's own longest paths, loop "
+        "trips, and inlined callees)"
     )
     return 0
 
