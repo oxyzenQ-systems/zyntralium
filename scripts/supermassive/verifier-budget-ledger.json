@@ -53,7 +53,7 @@
    "kernel_class": "uname -r not 5.15.* - the archive's latest kernel, resolved dynamically at run time (any kernel at or past v5.16 exposes the field)",
    "rows": {
      "enforce_dl": {
-     "budget": 143228,
+     "budget": 144622,
      "history": [
       {
        "kind": "pin",
@@ -102,11 +102,17 @@
       "value": 143228,
       "source": "the supermassive verifier budget run 49317226182, job 151754923772 (the night-frontier-Z24 stage 7 object f1efdbf, head envelope, kernel 7.3.0-15-generic)",
       "reason": "the Z24 datapath instrument - the selfcost_tail b2b callee now writes a second row per sampled packet (the nested probe's per-CPU self-weight map selfcost_sw_dl: the sw0 prologue, the probe's own clock read, the sw record's own map RMW), so the verifier's explored walk widened by +120 states (+0.08 percent) - the honest price of a tool that prices its own bias. The ul lane carries the same instrument at +320 (enforce_ul 134599 vs 134279), the asymmetry the two programs' inlining already carries; both rows raise together, the instrument is one object."
+     },
+     {
+      "kind": "raise",
+      "value": 144622,
+      "source": "the supermassive verifier budget run 53257633930, job 164930853163 (the night-frontier-Z35 object e8a53709ded9, head envelope, kernel 7.3.0-27-generic)",
+      "reason": "the Z35 per-CPU negative cache - the probe before the policy lookup (one map address load, one bpf_map_lookup_elem into a per-CPU array, the null check, the u64 load, the packed compare against the pair's own word) plus the fill's second lookup site on each unlimited exit widened the verifier's explored walk by +1394 states (+0.97 percent); the probe sits on every packet's path, so both rows raise together (enforce_dl 144622 vs 143228, enforce_ul 135840 vs 134599) - the honest price of answering the unlimited majority without a hash lookup"
      }
     ]
    },
    "enforce_ul": {
-    "budget": 134599,
+    "budget": 135840,
      "history": [
       {
        "kind": "pin",
@@ -155,6 +161,12 @@
       "value": 134599,
       "source": "the supermassive verifier budget run 49317226182, job 151754923772 (the night-frontier-Z24 stage 7 object f1efdbf, head envelope, kernel 7.3.0-15-generic)",
       "reason": "the Z24 datapath instrument riding the upload program: the same nested probe and sw row map the dl row carries (selfcost_sw_ul, the second per-CPU record the sampled arm now writes), priced +320 states (+0.24 percent) by the ul program's own inlining shape - the honest price of a tool that prices its own bias. The dl lane carries the same instrument at +120 (enforce_dl 143228 vs 143108 in job 151754923772); both rows raise together, the instrument is one object."
+     },
+     {
+      "kind": "raise",
+      "value": 135840,
+      "source": "the supermassive verifier budget run 53257633930, job 164930853163 (the night-frontier-Z35 object e8a53709ded9, head envelope, kernel 7.3.0-27-generic)",
+      "reason": "the Z35 per-CPU negative cache - the probe before the policy lookup riding the upload program (one map address load, one bpf_map_lookup_elem into a per-CPU array, the null check, the u64 load, the packed compare against the pair's own word) plus the fill's second lookup site on each unlimited exit widened the verifier's explored walk by +1241 states (+0.92 percent); the probe sits on every packet's path, so both rows raise together (enforce_dl 144622 vs 143228, enforce_ul 135840 vs 134599) - the honest price of answering the unlimited majority without a hash lookup"
      }
     ]
    },

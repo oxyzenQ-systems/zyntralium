@@ -4261,8 +4261,14 @@ and enforce_ul 3051 -> 3102; `path_bound` 2520 -> 2536 (dl) and
 2496 -> 2519 (ul) — the probe sits on the worst path, the fill on
 the unlimited exit; `helper_bound.map_lookup` 73 -> 74 on both
 programs (the probe; every other class unchanged); `loop_bound` 32
-and `cfg_cycles` 1 unchanged. Two layout facts the re-pin recorded
-rather than papered over: the walk loop's latch is now emitted in its
+and `cfg_cycles` 1 unchanged. The verifier's own walk widened with
+the probe, measured on the real kernel (the supermassive verifier
+budget, kernel 7.3.0): `verified_insns` 143,228 -> 144,622 on
+enforce_dl (+1,394 states, +0.97 percent) and 134,599 -> 135,840 on
+enforce_ul (+1,241, +0.92 percent) — the growth law's raise, named
+in the budget ledger's history with the run and the reason: the
+honest price of a lookup and a compare on every packet's path. Two
+layout facts the re-pin recorded rather than papered over: the walk loop's latch is now emitted in its
 De Morgan mirror spelling (`if R == 32` taken to the exit, the
 fallthrough into the head) and the path certificate's recognizer
 LEARNED the mirror — each spelling held to its own opcode and to the

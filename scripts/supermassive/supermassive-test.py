@@ -3991,12 +3991,14 @@ def stage_server_pcpu_negative():
     without a hash lookup — the anti-gimmick shape, because a cache
     that never fills would still pass every enforcement row:
 
-      1. no policy anywhere (the programs stay attached at the root):
-         unpoliced download and upload traffic from cgroup A fills
-         A's slot in BOTH direction maps, exactly at A's own
-         direct-mapped index and in no other slot, stamped with the
-         live generation — the fill is real, placed by the law's own
-         hash, and current.
+      1. one keep-alive policy on a SIBLING leaf (the pin skeleton
+         exists only while a policy does — `u --all` tears it down,
+         the first CI run of this stage found that), A itself
+         unpoliced: download and upload traffic from A fills A's slot
+         in BOTH direction maps, exactly at A's own direct-mapped
+         index and in no other slot, stamped with the live generation
+         — the fill is real, placed by the law's own hash, and
+         current. A is the unlimited majority under proof.
       2. a policy lands on A: the generation moves; A's download is
          enforced (the kernel-side proof rows), and after policed
          traffic in both directions A's slot carries the live
@@ -4020,14 +4022,27 @@ def stage_server_pcpu_negative():
     a_id = CG.ids["a"]
     index = pcpu_slot(a_id)
 
-    # Step 1: the clean slate — no policy anywhere, the programs still
-    # attached — and unpoliced traffic from A in both directions.
+    # Step 1: the clean slate, then ONE keep-alive policy on a sibling
+    # leaf — the pin skeleton (and with it the attached programs) lives
+    # only while a policy exists, so B's non-binding row is what keeps
+    # the root hooks running while A stays unpoliced. Unpoliced
+    # traffic from A in both directions is the fill under proof.
     if not clear_all():
         record(fill_row, "FAIL", "u --all failed — no clean slate to fill the slots from")
+        return False
+    b_id = CG.ids["b"]
+    rc, so, se = run_zel(["strict", str(b_id), "1tb", PROBE_FLAG], timeout=30)
+    if rc != 0:
+        record(
+            fill_row,
+            "FAIL",
+            f"the keep-alive policy on B failed: exit {rc}, {(se or so).strip()[:160]}",
+        )
         return False
     generation, err = _generation_word(bpftool)
     if generation is None:
         record(fill_row, "FAIL", f"the generation word is unreadable: {err}")
+        run_zel(["u", str(b_id)], timeout=30)
         return False
     py_download(1.5, name="a")
     py_upload(1.5, name="a")
@@ -4064,15 +4079,18 @@ def stage_server_pcpu_negative():
     applied, payload = apply_single("a", "500kb", 500_000, 500_000)
     if not applied:
         record(bump_row, "FAIL", f"strict on A failed: {payload}")
+        run_zel(["u", str(b_id)], timeout=30)
         return False
     after, err = _generation_word(bpftool)
-    if after is None:
-        record(bump_row, "FAIL", f"the generation word is unreadable after the apply: {err}")
+    if after is None or after == generation:
+        why = (
+            f"the generation word is unreadable after the apply: {err}"
+            if after is None
+            else f"the policy landing did not move the generation ({generation})"
+        )
+        record(bump_row, "FAIL", why)
         run_zel(["u", str(a_id)], timeout=30)
-        return False
-    if after == generation:
-        record(bump_row, "FAIL", f"the policy landing did not move the generation ({generation})")
-        run_zel(["u", str(a_id)], timeout=30)
+        run_zel(["u", str(b_id)], timeout=30)
         return False
     got = py_download(2.5, name="a")
     py_upload(1.5, name="a")
@@ -4102,6 +4120,7 @@ def stage_server_pcpu_negative():
         budget_rate_bps=500_000,
     )
     run_zel(["u", str(a_id)], timeout=30)
+    run_zel(["u", str(b_id)], timeout=30)
     return stale_ok and enforced is not None
 
 

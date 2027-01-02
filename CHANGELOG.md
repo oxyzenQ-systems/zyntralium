@@ -81,10 +81,13 @@ v80.0.0
   harnesses (the pair law, the memo agreement, the slot law, the
   staleness law), the battery's live fill-and-kill witness, the
   object-derived ledgers re-pinned under the growth law (the walk
-  loop's latch now read in its De Morgan mirror spelling too), and
-  the published census constants moved with the bytes. The price is
-  named: a packet policed at its own leaf pays two constant-time
-  reads before its unchanged lookup; the unlimited gain is
+  loop's latch now read in its De Morgan mirror spelling too), the
+  published census constants moved with the bytes, and the head
+  envelope's verifier budgets raised to the measured walk
+  (enforce_dl 144,622, enforce_ul 135,840 `verified_insns`). The
+  price is named: a packet policed at its own leaf pays two
+  constant-time reads before its unchanged lookup, and the verifier
+  explores about one percent more states; the unlimited gain is
   structural, not timed. The schema bump forces one reload
   (re-apply after upgrade).
 - **night-frontier-Z34: the per-path helper bound (D37) — the
