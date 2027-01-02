@@ -129,7 +129,9 @@ src/
     probe_role.rs      — the probe's child roles (the server/client pair)
     recover.rs         — the crash-recovery handler (`zyntralium recover`)
     sig_report.rs      — the `sig` command's six-depth signature report
-    sig_commit_sig.rs  — the D5 commit-signature policy (night-solid-defense-2)
+    sig_commit_sig.rs  — the D5 commit-signature policy (night-solid-defense-2;
+                          the evidence lane and the canonical -V token set,
+                          night-critical-estate)
     help.rs            — --help reference (single authority; the man
                           renderer was removed in NIGHT-hunt-12)
     help_flags.rs      — the --help reference's flag estate (NIGHT-hunt-39)
@@ -213,6 +215,15 @@ src/
                           print macros + suggestion white semantic
     labeled.rs        — line-aware labeled error/warning renderer
   info/mod.rs          — version report (-V)
+    signature.rs      — the masked provenance layers + the Depth-matrix line
+    build.rs          — the build-facts lane (label chain, stamps, BUILD block)
+    proof_pack.rs     — the proof pack's digest seal (embedded on every lane,
+                        the certified pin; night-frontier-Z21,
+                        night-critical-estate)
+    commit_evidence.rs — the embedded commit-sig evidence (the registry
+                        build's D5 lane; night-critical-estate)
+    sig_ladder.rs     — the six-depth ladder, evaluated once and rendered
+                        by `sig` and `-V` (night-critical-estate)
   update/mod.rs        — --check-update
   terminal/
     mod.rs           — alt-screen box mode + the monitor loop
@@ -315,6 +326,13 @@ scripts/
                 (the family is detected from the root [package] name
                 — manifests + locks, tracked or uncommitted;
                 night-cafe-mclaren-1)
+    stamp-release.sh   — writes assets/gpg/commit-sig.evidence for a
+                        SIGNED commit (night-critical-estate): refuses
+                        an unsigned commit before any keyring exists,
+                        verifies in an isolated keyring holding only
+                        the pinned key, and records the signed commit
+                        object plus the source-tree digest a registry
+                        build's D5 depth verifies
 
   gates/               — the gate-keepers sections, one file each
     check-headers.sh   — license header check (rs/c/h/py/sh/toml/yml/md)
@@ -360,6 +378,10 @@ scripts/
     check-prebuilt-parity.sh — the ebpf-prebuilt/ lane parity gate
                         (NIGHT-ask-2: manifest rows plus the live
                         ebpf/ tree-hash pin)
+    check-proof-pack-parity.sh — the embedded proof pack's certified
+                        pin parity gate (night-critical-estate: the
+                        pin equals the live pack's canonical digest,
+                        plus the commit-sig evidence's self-consistency)
 
   lib/                 — shared harness libraries
     harness_lib.sh     — shared colored-harness helpers (log_* /

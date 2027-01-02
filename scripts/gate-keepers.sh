@@ -1168,6 +1168,32 @@ else
 	skip "check-brand-origin-anchor.sh not found — skipping"
 fi
 
+# ── 30. Proof-Pack Parity (night-critical-estate) ───────────────────────────
+# The binary embeds the proof pack and its D4 depth verifies the
+# embedded bytes against the build's seal AND the certified pin
+# PROOF_PACK_B3_EXPECTED (src/info/proof_pack.rs). The seal follows
+# the tree; the pin is hand-cut and is the one that can lag — a
+# ledger edited without re-cutting it builds a binary whose own sig
+# refuses its pack. The gate recomputes the canonical digest in the
+# shell (independent of the Rust reader) and holds the pin equal to
+# the live pack, then checks the commit-sig evidence a registry
+# build's D5 depth verifies is self-consistent (fields, the pinned
+# signer, and the embedded commit object hashing to the named
+# commit, by git's own object id). Fail-closed by test: a stale pin,
+# a forged evidence, a foreign signer and an edited member all red
+# the push by name.
+header "Proof-Pack Parity (check-proof-pack-parity.sh)"
+if [ -f scripts/gates/check-proof-pack-parity.sh ]; then
+	if bash scripts/gates/check-proof-pack-parity.sh 2>&1; then
+		info "proof pack: the certified pin and the commit-sig evidence match the tracked bytes"
+		PASS=$((PASS + 1))
+	else
+		fail "proof-pack parity drift (a stale certified pin, an untracked member, or an inconsistent commit-sig evidence — see the gate output above)"
+	fi
+else
+	skip "check-proof-pack-parity.sh not found — skipping"
+fi
+
 # ── Summary ────────────────────────────────────────────────────────────────
 echo ""
 echo -e "${UX_BRAND}═══════════════════════════════════════════════════════════════${UX_RESET}"
