@@ -20,7 +20,10 @@
 //!   filled, it hits for exactly the pair whose generation-current
 //!   negative memo the first level answers Allow for, and for no
 //!   other pair — the second level never answers where the first
-//!   would not.
+//!   would not. One pair a slot cannot carry: (leaf 0, generation 0)
+//!   packs to the empty word itself, so that pair misses forever —
+//!   the safe direction (the memo path answers), pinned here as the
+//!   law's named exception, found by this harness's first CI run.
 //!
 //!   THE SLOT LAW. Every leaf maps inside the array.
 //!
@@ -69,8 +72,15 @@ fn a_filled_slot_never_answers_broader_than_the_memo_negative() {
                 cache_verdict(Some(memo_value(generation, root)), generation, alive),
                 CacheVerdict::Allow
             );
-            // The second level answers for exactly this pair.
-            assert!(pcpu_hit(word, leaf, generation));
+            // The second level answers for exactly this pair — save
+            // the pair whose word IS the empty slot (the helper's
+            // failure value under the never-bumped generation), which
+            // misses forever: a miss, never a broader answer.
+            if generation == 0 && leaf == 0 {
+                assert!(!pcpu_hit(word, leaf, generation), "the empty word never hits");
+            } else {
+                assert!(pcpu_hit(word, leaf, generation));
+            }
             if other_leaf != leaf || other_generation != generation {
                 assert!(
                     !pcpu_hit(word, other_leaf, other_generation),

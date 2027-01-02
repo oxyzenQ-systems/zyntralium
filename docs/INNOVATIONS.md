@@ -4197,7 +4197,13 @@ harnesses on the proofs lane; the rootless twins in
 
 - THE PAIR LAW. For every slot word, leaf, and generation, the probe
   hits exactly when the slot is that pair's own nonempty word — a
-  hit is never broader than the pair it was filled for.
+  hit is never broader than the pair it was filled for. One pair a
+  slot cannot carry, named: (leaf 0, generation 0) packs to the
+  empty word itself (leaf 0 is the cgroup-id helper's failure value,
+  generation 0 the never-yet-bumped word), so that pair misses
+  forever — the safe direction, the memo path answers. The proofs
+  lane's first run of the agreement harness found exactly that edge;
+  the law now states it and the harness pins it.
 - THE MEMO AGREEMENT. A slot fills from a walk's answer only when
   that answer is unlimited (root zero); filled, it hits for exactly
   the pair whose generation-current negative memo the first level

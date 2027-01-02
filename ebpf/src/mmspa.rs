@@ -290,9 +290,13 @@ pub const fn pcpu_slot(leaf: u32) -> usize {
 }
 
 /// The slot's word: `(generation << 32) | leaf` — the leaf a walk
-/// resolved UNLIMITED under that generation. Zero is the empty slot;
-/// a filled slot never reads empty, because a kernfs id never
-/// truncates to zero (the fact the walk's own early exit rides).
+/// resolved UNLIMITED under that generation. Zero is the empty slot,
+/// which makes (generation 0, leaf 0) the one pair a slot cannot
+/// carry: leaf 0 is the cgroup-id helper's failure value (a kernfs
+/// id is never zero — the fact the walk's own early exit rides) and
+/// generation 0 the never-yet-bumped word, so that pair packs to the
+/// empty word and misses forever — the safe direction (the memo path
+/// answers; a miss, never a broader answer).
 #[inline(always)]
 pub const fn pcpu_pack(generation: u32, leaf: u32) -> u64 {
     ((generation as u64) << 32) | (leaf as u64)
